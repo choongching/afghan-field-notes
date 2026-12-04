@@ -30,7 +30,7 @@ const RIDGES = [
 ];
 
 // Named passes (research/afghanistan-topography.md); Khyber approximate.
-const PASSES = [['Salang Pass 3,878 m', 69.04, 35.31], ['Shibar Pass', 68.26, 34.91], ['Anjuman Pass 4,430 m', 70.01, 36.02], ['Khyber Pass', 71.1, 34.08]];
+export const PASSES = [['Salang Pass 3,878 m', 69.04, 35.31], ['Shibar Pass', 68.26, 34.91], ['Anjuman Pass 4,430 m', 70.01, 36.02], ['Khyber Pass', 71.1, 34.08]];
 
 const LABEL_LEFT = new Set(['Bamiyan']);
 
@@ -40,7 +40,7 @@ const NEIGHBOURS = [
   ['TAJIKISTAN', 69.6, 38.05, 0], ['CHINA', 75.35, 36.9, -80], ['PAKISTAN', 69.2, 30.7, -38],
 ];
 
-const PLACES = [
+export const PLACES = [
   ['Kabul', 69.18, 34.53, true], ['Herat', 62.2, 34.35], ['Mazar-i Sharif', 67.11, 36.71], ['Kandahar', 65.71, 31.61],
   ['Bamiyan', 67.83, 34.82], ['Band-e Amir', 67.2, 34.84, false, 'lake'], ['Jalalabad', 70.45, 34.43], ['Faizabad', 70.58, 37.12],
 ];
@@ -252,12 +252,14 @@ function bandeAmir(x, y, r) {
 }
 
 // Where the vignettes sit (lon, lat of the site) + an offset so labels stay clear.
+// id + foot: for the 3D view (opts.standing), the vignette is cut at y + foot — what's above stands up as a card,
+// what's below (rivers, fields, ground lines) stays drawn on the ground. Band-e Amir is seen from above: no foot.
 const LANDMARKS = [
-  { draw: bamiyan, at: [67.83, 34.82], off: [-4, -18], label: 'the Buddhas (gone)', lab: [14, 26] }, // the cliff stands right over the town, north side
-  { draw: jam, at: [64.52, 34.4], off: [0, 0], label: 'Minaret of Jam' },
-  { draw: kabul, at: [69.18, 34.53], off: [-28, -12], label: '' }, // just NW of the city mark, clear of KABUL's name
-  { draw: citadel, at: [62.2, 34.35], off: [6, -36], label: 'citadel' },
-  { draw: mosque, at: [67.11, 36.71], off: [30, -44], label: 'Blue Mosque' },
+  { draw: bamiyan, at: [67.83, 34.82], off: [-4, -18], label: 'the Buddhas (gone)', lab: [14, 26], id: 'bamiyan', foot: 8 }, // the cliff stands right over the town, north side
+  { draw: jam, at: [64.52, 34.4], off: [0, 0], label: 'Minaret of Jam', id: 'jam', foot: 2.5 },
+  { draw: kabul, at: [69.18, 34.53], off: [-28, -12], label: '', id: 'kabul', foot: 1.5 }, // just NW of the city mark, clear of KABUL's name
+  { draw: citadel, at: [62.2, 34.35], off: [6, -36], label: 'citadel', id: 'citadel', foot: 15 },
+  { draw: mosque, at: [67.11, 36.71], off: [30, -44], label: 'Blue Mosque', id: 'mosque', foot: 4.5 },
   { draw: bandeAmir, at: [67.2, 34.84], off: [-120, 58], label: '' },
 ];
 const HILLS = [[65.9, 33.9], [68.6, 33.35], [66.4, 35.85]];
@@ -295,13 +297,35 @@ const SAMPLE_ROUTE = [
 ];
 
 // ---------- the map ----------
+// Style knobs (Map Studio, spike/map-studio.html). The defaults reproduce the map exactly as it is baked today;
+// thinning uses its own random stream, so a knob at its default never shifts another stroke.
+const f0 = (n) => String(n).replace(/^0\./, '.');
+export const STYLE_DEFAULTS = {
+  border: { w: 1, wobble: 1, o: 1, ghost: 0.16 },
+  surround: { width: 78, o: 1 },
+  rivers: { w: 1, o: 1 },
+  oasis: { ribbonW: 1, ribbonO: 1, fields: 1, plotLen: 1 },
+  ridges: { spacing: 1, height: 1, skip: 0.15, o: 1, foothills: 1, footKeep: 1, footO: 1 },
+  highlands: { keep: 1, size: 1, o: 0.58, nearRidge: 0 },
+  hills: { keep: 1, o: 1 },
+  relief: { spacing: 5, minSlope: 0.11, len: 1, o: 1 },
+  desert: { stipple: 1, dunes: 16, o: 1 },
+  landmarks: { o: 1 },
+  shading: { tones: 0.42, grain: 1 },
+};
+export function mergeStyle(style = {}) {
+  return Object.fromEntries(Object.entries(STYLE_DEFAULTS).map(([k, v]) => [k, { ...v, ...(style[k] || {}) }]));
+}
+
 export function drawMap(data, opts = {}) {
   const { seed = 'marco', layers = {}, frame = FRAME, flaws = true, terrain = null } = opts;
   const L = { border: true, rivers: true, mountains: true, hills: true, landmarks: true, deserts: true, places: true, labels: true, trip: false /* sample itinerary: hidden until the real route */, route: false, compass: true, notes: true, surround: true, terrain: false, towns: false, wakhan: false, waters: false, ...layers };
   let r = rng(seed);
+  const ST = mergeStyle(opts.style);
+  let thin = rng(`${seed}|thin`);
   // every layer draws from its own seed: it looks the same no matter which other
   // layers are drawn with it (zoom tiers render layers separately)
-  const layerSeed = (k) => { r = rng(`${seed}|${k}`); FX.cur = k; };
+  const layerSeed = (k) => { r = rng(`${seed}|${k}`); thin = rng(`${seed}|thin|${k}`); FX.cur = k; };
   FX.on = flaws; FX.smudges = []; FX.tones = [];
   // one coordinate system for the whole sheet (pins will use the same one)
   const geo = opts.geo || createGeo({ frame, seed, flaws });
@@ -312,12 +336,14 @@ export function drawMap(data, opts = {}) {
   const inWakhan = ([lon, lat]) => lon > 71.35 && lat > 36.3;
   const proj = (pts) => pts.map(P);
   const out = [];
+  const grpO = (o) => (o === 1 ? '' : ` opacity="${o}"`);
 
   layerSeed('deserts');
   if (L.deserts) {
     // a few loose patches of stipple, not a fill
     let g = '';
-    for (const [lon, lat, n] of [[63.4, 30.5, 70], [65.3, 30.9, 90]]) {
+    for (const [lon, lat, n0] of [[63.4, 30.5, 70], [65.3, 30.9, 90]]) {
+      const n = Math.round(n0 * ST.desert.stipple);
       const [cx, cy] = P([lon, lat]);
       for (let i = 0; i < n; i++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 70;
@@ -325,7 +351,7 @@ export function drawMap(data, opts = {}) {
       }
     }
     // Registan: red sand dunes — loose crescents, not a pattern
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < ST.desert.dunes; i++) {
       const [x, y] = P([64.2 + r() * 2.2, 30.1 + r() * 1.2]);
       if (!pointInRings(...geo.fromMap([x, y]), data.afghanistan)) continue;
       const w = 9 + r() * 10;
@@ -338,11 +364,11 @@ export function drawMap(data, opts = {}) {
       g += brush(Array.from({ length: 20 }, (_, i) => { const t = (i / 19) * Math.PI * 2.1; return [x + Math.cos(t) * rx * (1 + (r() - 0.5) * 0.25), y + Math.sin(t) * ry * (1 + (r() - 0.5) * 0.3)]; }), r, { w: 1.3, o: 0.65, taperIn: 0.05, taperOut: 0.1 });
       g += brush([[x - rx * 0.4, y], [x + rx * 0.3, y + 1]], r, { w: 0.8, o: 0.35 });
     }
-    out.push(`<g class="layer-deserts">${g}</g>`);
+    out.push(`<g class="layer-deserts"${grpO(ST.desert.o)}>${g}</g>`);
   }
 
   layerSeed('border&&flaws');
-  if (L.border && flaws) {
+  if (L.border && flaws && ST.border.ghost > 0) {
     // first attempts, rubbed out: a ghost line a few mm off, plus eraser smear
     let g = '';
     for (const ring of data.afghanistan) {
@@ -357,7 +383,7 @@ export function drawMap(data, opts = {}) {
         g += `<ellipse cx="${(mx + ox / 2).toFixed(1)}" cy="${(my + oy / 2).toFixed(1)}" rx="${(40 + r() * 40).toFixed(0)}" ry="${(12 + r() * 10).toFixed(0)}" transform="rotate(${(r() * 180).toFixed(0)} ${mx.toFixed(0)} ${my.toFixed(0)})" fill="var(--ink)" fill-opacity=".05"/>`;
       }
     }
-    out.push(`<g class="layer-erased" filter="url(#erased)" opacity=".16">${g}</g>`);
+    out.push(`<g class="layer-erased" filter="url(#erased)" opacity="${f0(ST.border.ghost)}">${g}</g>`);
   }
 
   // The Wakhan is only 15–65 km wide: at country scale that's a few px, so it gets
@@ -378,23 +404,23 @@ export function drawMap(data, opts = {}) {
           <feGaussianBlur in="d" stdDeviation="16"/>
         </filter>
         <mask id="near-border" maskUnits="userSpaceOnUse" x="-60" y="-60" width="${W + 120}" height="${H + 120}">
-          <path d="${ring}" fill="none" stroke="#fff" stroke-width="78" filter="url(#band)"/>
+          <path d="${ring}" fill="none" stroke="#fff" stroke-width="${ST.surround.width}" filter="url(#band)"/>
         </mask>
       </defs>
       <g clip-path="url(#outside)" mask="url(#near-border)">
-        <rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="var(--ink)" opacity=".06"/>
-        <rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="url(#graphite)" filter="url(#carbon)" opacity=".5"/>
+        <rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="var(--ink)" opacity="${f0(+(0.06 * ST.surround.o).toFixed(3))}"/>
+        <rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="url(#graphite)" filter="url(#carbon)" opacity="${f0(+(0.5 * ST.surround.o).toFixed(3))}"/>
       </g>
     </g>`);
   }
 
   layerSeed('border');
-  if (L.border) out.push(`<g class="layer-border">${data.afghanistan.map((ring) => {
+  if (L.border) out.push(`<g class="layer-border"${grpO(ST.border.o)}>${data.afghanistan.map((ring) => {
     const runs = []; let cur = null;
     for (const p of [...ring, ring[0]]) { const k = inWakhan(p); if (!cur || cur.k !== k) { const last = cur && cur.pts.at(-1); cur = { k, pts: last ? [last] : [] }; runs.push(cur); } cur.pts.push(p); }
     return runs.map((run) => run.k
-      ? roughLine(proj(run.pts), r, { tol: 2.5, w: 2.5, o: 0.85, amp: 1, strokeLen: [3, 7], steady: true })
-      : roughLine(proj(run.pts), r, { tol: 11, w: 2.8, o: 0.85, amp: 2.2, strokeLen: [1, 6] })).join('');
+      ? roughLine(proj(run.pts), r, { tol: 2.5, w: 2.5 * ST.border.w, o: 0.85, amp: 1 * ST.border.wobble, strokeLen: [3, 7], steady: true })
+      : roughLine(proj(run.pts), r, { tol: 11, w: 2.8 * ST.border.w, o: 0.85, amp: 2.2 * ST.border.wobble, strokeLen: [1, 6] })).join('');
   }).join('')}</g>`);
 
 
@@ -415,13 +441,13 @@ export function drawMap(data, opts = {}) {
       for (let k = 0; k < n; k++) {
         const a0 = Math.floor((k * (pts.length - 1)) / n), b0 = Math.min(pts.length - 1, Math.floor(((k + 1) * (pts.length - 1)) / n) + 1);
         const f = (k + 0.5) / n;
-        t += roughLine(pts.slice(a0, b0 + 1), r, { tol: 2.5, w: w0 + (w1 - w0) * f, o: o * (0.75 + 0.25 * f), amp: 1.5, strokeLen: [4, 10] });
+        t += roughLine(pts.slice(a0, b0 + 1), r, { tol: 2.5, w: (w0 + (w1 - w0) * f) * ST.rivers.w, o: o * (0.75 + 0.25 * f), amp: 1.5, strokeLen: [4, 10] });
       }
       return t;
     };
     let g = '';
     for (const v of data.rivers.filter((v) => RIVERS_KEEP.has(v.name) || MINOR_RIVERS.has(v.name))) {
-      if (BORDER_RIVERS.has(v.name)) { g += roughLine(proj(v.pts), r, { tol: 7, w: 2, o: 0.7, amp: 2.6, strokeLen: [2, 8] }); continue; }
+      if (BORDER_RIVERS.has(v.name)) { g += roughLine(proj(v.pts), r, { tol: 7, w: 2 * ST.rivers.w, o: 0.7, amp: 2.6, strokeLen: [2, 8] }); continue; }
       const minor = MINOR_RIVERS.has(v.name), pts = meander(proj(downstream(v.pts)));
       riverGeom.push({ name: v.name, pts, minor });
       g += tapered(pts, minor ? { w0: 0.7, w1: 1.5, o: 0.52 } : { w0: 1.0, w1: 2.3, o: 0.7 });
@@ -456,7 +482,7 @@ export function drawMap(data, opts = {}) {
         if (run.length > 4) for (let pass = 0; pass < 4; pass++) {
           const off = (pass - 1.5) * 3.2 + (r() - 0.5) * 1.4;
           const line = run.map((p, i) => { const a0 = run[Math.max(0, i - 1)], b0 = run[Math.min(run.length - 1, i + 1)], l = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) || 1; return [p[0] - ((b0[1] - a0[1]) / l) * off, p[1] + ((b0[0] - a0[0]) / l) * off]; });
-          ribbon += brush(wobble(line, r, 1.6, 0.2), r, { w: 5.5 + r() * 2.5, o: 0.2 + r() * 0.1, taperIn: 0.25, taperOut: 0.25, color: 'var(--green)' });
+          ribbon += brush(wobble(line, r, 1.6, 0.2), r, { w: (5.5 + r() * 2.5) * ST.oasis.ribbonW, o: (0.2 + r() * 0.1) * ST.oasis.ribbonO, taperIn: 0.25, taperOut: 0.25, color: 'var(--green)' });
         }
         run = [];
       };
@@ -465,7 +491,7 @@ export function drawMap(data, opts = {}) {
     }
     out.push(`<g class="layer-oases">${ribbon}</g>`);
     const wakhanRiver = terrain ? valleyLine(terrain, (lon, lat) => pointInRings(lon, lat, data.afghanistan), 72.62, 74.45, 36.86, 37.2) : [];
-    out.push(`<g class="layer-rivers">${g}${wakhanRiver.length ? roughLine(proj(wakhanRiver), r, { tol: 2, w: 1.6, o: 0.7, amp: 1.2, strokeLen: [3, 7], steady: true }) : ''}</g>`);
+    out.push(`<g class="layer-rivers"${grpO(ST.rivers.o)}>${g}${wakhanRiver.length ? roughLine(proj(wakhanRiver), r, { tol: 2, w: 1.6, o: 0.7, amp: 1.2, strokeLen: [3, 7], steady: true }) : ''}</g>`);
   }
 
   // Zoomed in: the green ribbons — patchworks of little hatched fields and poplars along the oasis stretches,
@@ -476,11 +502,13 @@ export function drawMap(data, opts = {}) {
     const inBoxLL = ([x, y], [lo0, la0, lo1, la1]) => { const [lon, lat] = geo.fromMap([x, y]); return lon > lo0 && lon < lo1 && lat > la0 && lat < la1 && pointInRings(lon, lat, data.afghanistan); };
     for (const oz of OASES) for (const q of riverGeom.filter((q) => q.name === oz.river)) {
       // two rows of plots pressed edge to edge along each bank (a patchwork, not confetti), furrows alternating
-      for (let i = 1; i < q.pts.length - 2; i += 1) {
+      const plot = Math.max(1, Math.round(ST.oasis.plotLen));
+      for (let i = 1; i < q.pts.length - 2; i += plot) {
         const p = q.pts[i];
         if (!inBoxLL(p, oz.box)) continue;
+        if (ST.oasis.fields < 1 && thin() > ST.oasis.fields) continue;
         const a = q.pts[i - 1], b = q.pts[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
-        const half = 2.1; // plots ~4 px along the river: one per resampled step, so neighbours touch
+        const half = 2.1 * plot; // plots ~4 px along the river: one per resampled step, so neighbours touch
         for (const side of [-1, 1]) for (const [d0, d1] of [[1.8, 5.2], [5.2, 8.4 + r() * 2]]) {
           if (r() < (d0 > 2 ? 0.45 : 0.15)) continue; // the outer row thins out into the desert
           const pt = (u, v) => [p[0] + ux * u - uy * v * side, p[1] + uy * u + ux * v * side];
@@ -511,11 +539,11 @@ export function drawMap(data, opts = {}) {
   if (L.mountains) {
     const peaks = [];
     for (const ridge of RIDGES) {
-      const pts = resample(proj(ridge.pts), ridge.step || 38);
+      const pts = resample(proj(ridge.pts), (ridge.step || 38) * ST.ridges.spacing);
       pts.forEach(([x, y], i) => {
-        if (r() < 0.15) return; // the hand skips one now and then
+        if (r() < ST.ridges.skip) return; // the hand skips one now and then
         const core = Math.sin(Math.PI * (i / Math.max(1, pts.length - 1)));
-        peaks.push([x + (r() - 0.5) * 14, y + (r() - 0.5) * 16, ridge.h[0] + (ridge.h[1] - ridge.h[0]) * core * (0.7 + r() * 0.5)]);
+        peaks.push([x + (r() - 0.5) * 14, y + (r() - 0.5) * 16, (ridge.h[0] + (ridge.h[1] - ridge.h[0]) * core * (0.7 + r() * 0.5)) * ST.ridges.height]);
       });
     }
     if (terrain) {
@@ -529,9 +557,9 @@ export function drawMap(data, opts = {}) {
     let hills = '';
     for (const ridge of RIDGES) {
       const pts = resample(proj(ridge.pts), 30);
-      for (let row = 1; row <= (ridge.foothills ?? 2); row++) {
+      for (let row = 1; row <= Math.round((ridge.foothills ?? 2) * ST.ridges.foothills); row++) {
         for (let i = 0; i < pts.length - 1; i += 1 + Math.floor(r() * 2)) {
-          if (r() < 0.3) continue;
+          if (r() < 1 - 0.7 * ST.ridges.footKeep) continue;
           const [x0, y0] = pts[i], [x1, y1] = pts[Math.min(pts.length - 1, i + 1)];
           const off = row * (16 + r() * 10), len = 0.8 + r() * 0.9;
           const a = [x0 - 6, y0 + off], b = [x0 + (x1 - x0) * len + 6, y0 + (y1 - y0) * len + off];
@@ -546,12 +574,12 @@ export function drawMap(data, opts = {}) {
         }
       }
     }
-    out.push(`<g class="layer-foothills">${hills}</g>`);
-    out.push(`<g class="layer-mountains">${peaks.map(([x, y, h]) => peak(x, y, h, r)).join('')}</g>`);
+    out.push(`<g class="layer-foothills"${grpO(ST.ridges.footO)}>${hills}</g>`);
+    out.push(`<g class="layer-mountains"${grpO(ST.ridges.o)}>${peaks.map(([x, y, h]) => peak(x, y, h, r)).join('')}</g>`);
   }
 
   layerSeed('highlands');
-  const highlandPts = [];
+  const highlandPts = [], standingOut = []; // standingOut: landmark cards for the 3D view (opts.standing)
   if (L.mountains && terrain) {
     // The central highlands and the east, from real summits (DEM): a light scatter of smaller, fainter peaks so
     // the country reads as mountainous at the overview — the main chains (RIDGES) stay the strongest marks.
@@ -559,12 +587,13 @@ export function drawMap(data, opts = {}) {
     const avoid = [...PLACES.map((p) => [p[1], p[2]]), ...LANDMARKS.map((l) => l.at)];
     const near = (a, list, d) => list.some(([x, y]) => Math.hypot(a[0] - x, a[1] - y) < d);
     const hs = terrain.peaks({ radius: 10, minElev: 3000 })
-      .filter((p) => pointInRings(p.at[0], p.at[1], data.afghanistan) && !inWakhan(p.at) && !near(p.at, ridgePts, 0.32) && !near(p.at, avoid, 0.3))
+      .filter((p) => pointInRings(p.at[0], p.at[1], data.afghanistan) && !inWakhan(p.at) && !near(p.at, ridgePts, 0.32) && !near(p.at, avoid, 0.3) && (!ST.highlands.nearRidge || near(p.at, ridgePts, ST.highlands.nearRidge)))
       .map((p) => ({ ...p, xy: P(p.at) })).sort((a, b) => a.xy[1] - b.xy[1]); // far (north) first, near ones drawn over them
     let g = '';
     for (const p of hs) {
-      const [x, y] = p.xy, h = 8 + Math.min(1, (p.elev - 3000) / 2500) * 9;
-      g += peak(x, y, h, r, 0.58);
+      if (ST.highlands.keep < 1 && thin() > ST.highlands.keep) continue;
+      const [x, y] = p.xy, h = (8 + Math.min(1, (p.elev - 3000) / 2500) * 9) * ST.highlands.size;
+      g += peak(x, y, h, r, ST.highlands.o);
       if (r() < 0.5) g += peak(x + (r() < 0.5 ? -1 : 1) * (h * 0.85 + r() * 4), y + 3 + r() * 3, h * 0.68, r, 0.48); // a lower shoulder
       highlandPts.push([x, y]);
     }
@@ -572,18 +601,26 @@ export function drawMap(data, opts = {}) {
   }
 
   layerSeed('hills');
-  if (L.hills) out.push(`<g class="layer-hills">${HILLS.map(([lon, lat]) => { const [x, y] = P([lon, lat]); return hillCluster(x, y, r, { n: 1 + Math.floor(r() * 2) }); }).join('')}${HILLS_SOUTH.map(([lon, lat]) => { const [x, y] = P([lon, lat]); return hillCluster(x, y, r, { n: 1, width: 110, height: 22 }); }).join('')}</g>`);
+  const keepHill = () => ST.hills.keep >= 1 || thin() <= ST.hills.keep;
+  if (L.hills) out.push(`<g class="layer-hills"${grpO(ST.hills.o)}>${HILLS.filter(keepHill).map(([lon, lat]) => { const [x, y] = P([lon, lat]); return hillCluster(x, y, r, { n: 1 + Math.floor(r() * 2) }); }).join('')}${HILLS_SOUTH.filter(keepHill).map(([lon, lat]) => { const [x, y] = P([lon, lat]); return hillCluster(x, y, r, { n: 1, width: 110, height: 22 }); }).join('')}</g>`);
 
   layerSeed('landmarks');
   if (L.landmarks) {
     let g = '';
+    const standing = new Set(opts.standing === true ? LANDMARKS.filter((l) => l.foot != null).map((l) => l.id) : opts.standing || []);
     for (const lm of LANDMARKS) {
       const [x, y] = P(lm.at), lx = x + lm.off[0], ly = y + lm.off[1];
-      g += `<g transform="rotate(${((r() - 0.5) * 4).toFixed(1)} ${lx} ${ly})">${lm.draw(lx, ly, r)}</g>`;
+      const rot = ((r() - 0.5) * 4).toFixed(1), nT = FX.tones.length, nS = FX.smudges.length, body = lm.draw(lx, ly, r);
+      if (standing.has(lm.id)) { // 3D: only the ground part stays in the drawing; the rest is handed back as a card
+        const foot = ly + lm.foot, id = `lm-${lm.id}`;
+        g += `<clipPath id="${id}-g"><rect x="${lx - 400}" y="${foot}" width="800" height="400"/></clipPath><g transform="rotate(${rot} ${lx} ${ly})"><g clip-path="url(#${id}-g)">${body}</g></g>`;
+        standingOut.push({ id: lm.id, x: lx, foot, svg: `<clipPath id="${id}-u"><rect x="${lx - 400}" y="${foot - 400}" width="800" height="400"/></clipPath><g clip-path="url(#${id}-u)">${body}</g>`,
+          tones: FX.tones.splice(nT), smudges: FX.smudges.splice(nS) });
+      } else g += `<g transform="rotate(${rot} ${lx} ${ly})">${body}</g>`;
       const [tx, ty] = lm.lab ? [lx + lm.lab[0], ly + lm.lab[1]] : [lx - 50, ly + 30];
       if (lm.label) g += `<text class="t-landmark" x="${tx.toFixed(0)}" y="${ty.toFixed(0)}" transform="rotate(${((r() - 0.5) * 5).toFixed(1)} ${lx} ${ly})">${lm.label}</text>`;
     }
-    out.push(`<g class="layer-landmarks">${g}</g>`);
+    out.push(`<g class="layer-landmarks"${grpO(ST.landmarks.o)}>${g}</g>`);
   }
 
   layerSeed('trip');
@@ -664,7 +701,7 @@ export function drawMap(data, opts = {}) {
   layerSeed('terrain');
   if (L.terrain && terrain) {
     // relief across the country (the Wakhan gets extra, finer detail in the next tier)
-    out.push(`<g class="layer-terrain">${hachures({ T: terrain, geo, data, r, box: [0, 0, frame.w, frame.h] })}</g>`);
+    out.push(`<g class="layer-terrain">${hachures({ T: terrain, geo, data, r, box: [0, 0, frame.w, frame.h], spacing: ST.relief.spacing, minSlope: ST.relief.minSlope, lenK: ST.relief.len, oK: ST.relief.o })}</g>`);
   }
 
   layerSeed('towns');
@@ -728,6 +765,7 @@ export function drawMap(data, opts = {}) {
     tones: FX.tones.slice(), smudges: FX.smudges.slice(),
     rng: r,
     highlandPts, // for the opening's brush to dab over
+    standing: standingOut,
   };
   return opts.parts ? parts : composeSVG(parts);
 }
@@ -740,13 +778,15 @@ const shadingIn = (key, only) => !only || (SHADING_GROUPS[key] || [key]).some((g
 //   layers: only these group names (a zoom tier)   text: keep lettering (false = strokes only, for tiles)
 //   grain: scale of the paper-tooth noise (keep it fine when rendering at higher zoom)
 //   colors: literal colours for renderers without CSS variables
-export function composeSVG(parts, { layers = null, text = true, grain = 1, colors = null } = {}) {
+//   view: [x, y, w, h] — render only this window of the sheet (same strokes and paper tooth, just cropped)
+export function composeSVG(parts, { layers = null, text = true, grain = 1, colors = null, tone = 0.42, view = null } = {}) {
   const only = layers ? new Set(layers) : null;
   const { frame } = parts;
   let body = parts.groups.filter((g) => !only || only.has(g.layer)).map((g) => g.svg).join('');
   body = text ? handLettering(body, parts.rng) : body.replace(/<text[\s\S]*?<\/text>/g, '');
   const tones = parts.tones.filter((t) => shadingIn(t.layer, only)), smudges = parts.smudges.filter((t) => shadingIn(t.layer, only));
-  let svg = `<svg class="sketch-map" viewBox="0 0 ${frame.w} ${frame.h}" width="${frame.w}" height="${frame.h}" xmlns="http://www.w3.org/2000/svg">
+  const [vx, vy, vw, vh] = view || [0, 0, frame.w, frame.h];
+  let svg = `<svg class="sketch-map" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/></marker>
       <filter id="erased" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.6"/></filter>
@@ -774,7 +814,7 @@ export function composeSVG(parts, { layers = null, text = true, grain = 1, color
         <feComposite in="SourceGraphic" in2="mask" operator="in"/>
       </filter>
     </defs>
-    ${tones.length ? `<g filter="url(#carbon)" opacity=".42">${tones.map((t) => `<path d="${t.d}"${t.xform ? ` transform="${t.xform}"` : ''} fill="url(#graphite)"/>`).join('')}</g>` : ''}
+    ${tones.length ? `<g filter="url(#carbon)" opacity="${f0(tone)}">${tones.map((t) => `<path d="${t.d}"${t.xform ? ` transform="${t.xform}"` : ''} fill="url(#graphite)"/>`).join('')}</g>` : ''}
     ${smudges.length ? `<g filter="url(#smudge)" transform="translate(5 4)" opacity=".09">${smudges.map((t) => `<path d="${t.d}" fill="var(--ink)" transform="${t.xform ? `${t.xform} ` : ''}scale(1.01)"/>`).join('')}</g>` : ''}
     <g filter="url(#pencil)">${body}</g>
   </svg>`;

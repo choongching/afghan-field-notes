@@ -17,7 +17,7 @@
 <link rel="preload" href="./vendor/leaflet-1.9.4/leaflet.js" as="script" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=">
 <link rel="modulepreload" href="./js/site.js">
 <link rel="modulepreload" href="./js/map/geo.js">
-<link rel="modulepreload" href="./js/textures.js">
+<link rel="modulepreload" href="./js/map/paper.js">
 <link rel="modulepreload" href="./js/engine.js">
 <link rel="modulepreload" href="./js/map/pencil.js">
 <link rel="modulepreload" href="./js/map/photos.js">
@@ -55,9 +55,22 @@
   /* tiers fade in/out during the jump instead of switching */
   .leaflet-tile-pane .leaflet-layer { transition: opacity .45s ease; }
   .still .leaflet-tile-pane .leaflet-layer { transition: none; }
-  /* paper tooth + soft light falloff over the sheet */
-  .paper::before, .paper::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 500; }
-  .paper::before { background: var(--tex-paper) 0 0 / 240px; mix-blend-mode: soft-light; opacity: .35; }
+  /* the sheet: tooth + fibres (lit) and broad mottle, one paper layer over map, lettering and notes, under the
+     buttons; stuck to the map, not the screen (js/map/paper.js; ?paper = tuning panel) */
+  .paper-layer { position: fixed; inset: 0; pointer-events: none; z-index: 750; background-repeat: repeat; mix-blend-mode: soft-light; }
+  .paper-off .paper-layer { display: none; }
+  .paper::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 500; }
+  .paper-tune { position: fixed; left: 16px; bottom: 16px; z-index: 850; width: 250px; padding: 10px 12px 12px; background: rgb(255 255 255 / .92);
+    border: 1px solid rgb(0 0 0 / .12); border-radius: 10px; box-shadow: 0 6px 24px rgb(0 0 0 / .12); font: 12px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2d33; }
+  .paper-tune .pt-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 6px; }
+  .paper-tune .pt-head button { border: 0; background: none; font-size: 16px; cursor: pointer; padding: 0 4px; }
+  .paper-tune.folded > :not(.pt-head) { display: none; }
+  .paper-tune label { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 5px 0; }
+  .paper-tune output { color: #7a7d85; font-variant-numeric: tabular-nums; }
+  .paper-tune input[type=range] { grid-column: 1 / -1; width: 100%; margin: 2px 0 0; }
+  .paper-tune select { grid-column: 2; }
+  .paper-tune .pt-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .paper-tune .pt-btns button { font: inherit; padding: 4px 8px; border: 1px solid rgb(0 0 0 / .15); border-radius: 6px; background: #fff; cursor: pointer; }
   /* age: the sheet browns towards its edges, with a few soft foxing spots; multiply keeps it
      sitting in the paper rather than on top of it */
   .paper::after {

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Map Studio · Field Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ebe7dd; --ink: #37332e; --red: #b8432f; --green: #5f8c4e; --tile: #1aa0b4;
+    --ui-bg: #1e1f22; --ui-panel: #26272b; --ui-line: #34353a; --ui-text: #e6e4df; --ui-dim: #9a988f; --accent: #d9a35b;
+    --split: 50%;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ui-bg); color: var(--ui-text); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  button, select, input { font: inherit; color: inherit; }
+  .app { display: grid; grid-template: 52px 1fr / 1fr 320px; height: 100vh; }
+
+  /* ---------- top bar ---------- */
+  .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-line); }
+  .brand { font-weight: 600; letter-spacing: .02em; margin-right: 6px; white-space: nowrap; }
+  .brand small { color: var(--ui-dim); font-weight: 400; margin-left: 6px; }
+  .sep { width: 1px; height: 24px; background: var(--ui-line); }
+  .btn, select { height: 32px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--ui-line); background: var(--ui-panel); cursor: pointer; }
+  .btn:hover:not(:disabled), select:hover { border-color: #4a4b51; background: #2d2e33; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.primary { background: var(--accent); color: #23180a; border-color: transparent; font-weight: 600; }
+  .btn.primary:hover { background: #e6b26b; }
+  .btn.icon-only { width: 32px; padding: 0; display: grid; place-items: center; }
+  .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  select { padding-right: 28px; min-width: 190px; }
+  .seg { display: flex; border: 1px solid var(--ui-line); border-radius: 7px; overflow: hidden; }
+  .seg button { height: 30px; padding: 0 11px; border: 0; background: var(--ui-panel); cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--ui-line); }
+  .seg button[aria-pressed="true"] { background: #3a3b41; color: #fff; }
+  .seg-label { color: var(--ui-dim); }
+  .grow { flex: 1; }
+  #changed { color: var(--ui-dim); white-space: nowrap; }
+  .save { display: flex; gap: 6px; }
+  .save input { height: 32px; width: 130px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--ui-line); background: #18191b; }
+  .save input::placeholder { color: #6d6b65; }
+
+  /* ---------- canvas ---------- */
+  #stage { position: relative; overflow: hidden; background: #cfcbc1; cursor: grab; touch-action: none; }
+  #stage.grabbing { cursor: grabbing; }
+  .pane { position: absolute; inset: 0; background: var(--paper); }
+  .cam { position: absolute; left: 0; top: 0; width: 2000px; height: 1300px; transform-origin: 0 0; }
+  .pane-before { display: none; }
+  #stage[data-compare="split"] .pane-before { display: block; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  #stage[data-hold] .pane-before { display: block; clip-path: none; }
+  .split-handle { display: none; position: absolute; top: 0; bottom: 0; left: var(--split); width: 24px; margin-left: -12px; cursor: ew-resize; z-index: 5; }
+  .split-handle::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .2); }
+  .split-handle::after { content: "‹ ›"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #333; display: grid; place-items: center; font-weight: 700; box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
+  #stage[data-compare="split"] .split-handle { display: block; }
+  .ab { position: absolute; top: 12px; z-index: 6; padding: 4px 10px; border-radius: 99px; background: rgb(30 31 34 / .78); color: #fff; font-size: 12px; pointer-events: none; display: none; }
+  .ab.before { left: 12px; } .ab.after { right: 12px; }
+  #stage[data-compare="split"] .ab { display: block; }
+  #stage[data-hold] .ab.before { display: block; } #stage[data-hold] .ab.after { display: none; }
+
+  .canvas-ui { position: absolute; left: 12px; bottom: 12px; z-index: 6; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; cursor: default; }
+  .canvas-ui .chip { height: 30px; padding: 0 11px; border-radius: 99px; border: 0; background: rgb(30 31 34 / .82); color: #ddd; cursor: pointer; }
+  .canvas-ui .chip:hover { background: rgb(30 31 34 / .95); color: #fff; }
+  .canvas-ui .chip.on { background: #fff; color: #222; }
+  .canvas-ui .read { padding: 0 10px; height: 30px; display: grid; place-items: center; border-radius: 99px; background: rgb(30 31 34 / .82); color: #fff; font-variant-numeric: tabular-nums; min-width: 52px; }
+  .keys { position: absolute; right: 12px; bottom: 12px; z-index: 6; color: #4b4740; font-size: 11.5px; text-align: right; pointer-events: none; line-height: 1.6; }
+  .keys kbd { font: 11px ui-monospace, monospace; padding: 1px 5px; border-radius: 4px; background: rgb(255 255 255 / .55); border: 1px solid rgb(0 0 0 / .12); }
+  #status { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6; padding: 4px 12px; border-radius: 99px; background: rgb(30 31 34 / .78); color: #ddd; font-size: 12px; pointer-events: none; transition: opacity .4s; }
+  #status:not(.working) { opacity: .0; transition-delay: 1.6s; }
+  #status.working::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--accent); animation: pulse .8s ease-in-out infinite alternate; }
+  @keyframes pulse { from { opacity: .3; } to { opacity: 1; } }
+
+  /* the drawing's lettering (on the site these are live labels; here, plain SVG text in map px) */
+  .sketch-map { display: block; }
+  .sketch-map text { fill: var(--ink); }
+  /* sizes = the site's live labels (FONT in js/site.js), held at screen size: divided by the camera scale --cs */
+  .sketch-map .t-place { font-family: "Architects Daughter", cursive; font-size: calc(15px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .12em; fill-opacity: .85; }
+  .sketch-map .t-place.t-place--big { font-family: "Architects Daughter", cursive; font-size: calc(19px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .12em; fill-opacity: .9; }
+  .sketch-map .t-place.t-place--small { font-family: "Reenie Beanie", cursive; font-size: calc(20px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .8; }
+  .sketch-map .t-region { font-family: "Architects Daughter", cursive; font-size: calc(17px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .45em; fill-opacity: .7; }
+  .sketch-map .t-region.t-region--soft { font-family: "Reenie Beanie", cursive; font-size: calc(22px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .08em; fill-opacity: .6; }
+  .sketch-map .t-region.t-region--wakhan { font-family: "Architects Daughter", cursive; font-size: calc(14px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .28em; fill-opacity: .8; }
+  .sketch-map .t-country { font-family: "Architects Daughter", cursive; font-size: calc(14px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .55em; fill-opacity: .45; }
+  .sketch-map .t-river { font-family: "Reenie Beanie", cursive; font-size: calc(19px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .7; }
+  .sketch-map .t-note { font-family: "Reenie Beanie", cursive; font-size: calc(21px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .85; }
+  .sketch-map .t-note.t-note--small { font-family: "Reenie Beanie", cursive; font-size: calc(18px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .85; }
+  .sketch-map .t-landmark { font-family: "Reenie Beanie", cursive; font-size: calc(17px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .8; }
+  .sketch-map .t-compass { font-family: "Architects Daughter", cursive; font-size: calc(20px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: 1; }
+  .sketch-map .t-scale { font-family: "Reenie Beanie", cursive; font-size: calc(16px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .8; }
+  .sketch-map .t-town { font-family: "Architects Daughter", cursive; font-size: calc(11px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .06em; fill-opacity: .9; }
+  .sketch-map .t-pass { font-family: "Reenie Beanie", cursive; font-size: calc(15px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .9; }
+  .sketch-map .w-place { font-family: "Architects Daughter", cursive; font-size: calc(30.0px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .06em; fill-opacity: .9; }
+  .sketch-map .w-small { font-family: "Reenie Beanie", cursive; font-size: calc(37.5px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .8; }
+  .sketch-map .w-note { font-family: "Reenie Beanie", cursive; font-size: calc(40.0px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .9; }
+  .sketch-map .w-peak { font-family: "Architects Daughter", cursive; font-size: calc(30.0px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .08em; fill-opacity: 1; }
+  .sketch-map .w-region { font-family: "Architects Daughter", cursive; font-size: calc(27.5px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .5em; fill-opacity: .55; }
+  .sketch-map .w-country { font-family: "Architects Daughter", cursive; font-size: calc(30.0px * var(--lz, 1) / var(--cs, 1)); letter-spacing: .6em; fill-opacity: .35; }
+  .sketch-map .w-river { font-family: "Reenie Beanie", cursive; font-size: calc(37.5px * var(--lz, 1) / var(--cs, 1)); letter-spacing: 0; fill-opacity: .7; }
+  .sketch-map g[class^="layer-"] { transition: opacity .18s; }
+
+  /* ---------- inspector ---------- */
+  .side { display: flex; flex-direction: column; min-height: 0; background: var(--ui-panel); border-left: 1px solid var(--ui-line); }
+  .side-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--ui-line); }
+  .side-head p { margin: 0; color: var(--ui-dim); font-size: 12px; }
+  .side-head label { display: flex; gap: 7px; align-items: center; margin-top: 8px; color: var(--ui-dim); font-size: 12px; cursor: pointer; }
+  #panel { overflow: auto; flex: 1; padding-bottom: 30px; }
+  .sec { border-bottom: 1px solid var(--ui-line); }
+  .sec:hover { background: #2a2b30; }
+  .sec header { display: flex; align-items: center; padding: 6px 8px 0 4px; }
+  .sec-toggle { flex: 1; display: flex; align-items: center; gap: 6px; text-align: left; height: 34px; border: 0; background: none; cursor: pointer; font-weight: 600; padding: 0 6px; }
+  .chev { width: 8px; height: 8px; border-right: 1.6px solid var(--ui-dim); border-bottom: 1.6px solid var(--ui-dim); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+  .closed .chev { transform: rotate(-45deg); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 4px; }
+  .icon { width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--ui-dim); cursor: pointer; display: grid; place-items: center; }
+  .icon:hover { background: #34353b; color: #fff; }
+  .icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .eye[aria-pressed="false"] { color: #e07a62; }
+  .eye[aria-pressed="false"] svg path { stroke-dasharray: 2 2.4; }
+  .hint { margin: 0 14px 6px 32px; color: var(--ui-dim); font-size: 12px; }
+  .zoom-note { margin: 0 14px 8px 32px; padding: 6px 9px; border-radius: 6px; background: #3a3220; color: #e8cf9f; font-size: 12px; }
+  .zoom-note button { border: 0; background: none; color: #fff; text-decoration: underline; cursor: pointer; padding: 0 2px; }
+  .knobs { padding: 2px 14px 12px 32px; }
+  .closed .knobs, .closed .hint, .closed .zoom-note { display: none; }
+  .knob { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 5px 0 3px; cursor: default; }
+  .kl { color: #cfcdc6; }
+  .knob.changed .kl { color: #fff; }
+  .knob output { font-variant-numeric: tabular-nums; color: var(--ui-dim); font-size: 12px; }
+  .knob.changed output { color: var(--accent); }
+  .knob input { grid-column: 1 / -1; width: 100%; margin: 4px 0 2px; height: 18px; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; --fill: 50%; }
+  .knob input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #8b8982 var(--fill), #44454b var(--fill)); }
+  .knob.changed input::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--accent) var(--fill), #44454b var(--fill)); }
+  .knob input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: #eee; border: 0; box-shadow: 0 1px 3px rgb(0 0 0 / .5); }
+  .knob input::-moz-range-track { height: 3px; background: #44454b; }
+  .knob input::-moz-range-progress { height: 3px; background: #8b8982; }
+  .knob input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #eee; border: 0; }
+  .knob input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  /* where the live site sits on each slider */
+  .default-tick { position: absolute; bottom: 2px; width: 2px; height: 9px; margin-left: -1px; background: #77756e; border-radius: 1px; pointer-events: none; }
+
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); padding: 9px 16px; border-radius: 8px; background: #fff; color: #222; font-weight: 500; box-shadow: 0 6px 24px rgb(0 0 0 / .3); opacity: 0; pointer-events: none; transition: .25s; z-index: 20; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+<style id="tiercss"></style>
+<style id="hidecss"></style>
+<style id="spotcss"></style>
+<script type="module" src="../js/studio/studio.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">Map Studio<small>Field Notes · internal</small></div>
+    <select id="preset" aria-label="Start from a preset"></select>
+    <button class="btn icon-only" id="undo" title="Undo (⌘Z)" aria-label="Undo"><svg viewBox="0 0 20 20"><path d="M7 5 3 9l4 4M3.5 9H12a5 5 0 0 1 0 10h-2"/></svg></button>
+    <button class="btn icon-only" id="redo" title="Redo (⇧⌘Z)" aria-label="Redo"><svg viewBox="0 0 20 20"><path d="m13 5 4 4-4 4M16.5 9H8a5 5 0 0 0 0 10h2"/></svg></button>
+    <span class="sep"></span>
+    <span class="seg-label">Compare</span>
+    <div class="seg" role="group" aria-label="Compare with the live site">
+      <button data-compare="off" aria-pressed="true">Off</button>
+      <button data-compare="split" aria-pressed="false">Before | After</button>
+    </div>
+    <span class="grow"></span>
+    <span id="changed"></span>
+    <div class="save"><input id="lookname" placeholder="Name this look" aria-label="Name this look"><button class="btn" id="save">Save</button></div>
+    <button class="btn primary" id="copy" title="Copies only what you changed">Copy settings</button>
+  </header>
+
+  <main id="stage" data-compare="off">
+    <div class="pane pane-after"><div class="cam" id="after"></div></div>
+    <div class="pane pane-before"><div class="cam" id="before"></div></div>
+    <div class="split-handle" aria-hidden="true"></div>
+    <span class="ab before">Live site</span><span class="ab after">Your version</span>
+    <div id="status">Loading…</div>
+    <div class="canvas-ui">
+      <span class="read" id="zoomread">1.0×</span>
+      <button class="chip" data-view="whole">Whole map</button>
+      <button class="chip" data-view="kabul">Kabul</button>
+      <button class="chip" data-view="bamiyan">Bamiyan</button>
+      <button class="chip" data-view="wakhan">Wakhan</button>
+      <button class="chip" data-view="herat">Herat</button>
+      <button class="chip" data-view="kandahar">Kandahar</button>
+    </div>
+    <div class="keys">drag to move · scroll to zoom · double-click to lean in<br>hold <kbd>\</kbd> to see the live site · <kbd>0</kbd> whole map · <kbd>3</kbd> 3×</div>
+  </main>
+
+  <aside class="side">
+    <div class="side-head">
+      <p>Hover a section to see which marks it controls. Double-click a slider to reset it; the small tick shows where the live site is.</p>
+      <label><input type="checkbox" id="spot" checked> Highlight on hover</label>
+    </div>
+    <div id="panel"></div>
+  </aside>
+</div>
+<div id="toast" role="status"></div>
+</body>
+</html>

@@ -2,17 +2,16 @@
 // can forbid inline scripts. Imports are relative to js/; fetches stay relative to the page.
 
 import { createGeo } from './map/geo.js';
-import { textures } from './textures.js';
 import { rng } from './engine.js';
 import { brush } from './map/pencil.js';
 import { addPhotoPrints } from './map/photos.js';
 import { mountAlmanac } from './map/almanac.js';
 import { createOpening } from './map/opening.js';
 import { addCheckinPin } from './map/checkin-pin.js';
+import { mountPaper } from './map/paper.js';
 // where the public check-in view lives: locally written by tools/dev-server.mjs; in production the R2 public bucket
 const CHECKIN_URL = './local-r2/public/checkin/latest.json';
 const html = document.documentElement;
-html.style.setProperty('--tex-paper', textures.paper());
 const qs = new URLSearchParams(location.search);
 // ?still=1 (used by screenshot tooling): no animations — headless Chrome never finishes Leaflet's tile fades
 const still = qs.has('still');
@@ -75,6 +74,8 @@ const map = L.map('map', {
   doubleClickZoom: false, // a single click already leans in; a double click would fight it
 });
 map.setView(bounds.getCenter(), Z0, { animate: false }); // exactly the 'whole map' state
+// the sheet: one paper layer over everything, stuck to the map (?paper = tuning panel)
+mountPaper(map, { anchor: ll(0, 0), refZoom: () => Z0, tune: qs.has('paper') });
 // ?f=2.5&at=1500,300 opens zoomed in at a map point (for testing / deep links)
 if (qs.get('f')) { const [ax, ay] = (qs.get('at') || `${frame.w / 2},${frame.h / 2}`).split(',').map(Number); map.setView(ll(ax, ay), Z0 + Math.log2(+qs.get('f')), { animate: false }); }
 
