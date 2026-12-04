@@ -44,18 +44,39 @@ function drawnFromMemory(P0, frame, r, known = [68.5, 34.7]) {
 
 // A complete coordinate system for one sheet (the main map, or a detail sheet).
 //   toMap([lon, lat]) → [x, y]   fromMap([x, y]) → [lon, lat]
-export function createGeo({ frame = FRAME, bounds, margin, seed = 'marco', flaws = true, known } = {}) {
+//   oblique: { angle = 45, ve = 8, height: (lon, lat) => metres }  — plan oblique relief (Jenny & Patterson
+//   2007): after the warp, every point moves up the page by its height, so mountains stand up off a flat map.
+//   Off by default (EXPERIMENT, branch explore/3d-map — see research/3d-map.md).
+export function createGeo({ frame = FRAME, bounds, margin, seed = 'marco', flaws = true, known, oblique = null } = {}) {
   const P0 = projection({ w: frame.w, h: frame.h, margin, bounds });
-  const toMap = flaws ? drawnFromMemory(P0, frame, rng(`${seed}|warp`), known) : P0;
-  function fromMap([x, y]) {
+  const flat = flaws ? drawnFromMemory(P0, frame, rng(`${seed}|warp`), known) : P0;
+  function fromFlat([x, y]) {
     // the warp is a small, smooth displacement: fixed-point iteration converges fast
     let ll = P0.inverse([x, y]);
     if (!flaws) return ll;
     for (let i = 0; i < 12; i++) {
-      const [mx, my] = toMap(ll), [px, py] = P0(ll);
+      const [mx, my] = flat(ll), [px, py] = P0(ll);
       ll = P0.inverse([px + (x - mx), py + (y - my)]);
     }
     return ll;
   }
-  return { toMap, fromMap, frame, k: P0.k };
+  if (!oblique) return { toMap: flat, fromMap: fromFlat, frame, k: P0.k };
+
+  // map px of upward shift per metre: 1 px ≈ 111.32 km / k on the ground, exaggerated by ve, seen from angle θ
+  const { angle = 45, ve = 8, height } = oblique;
+  const pxPerM = (ve * P0.k) / 111320 / Math.tan((angle * Math.PI) / 180);
+  const lift = (ll) => Math.max(0, height(ll[0], ll[1])) * pxPerM;
+  const toMap = (ll) => { const [x, y] = flat(ll); return [x, y - lift(ll)]; };
+  toMap.k = P0.k; toMap.c = P0.c; toMap.lift = lift;
+  // inverse: the visible surface point under (x, y). Damped fixed point on the height; where the
+  // ground is hidden behind a ridge there are several answers and this returns one of them.
+  function fromMap([x, y]) {
+    let ll = fromFlat([x, y]), dy = 0;
+    for (let i = 0; i < 24; i++) {
+      dy += 0.5 * (lift(ll) - dy);
+      ll = fromFlat([x, y + dy]);
+    }
+    return ll;
+  }
+  return { toMap, fromMap, frame, k: P0.k, oblique: { angle, ve, pxPerM }, flat, fromFlat };
 }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leopard lab</title>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Leopard lab</h1>
+  <nav class="tabs"><button type="button" data-tab="kit" class="on">Kit leopards</button><button type="button" data-tab="study">Hand-drawn study</button></nav>
+  <span class="sep"></span>
+  <span class="bargroup" id="kitBar">
+  <label class="field">Pose <select id="pose"></select></label>
+  <label class="field">Style <select id="preset"></select></label>
+  <span class="sep"></span>
+  <button type="button" id="undo" title="Undo (⌘Z)">Undo</button>
+  <button type="button" id="redo" title="Redo (⇧⌘Z)">Redo</button>
+  <button type="button" id="resetAll" title="Back to the chosen style's values">Reset to style</button>
+  <span class="sep"></span>
+  <button type="button" id="copy" title="Copy all settings as JSON">Copy settings</button>
+  <button type="button" id="paste" title="Paste settings JSON">Paste settings</button>
+  <button type="button" id="svg" class="primary">Export SVG</button>
+  <button type="button" id="png">Export PNG</button>
+  </span>
+  <span class="bargroup" id="studyBar" hidden>
+  <label class="field">Drawing <select id="studyPick"></select></label>
+  <button type="button" id="stSvg" class="primary">Export SVG (layered)</button>
+  <button type="button" id="stPng">Export PNG</button>
+  </span>
+</header>
+<main class="wrap" id="kitWrap">
+  <section class="stage" id="stage">
+    <div class="art" id="art"></div>
+    <div class="hud">
+      <span id="status">Loading…</span>
+      <span class="zoom">Zoom
+        <button type="button" data-z="fit" class="on">Fit</button><button type="button" data-z="1">1×</button><button type="button" data-z="2">2×</button><button type="button" data-z="4">4×</button>
+      </span>
+    </div>
+  </section>
+  <aside class="panel" id="panel"></aside>
+</main>
+<main class="wrap" id="studyWrap" hidden>
+  <section class="stage">
+    <div class="art study" id="studyArt"></div>
+    <div class="hud"><span id="studyStatus">Drawing…</span></div>
+  </section>
+  <aside class="panel" id="studyPanel"></aside>
+</main>
+<textarea id="clip" aria-hidden="true" tabindex="-1"></textarea>
+<script src="lab.js"></script>
+<script src="study.js"></script>
+<script src="study-recline.js"></script>
+<script src="study-folkprint.js"></script>
+</body>
+</html>

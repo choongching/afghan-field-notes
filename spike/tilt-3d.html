@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilt 3D — sketch draped on terrain (spike)</title>
+<!-- EXPERIMENT (branch explore/3d-map, research/3d-map.md stage C): the baked t0 drawing (opening plates)
+     draped on a DEM mesh in three.js, parallel camera, live DOM labels projected from 3D. Not linked.
+     ?pitch=40&ve=8&smooth=2 · click = lean in 3× · double-click / Esc = whole map · space = flat ↔ tilted -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #37332e; --paper: #ebe7dd; --red: #b8432f; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #d9d3c5; font: 13px/1.4 system-ui, sans-serif; }
+  #gl { position: fixed; inset: 0; display: block; cursor: grab; touch-action: none; }
+  html.dragging #gl { cursor: grabbing; }
+  #labels { position: fixed; inset: 0; pointer-events: none; }
+  .lbl { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--ink); line-height: 1; will-change: transform; }
+  .lbl span { display: inline-block; } .lbl i { display: inline-block; width: .35em; }
+  .lbl.hide { opacity: 0; } .lbl { transition: opacity .2s; }
+  .AD { font-family: "Architects Daughter", cursive; } .RB { font-family: "Reenie Beanie", cursive; }
+  .heavy { -webkit-text-stroke: .5px var(--ink); }
+  .panel { position: fixed; right: 12px; bottom: 12px; background: rgb(35 36 39 / .88); color: #ddd; padding: 10px 12px; border-radius: 8px; width: 230px; }
+  .panel label { display: flex; gap: 8px; align-items: center; margin: 4px 0; } .panel input[type=range] { flex: 1; }
+  .panel output { min-width: 2.6em; text-align: right; color: #fff; }
+  .panel p { margin: 6px 0 0; color: #aaa; font-size: 12px; }
+  #status { position: fixed; left: 14px; bottom: 10px; font: 600 12px system-ui; color: #6d665c; letter-spacing: .08em; text-transform: uppercase; }
+  html.bare .panel { display: none; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<form class="panel" id="panel">
+  <label>Tilt <input type="range" name="pitch" min="0" max="75" step="1" value="52"><output name="pitchO"></output></label>
+  <label>Height <input type="range" name="ve" min="1" max="20" step="1" value="14"><output name="veO"></output></label>
+  <label><input type="checkbox" name="persp" checked> Perspective</label>
+  <label><input type="checkbox" name="hatch" checked> Pencil hatching on slopes</label>
+  <label><input type="checkbox" name="edges" checked> Pencil ridge outlines</label>
+  <label><input type="checkbox" name="stand" checked> Landmarks stand up</label>
+  <p>Drag to move · wheel to zoom · right-drag (or Shift+drag) to turn and tilt · click to lean in · double-click or Esc for the whole map · space = flat ↔ tilted</p>
+</form>
+<div id="status">loading…</div>
+<script type="module" src="tilt-3d.js"></script>
+</body>
+</html>

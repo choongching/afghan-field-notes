@@ -43,8 +43,8 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - **Green = life along water**: layer `oases` (t0, plate `water`, drawn under the rivers) = soft broad green crayon ribbons
   (4 offset waxy passes) along the `OASES` stretches; the t2 oasis fields and poplars are green too. Don't spread green
   elsewhere — it's an accent, not a fill colour.
-- **Title block** (index.html, screen-fixed top-left like the today note): green Reenie date line "2026 / a traveller's
-  sketchbook", Amatic SC 700 kicker "FIELD NOTES FROM", "AFGHANISTAN" in Amatic SC 700 80px with a text-stroke, pencil
+- **Title block** (index.html, screen-fixed top-left like the today note; the green "2026 / a traveller's sketchbook"
+  line was removed at the user's request):  Amatic SC 700 kicker "FIELD NOTES FROM", "AFGHANISTAN" in Amatic SC 700 80px with a text-stroke, pencil
   rules from `brush()` (thin + heavy). Fades with `html.zoomed`; settles in at 1.7 s in the opening.
 - **Shading is pencil, never airbrush**: carbon tones render as the `#graphite` diagonal-hatch
   pattern through the `#carbon` filter (grain + feathered edge). Blurred grey blobs were rejected.
@@ -80,6 +80,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 | `js/map/photos.js` + `data/photos.json` | photo **stacks** per place (`stacks[].photos[]` = `{img, thumb?, caption}`; deckle-edged prints, map units, scale with zoom): messy pile → hover only loosens → **click** (pile or diamond) deals a tidy grid (zooms to 3× first at the overview) → click a print = lightbox with ←/→ → Esc / map click gathers. Placed via `geo.toMap`; `dx/dy` offset + pencil leader to the stop's turquoise diamond; `precision: hidden` skips a stack. All JSON input is sanitised (`esc`, `num`, `safeUrl`) |
 | `js/map/opening.js` | opening scene: reveals 4 baked **plates** (`tiles/intro/*.webp`) on a canvas through brush masks that follow real geometry (`tiles/intro.json` from `introGuides()` in sketch-map.js); `SCHEDULE` = timings |
 | `js/map/checkin-pin.js` | live **"I was here!" margin note** (user's choice over ring/pushpin/pulse/footprints): a bowed red pencil arrow from open paper (74 css px, 8 candidate directions, picks the one whose note covers fewest labels/stacks/diamonds) stopping short of the spot (gap grows with the stop's diamond at zoom), "I was here!" + "5 days ago" at the tail; zoomed adds place + “note”. Re-laid out on zoomend; arrow draws in (dashoffset). Polls `local-r2/public/checkin/latest.json` every 30 s (5 min while it's 404); text via textContent only. Rules: `js/checkin/core.js` |
+| `js/map/paper.js` | **the sheet**: one procedural paper layer (lit tooth + fibres, broad mottle, soft-light) over map, lettering and notes (z 750, under buttons). Stuck to the map with a two-octave "dynamic canvas" so grain stays the same size at 1× and 3× (no shower-door). Knobs `PAPER_DEFAULTS`; `index.html?paper` = sliders (localStorage, ?paper only) + "Copy settings". Why: `research/paper-texture.md` |
 | `js/map/almanac.js` | "Afghanistan, today" (shown at `scale(1.4)` — 2× was "too big"; the hint sits left of centre to clear it): Kabul time (`Asia/Kabul`), date (`Intl`), temperature °C + humidity from Open-Meteo (no key; Kabul coords only). Fixed bottom-right |
 
 ## Rules that keep it working
@@ -130,6 +131,9 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   halo) and **a click leans in** at that point. Around it a small wobbly pencil **lens ring** (~62 px, opacity .42)
   eases after the pointer (lerp .22 — the motion is the cue); on a first visit only, "click to look closer" is lettered
   beside it for 4.5 s (localStorage `fieldnotes-lens-tip`). Mouse only; hidden over stacks/UI, when zoomed, in the opening.
+  **Zoom area**: lens, magnifier cursor and click-to-lean-in only work within `AREA_MARGIN` (120 map px) of the country
+  outline (`area` in map.json = the intro border guide; `inArea()` in site.js); outside it the cursor is `default`
+  (`#map.out-of-area`). The user drew this as a loop around the country, Wakhan included.
   A big dashed preview frame of the 3× view was tried and rejected (reads as a software selection box, covers a third of
   the sheet). Zoomed: `grab` cursor, a lettered "double-tap for the whole map →" by the buttons; **double tap / double click** (map `dblclick`) steps back
   — ignored within 700 ms of a click-to-lean-in, so a double click at the overview doesn't zoom in and straight out; Esc steps back (after closing an open

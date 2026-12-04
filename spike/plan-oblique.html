@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan oblique — raised mountains (spike)</title>
+<!-- EXPERIMENT (branch explore/3d-map, research/3d-map.md stage A): the whole-map sketch drawn through a
+     plan-oblique toMap, so mountains stand up off the flat map. Not linked from the site.
+     ?angle=45&ve=8&smooth=3  ·  ?flat  ·  space / F toggles flat ↔ raised -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #37332e; --paper: #ebe7dd; --red: #b8432f; --green: #5f8c4e; }
+  html[data-ink="iron"]  { --ink: #4a3121; --paper: #ebe2cf; }
+  html[data-ink="sepia"] { --ink: #5b4634; --paper: #e9e1d0; }
+  html, body { margin: 0; height: 100%; background: #1b1c1e; font: 13px/1.4 Inter, system-ui, sans-serif; color: #ddd; }
+  .bench { display: grid; grid-template-columns: 1fr 260px; height: 100vh; }
+  .view { position: relative; overflow: hidden; background: var(--paper); }
+  /* paper tooth + a little uneven light, so the drawing sits on a surface */
+  .view::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--tex-paper) 0 0 / 240px; mix-blend-mode: soft-light; opacity: .35; }
+  .view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 80% at 40% 30%, transparent 45%, rgb(60 50 30 / .14)); }
+  #map { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .sketch-map text { fill: var(--ink); }
+  .t-place   { font: 24px "Architects Daughter", cursive; letter-spacing: .12em; fill-opacity: .85; }
+  .t-place--big { font-size: 32px; }
+  .t-place--small { font: 30px "Reenie Beanie", cursive; letter-spacing: 0; }
+  .t-region  { font: 34px "Architects Daughter", cursive; letter-spacing: .5em; fill-opacity: .7; }
+  .t-region--soft { font: 38px "Reenie Beanie", cursive; letter-spacing: .1em; fill-opacity: .6; }
+  .t-river   { font: 34px "Reenie Beanie", cursive; fill-opacity: .7; }
+  .t-note    { font: 40px "Reenie Beanie", cursive; fill-opacity: .85; }
+  .t-note--small { font-size: 32px; }
+  .t-landmark { font: 26px "Reenie Beanie", cursive; fill-opacity: .8; }
+  .t-trip { font: 30px "Reenie Beanie", cursive; fill: var(--red) !important; fill-opacity: .9; }
+  .t-region--wakhan { font-size: 24px; letter-spacing: .28em; fill-opacity: .8; }
+  .w-title  { font: 30px "Architects Daughter", cursive; letter-spacing: .3em; }
+  .w-place  { font: 19px "Architects Daughter", cursive; letter-spacing: .06em; fill-opacity: .9; }
+  .w-small  { font: 22px "Reenie Beanie", cursive; fill-opacity: .8; }
+  .w-note   { font: 25px "Reenie Beanie", cursive; fill-opacity: .9; }
+  .w-peak   { font: 17px "Architects Daughter", cursive; letter-spacing: .08em; }
+  .w-region { font: 17px "Architects Daughter", cursive; letter-spacing: .5em; fill-opacity: .55; }
+  .w-country { font: 18px "Architects Daughter", cursive; letter-spacing: .6em; fill-opacity: .35; }
+  .w-river  { font: 22px "Reenie Beanie", cursive; fill-opacity: .7; }
+  .t-compass { font: 34px "Architects Daughter", cursive; }
+  .t-scale   { font: 26px "Reenie Beanie", cursive; fill-opacity: .8; }
+  .bench { grid-template-columns: 1fr 240px; }
+  .panel output { color: #eee; min-width: 3em; text-align: right; }
+  .panel input[type=range] { flex: 1; }
+  .tag { position: absolute; left: 14px; bottom: 10px; font: 600 12px Inter, system-ui; color: #6d665c; letter-spacing: .08em; text-transform: uppercase; }
+  html.chrome-less .panel { display: none; } html.chrome-less .bench { grid-template-columns: 1fr; }
+</style>
+</head>
+<body>
+<div class="bench">
+  <div class="view" id="view"><div id="map"></div><div class="tag" id="tag"></div></div>
+  <form class="panel" id="panel">
+    <h1>Plan oblique relief</h1>
+    <p>Every point moves up the page by its height, then the pencil draws in that shape. Space toggles flat ↔ raised.</p>
+    <fieldset><legend>Relief</legend>
+      <label><input type="checkbox" name="raised" checked> Raised</label>
+      <label><input type="checkbox" name="crests" checked> Skylines from the DEM</label>
+      <label><input type="checkbox" name="profiles"> Profile lines (E–W)</label>
+      <label><input type="checkbox" name="relief"> Relief hachures (zoom tier)</label>
+      <label>Angle <input type="range" name="angle" min="25" max="70" step="5" value="45"><output name="angleO"></output></label>
+      <label>Exaggeration <input type="range" name="ve" min="2" max="20" step="1" value="8"><output name="veO"></output></label>
+      <label>Smoothing <input type="range" name="smooth" min="1" max="8" step="1" value="2"><output name="smoothO"></output></label>
+    </fieldset>
+    <p id="stats"></p>
+  </form>
+</div>
+<script type="module" src="plan-oblique.js"></script>
+</body>
+</html>

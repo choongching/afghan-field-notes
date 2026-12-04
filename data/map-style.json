@@ -1,0 +1,10 @@
+{
+  "_note": "The sketch map's drawing style, tuned in Map Studio (spike/map-studio.html). Only values that differ from STYLE_DEFAULTS in js/map/sketch-map.js. Rebuild tiles after editing (map-build).",
+  "border": { "wobble": 1.1, "w": 1.25, "ghost": 0.3 },
+  "surround": { "o": 1.3, "width": 96 },
+  "ridges": { "skip": 0.04, "o": 0.4, "spacing": 0.85, "height": 0.9 },
+  "highlands": { "o": 0.37, "keep": 0.1 },
+  "rivers": { "w": 1.5, "o": 0.85 },
+  "oasis": { "ribbonW": 0.55 },
+  "shading": { "tones": 0.66, "grain": 1.55 }
+}

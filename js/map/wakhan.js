@@ -44,7 +44,7 @@ function labeller(w, h) {
   };
 }
 
-const PLACES = [
+export const PLACES = [
   { name: 'Ishkashim', at: [71.61, 36.71] },
   { name: 'Khandud', at: [72.32, 36.95] },
   { name: 'Qala-e Panja', at: [72.58, 37.0] },

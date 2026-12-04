@@ -2,19 +2,20 @@
 // can forbid inline scripts. Imports are relative to js/; fetches stay relative to the page.
 
 import { createGeo } from './map/geo.js';
-import { textures } from './textures.js';
 import { rng } from './engine.js';
 import { brush } from './map/pencil.js';
 import { addPhotoPrints } from './map/photos.js';
 import { mountAlmanac } from './map/almanac.js';
 import { createOpening } from './map/opening.js';
 import { addCheckinPin } from './map/checkin-pin.js';
+import { textures } from './textures.js'; // the overture's paper grain (css/overture.css --tex-paper)
 import { createOverture } from './overture.js';
+import { mountPaper } from './map/paper.js';
 // where the public check-in view lives: locally written by tools/dev-server.mjs; in production the R2 public bucket
 const CHECKIN_URL = './local-r2/public/checkin/latest.json';
 const html = document.documentElement;
-html.style.setProperty('--tex-paper', textures.paper());
 const qs = new URLSearchParams(location.search);
+html.style.setProperty('--tex-paper', textures.paper()); // the overture's own sheet; the map's is js/map/paper.js
 // ?still=1 (used by screenshot tooling): no animations — headless Chrome never finishes Leaflet's tile fades
 const still = qs.has('still');
 if (still) html.classList.add('still');
@@ -133,6 +134,8 @@ const map = L.map('map', {
   doubleClickZoom: false, // a single click already leans in; a double click would fight it
 });
 map.setView(bounds.getCenter(), Z0, { animate: false }); // exactly the 'whole map' state
+// the sheet: one paper layer over everything, stuck to the map (?paper = tuning panel)
+mountPaper(map, { anchor: ll(0, 0), refZoom: () => Z0, tune: qs.has('paper') });
 // ?f=2.5&at=1500,300 opens zoomed in at a map point (for testing / deep links)
 if (qs.get('f')) { const [ax, ay] = (qs.get('at') || `${frame.w / 2},${frame.h / 2}`).split(',').map(Number); map.setView(ll(ax, ay), Z0 + Math.log2(+qs.get('f')), { animate: false }); }
 
@@ -281,10 +284,28 @@ const showTip = () => {
   tip.classList.add('on');
   tipTimer = setTimeout(() => { tip.classList.remove('on'); tipSeen = true; try { localStorage.setItem('fieldnotes-lens-tip', '1'); } catch {} }, 4500);
 };
+// the zoom area: the country plus a margin of paper around it (rounded, like a hand-drawn loop around the
+// outline). Outside it — the title, the far margins, the today note's corner — no lens, no magnifier, no lean-in.
+const AREA_MARGIN = 120; // map px beyond the border
+const area = meta.area || [];
+const inArea = (cp) => {
+  if (!area.length) return true;
+  const p = map.containerPointToLatLng(cp), x = p.lng, y = -p.lat;
+  let inside = false, d2 = Infinity;
+  for (const ring of area) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i], [bx, by] = ring[j];
+    if ((ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    d2 = Math.min(d2, (ax + t * dx - x) ** 2 + (ay + t * dy - y) ** 2);
+  }
+  return inside || d2 < AREA_MARGIN ** 2;
+};
 const mapEl = map.getContainer();
 mapEl.addEventListener('pointermove', (e) => {
   const off = e.target.closest?.('.ps, .ui, .almanac');
-  if (isIn() || off || e.pointerType !== 'mouse') { lens.classList.remove('on'); return; }
+  const out = !isIn() && !inArea(map.mouseEventToContainerPoint(e));
+  mapEl.classList.toggle('out-of-area', out);
+  if (isIn() || off || out || e.pointerType !== 'mouse') { lens.classList.remove('on'); return; }
   tx = e.clientX; ty = e.clientY;
   if (lx < -900) { lx = tx; ly = ty; }
   if (!raf) raf = requestAnimationFrame(follow);
@@ -297,7 +318,7 @@ map.on('zoomstart', () => { lens.classList.remove('on'); tip.classList.remove('o
 // at the whole map, a click leans in right there (what the magnifier promises)
 let leanedInAt = 0;
 map.on('click', (e) => {
-  if (html.classList.contains('opening') || isIn()) return;
+  if (html.classList.contains('opening') || isIn() || !inArea(e.containerPoint)) return;
   leanedInAt = performance.now();
   map.setZoomAround(e.containerPoint, map.getMaxZoom(), { animate: !reduced });
 });

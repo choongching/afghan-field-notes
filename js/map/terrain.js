@@ -66,7 +66,22 @@ export function terrainFrom(j) {
     return Array.from({ length: n }, (_, t) => { const u = t / (n - 1); const lon = a[0] + (b[0] - a[0]) * u, lat = a[1] + (b[1] - a[1]) * u; return { u, lon, lat, elev: sample(lon, lat) }; });
   }
 
-  return { w, h, step, bounds: j.bounds, min: j.min, max: j.max, at, sample, contours, shade, peaks, profile, toGrid, toLL };
+  // A softened height field for plan oblique relief: box blur of `cells` (so ridges rise as masses, not
+  // needles), easing to 0 over `fade`° outside the grid (beyond it the clamped edge would smear).
+  function smoothed(cells = 3, fade = 0.6) {
+    const n = Math.max(1, Math.round(cells)), tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+    for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) { let s = 0; for (let d = -n; d <= n; d++) s += at(i + d, k); tmp[k * w + i] = s / (2 * n + 1); }
+    for (let k = 0; k < h; k++) for (let i = 0; i < w; i++) { let s = 0; for (let d = -n; d <= n; d++) s += tmp[Math.max(0, Math.min(h - 1, k + d)) * w + i]; out[k * w + i] = s / (2 * n + 1); }
+    const at2 = (i, k) => out[Math.max(0, Math.min(h - 1, k)) * w + Math.max(0, Math.min(w - 1, i))];
+    return (lon, lat) => {
+      const [gx, gy] = toGrid(lon, lat), i = Math.floor(gx), k = Math.floor(gy), fx = gx - i, fy = gy - k;
+      const v = at2(i, k) * (1 - fx) * (1 - fy) + at2(i + 1, k) * fx * (1 - fy) + at2(i, k + 1) * (1 - fx) * fy + at2(i + 1, k + 1) * fx * fy;
+      const out = Math.max(lon0 - lon, lon - lon1, lat0 - lat, lat - lat1, 0);
+      return v * Math.max(0, 1 - out / fade);
+    };
+  }
+
+  return { w, h, step, bounds: j.bounds, min: j.min, max: j.max, at, sample, smoothed, contours, shade, peaks, profile, toGrid, toLL };
 }
 
 // join marching-squares segments into polylines

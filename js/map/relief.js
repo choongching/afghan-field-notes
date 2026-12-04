@@ -4,7 +4,7 @@
 
 import { brush, pointInRings } from './pencil.js';
 
-export function hachures({ T, geo, data, r, box, spacing = 5, len = [1.6, 5.5], w = [0.35, 0.7], exclude = null }) {
+export function hachures({ T, geo, data, r, box, spacing = 5, len = [1.6, 5.5], w = [0.35, 0.7], exclude = null, minSlope = 0.11, lenK = 1, oK = 1 }) {
   const inside = (lon, lat) => pointInRings(lon, lat, data.afghanistan);
   const d = 0.015;
   let s = '';
@@ -20,12 +20,12 @@ export function hachures({ T, geo, data, r, box, spacing = 5, len = [1.6, 5.5], 
     const gx = (T.sample(lon + d, lat) - T.sample(lon - d, lat)) / (2 * d * 111000 * 0.8);
     const gy = (T.sample(lon, lat + d) - T.sample(lon, lat - d)) / (2 * d * 111000);
     const slope = Math.hypot(gx, gy);
-    if (slope < 0.11) continue; // only genuinely steep ground gets marks
+    if (slope < minSlope) continue; // only genuinely steep ground gets marks
     const lit = (0.7 * gx - 0.7 * gy) / slope; // +1 = faces the north-west light
     if (lit > 0.3) continue;
     if (e > 5800 && lit > -0.2) continue; // snow stays white
-    const l = Math.min(len[1], len[0] + slope * (len[1] - len[0]) * 2.2);
-    const o = Math.min(0.75, 0.16 + (0.3 - lit) * 0.28 + slope * 0.5) * (inCountry ? 1 : 0.5);
+    const l = Math.min(len[1], len[0] + slope * (len[1] - len[0]) * 2.2) * lenK;
+    const o = Math.min(0.75, 0.16 + (0.3 - lit) * 0.28 + slope * 0.5) * (inCountry ? 1 : 0.5) * oK;
     s += brush([[x, y], [x - (gx / slope) * l, y + (gy / slope) * l]], r, { w: w[0] + r() * (w[1] - w[0]), o, taperIn: 0.15, taperOut: 0.55 });
   }
   return s;

@@ -1,0 +1,57 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 13px/1.35 system-ui, -apple-system, sans-serif; color: #1d1d1f; background: #f2f1ee; display: flex; flex-direction: column; }
+button, select, input { font: inherit; color: inherit; }
+
+.bar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #fff; border-bottom: 1px solid #e2e0da; flex-wrap: wrap; }
+.bar h1 { font-size: 14px; font-weight: 650; margin: 0 10px 0 0; }
+.field { display: flex; align-items: center; gap: 6px; color: #666; }
+.field select { color: #1d1d1f; }
+.sep { width: 1px; height: 22px; background: #e2e0da; margin: 0 4px; }
+button { border: 1px solid #d6d3cc; background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+button:hover { background: #f6f5f2; }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+select { border: 1px solid #d6d3cc; border-radius: 6px; padding: 4px 6px; background: #fff; }
+
+.wrap { flex: 1; display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+.stage { position: relative; overflow: auto; background: #e8e6e0; }
+.art { min-height: 100%; display: grid; place-items: center; padding: 40px; }
+.art svg { display: block; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.art.fit svg { max-width: 100%; max-height: calc(100vh - 160px); width: auto; height: auto; }
+.hud { position: sticky; bottom: 0; left: 0; display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: rgba(242,241,238,.92); border-top: 1px solid #e2e0da; color: #666; }
+.zoom button { padding: 2px 8px; margin-left: 2px; }
+.zoom button.on { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+.busy #status::after { content: ' · drawing…'; }
+
+.panel { overflow: auto; background: #fff; border-left: 1px solid #e2e0da; padding: 6px 0 40px; }
+details { border-bottom: 1px solid #efede8; }
+summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
+summary::after { content: '+'; color: #999; }
+details[open] summary::after { content: '–'; }
+.group { padding: 0 14px 12px; display: grid; gap: 10px; }
+.row { display: grid; grid-template-columns: 1fr 74px 18px; align-items: center; gap: 4px 8px; }
+.row label { color: #444; }
+.row input[type=number] { width: 74px; padding: 2px 6px; border: 1px solid #d6d3cc; border-radius: 5px; text-align: right; }
+.row input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: #1d1d1f; margin: 0; }
+.row .rs { width: 18px; height: 18px; padding: 0; border: 0; background: none; color: #c0392b; visibility: hidden; font-size: 15px; line-height: 1; }
+.row.changed label { color: #1d1d1f; font-weight: 600; }
+.row.changed .rs { visibility: visible; }
+.row.sel { grid-template-columns: 1fr auto 18px; }
+.hint { color: #888; font-size: 12px; margin-top: -4px; }
+.sw { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sw button { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #ccc; }
+.sw button.on { box-shadow: 0 0 0 2px #1d1d1f; }
+.sw input[type=color] { width: 30px; height: 26px; padding: 0; border: 0; background: none; }
+.sw input[type=text] { width: 84px; padding: 2px 6px; border: 1px solid #d6d3cc; border-radius: 5px; font-family: ui-monospace, monospace; }
+.toggle { display: flex; align-items: center; gap: 8px; }
+#clip { position: fixed; left: -9999px; }
+.toast { position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%); background: #1d1d1f; color: #fff; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.on { opacity: 1; }
+
+[hidden] { display: none !important; }
+.bargroup { display: contents; }
+.tabs { display: flex; background: #f0efeb; border-radius: 8px; padding: 2px; }
+.tabs button { border: 0; background: none; padding: 4px 12px; border-radius: 6px; }
+.tabs button.on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+.art.study svg { max-width: 100%; max-height: calc(100vh - 140px); width: auto; height: auto; }
