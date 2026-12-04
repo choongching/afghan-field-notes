@@ -22,7 +22,8 @@ big=$(git diff --name-only --diff-filter=AM "$FROM" "$TO" | while read -r f; do 
 [ -n "$big" ] && { echo "$big"; issues=1; } || echo "none"
 
 echo "== secret-looking strings in added lines:"
-sec=$(git diff "$FROM" "$TO" -- . ':!vendor' ':!tiles' ':!package-lock.json' | grep -E '^\+' | grep -nE 'AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30}|github_pat_|xox[bap]-|-----BEGIN [A-Z ]*PRIVATE|(api[_-]?key|secret|password|token)["'"'"' ]*[:=] *["'"'"'][^"'"'"']{8,}' | head -20)
+# (this script is skipped: its own patterns would match themselves)
+sec=$(git diff "$FROM" "$TO" -- . ':!vendor' ':!tiles' ':!package-lock.json' ':!.claude/skills/merge-and-push/scripts/prepush-scan.sh' | grep -E '^\+' | grep -nE 'AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30}|github_pat_|xox[bap]-|-----BEGIN [A-Z ]*PRIVATE|(api[_-]?key|secret|password|token)["'"'"' ]*[:=] *["'"'"'][^"'"'"']{8,}' | head -20)
 [ -n "$sec" ] && { echo "$sec"; issues=1; } || echo "none"
 
 echo "== the committer's own email in added lines:"
