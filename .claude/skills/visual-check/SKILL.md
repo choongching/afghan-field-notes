@@ -1,6 +1,6 @@
 ---
 name: visual-check
-description: Look at what the photo wall or the sketch map actually renders — take a headless-Chrome screenshot (optionally zoomed/cropped) and read it, instead of guessing from code. Use this after any visual change in this repo, when the user sends a screenshot of a problem ("this looks messy", "remove these", "why is X missing"), to compare zoom tiers of the map, or whenever the Claude-in-Chrome extension fails ("not in Claude's tab group", "couldn't determine which page").
+description: Look at what the photo wall or the sketch map actually renders — take a headless-Chrome screenshot (optionally zoomed/cropped) and read it, instead of guessing from code — and run the end-to-end + performance checks. Use this after any visual change in this repo, when the user sends a screenshot of a problem ("this looks messy", "remove these", "why is X missing"), to compare zoom tiers of the map, when asked to "e2e test", "test everything", "make sure all is there", check "performance issues" or compare before/after, or whenever the Claude-in-Chrome extension fails ("not in Claude's tab group", "couldn't determine which page").
 ---
 
 # Visual check
@@ -43,10 +43,35 @@ At DPR 2 a capture is sometimes blank or missing one tile even though the page i
 empty today note, means it was taken too early — re-run with a longer wait before debugging. Crop with PIL to
 inspect details (e.g. the today note ≈ `(900,540,1380,773)` at 1440×860).
 
+## End-to-end test (`scripts/e2e.mjs`)
+Real mouse/key input over DevTools; PASS/FAIL per check, exit 1 on any failure. **Strict**: every failed request fails
+the run (only the check-in feed `latest.json` may 404) — blank map tiles are never requested any more.
+```bash
+E=.claude/skills/visual-check/scripts
+python3 $E/serve.py "$PWD" 5178 &                          # NOT python -m http.server (see below)
+BASE=http://127.0.0.1:5178/ node $E/e2e.mjs map            # 23 checks: opening, finished sheet, zoom area, zoom, photos
+BASE=http://127.0.0.1:5178/ node $E/e2e.mjs overture       # 28: intro, Skip appears, title rubbed out, Skip → hand-off, + map
+BASE=http://127.0.0.1:5178/ node $E/e2e.mjs full           # 15: whole story untouched (~85 s): hand-off on its own
+DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path; SHOTS=<scratchpad> saves screenshots
+```
+- **Use `serve.py`** (deep accept queue). `python3 -m http.server` queues 5 connections and resets the rest when the 3×
+  zoom asks for many tiles at once → `ERR_CONNECTION_RESET` failures that are the server, not the site.
+- Run one at a time; read `info:` lines as relative numbers. Headless has no GPU: the map drawing runs ~43 fps at DPR 1
+  and ~11 fps at DPR 2 on any version — compare before/after, don't chase 60.
+- Testing several branches: serve each worktree on its own port (`git worktree add --detach <scratchpad>/before HEAD`
+  gives a pristine "before"). A fresh worktree has no `local-r2/`, so no check-in note — expect that difference.
+- **Before/after pixel check** (for "it must look the same" changes): `live.mjs` with `?nooverture&still=1` (+ `&f=3&at=x,y`)
+  on both servers, then PIL `ImageChops.difference` and look at the crops; the "I was here!" note (and the label it
+  covers) is the only expected difference between a worktree and the main folder.
+
 ## Load performance
 `node .claude/skills/visual-check/scripts/perf.mjs "http://localhost:5173/?v=N" slow4g|fast` — cold-cache run with
 network throttling: prints preloader/opening timings, LCP, long tasks, and KB/requests per category (`LIST=1` for the
 request waterfall). Change `?v=` each run. Run one at a time (parallel Chromes starve each other).
+The page opens with the intro: for the **map's** load add `?nooverture` (the intro's own engine + fonts load up front:
+≈ +0.5 MB, map start 4.3 → 6.9 s on slow 4G, measured 2026-12-04). `SKIP=1` clicks Skip as soon as it shows:
+`opening_starts − skip_clicked` ≈ 0.65 s means the map was ready (only the fade); more means visitors wait.
+Compare against the previous version served from a worktree, same profile, one run after another.
 
 ## Check-ins
 `npm run dev` serves the site + check-in API on :5174. For tests, run it with `FIELD_NOTES_HOME=<scratchpad dir> PORT=5199` so

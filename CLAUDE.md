@@ -26,8 +26,8 @@ Serve with `python3 -m http.server 5173` from the repo root (already the convent
 
 ## Decisions already made (don't re-litigate)
 - The map **is** the site; the photo wall is archived (2026-09-30).
-- Page opens with the **overture** (handwritten title + journal entry, real pen strokes via Tegaki, not masks; not skippable by click/key), then the map flies in from afar and its opening plays unchanged. Fallbacks (reduced motion, Data Saver, `?f=`, `?still`, `?nooverture`) keep the old preloader.
-- Then the **whole-map view**: the map is drawn in (outline, rivers, relief), names written, notes, then photo stacks last in trip order. Any input skips.
+- Page opens with the **overture** (handwritten title + journal entry, real pen strokes via Tegaki, not masks; the title is rubbed out, not faded; stray clicks/keys don't skip — only the sketched **Skip** button, which jumps to the hand-off), then the map flies in from afar and its opening plays unchanged. Fallbacks (reduced motion, Data Saver, `?f=`, `?still`, `?nooverture`) keep the old preloader.
+- Then the **whole-map view**: the map is drawn in (outline, rivers, relief), names written, notes, then photo stacks last in trip order. Without the overture any input skips it; after the overture nothing does.
 - Zoom is **two-state**: whole map ↔ 3×, one gesture = one jump.
 - Pins will come later; the map is already pin-ready (`geo.toMap/fromMap`, tested).
 - Check-ins: you submit on a private page → the receiver stores the history privately and writes a public `latest.json` → the map polls it every 30 s. No database, no AI in the loop. Public = town-snapped latest by default.
@@ -35,7 +35,8 @@ Serve with `python3 -m http.server 5173` from the repo root (already the convent
 
 ## Skills
 Use `sketch-map` before changing anything on the map, `map-build` to rebuild tiles/data,
-`visual-check` to look at a result (the Chrome extension is flaky; headless Chrome is reliable).
+`visual-check` to look at a result and run the end-to-end/performance checks (`scripts/e2e.mjs`, `perf.mjs`; the Chrome
+extension is flaky, headless Chrome is reliable), `merge-and-push` to commit, combine branches and push this public repo safely.
 Run `npm test` after touching `js/map/geo.js` or the map's projection.
 
 ## Security & publishing

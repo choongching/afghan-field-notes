@@ -1,0 +1,65 @@
+---
+name: merge-and-push
+description: Commit, combine branches into main, and push this PUBLIC repo without losing work or leaking anything. Use when the user asks to commit "all these changes", merge or combine branches/worktrees (e.g. the map branch and the overture worktree), asks "any branches not in main?", or says push / ship / "push to main" — especially with "carefully" or "with caution". Covers sorting a dirty tree into commits, backup tags, merging in a separate worktree, verifying the merge line by line, testing the merged result, fast-forwarding main, and the pre-push scan (secrets, forbidden paths, photo metadata).
+---
+
+# Merge and push (carefully)
+
+The repo is public (github.com/choongching/afghan-field-notes). Pushing publishes. Worktrees in use:
+`chickenfarm/` (the main folder; :5173 serves it) and `chickenfarm-overture/` (feature/overture; :5176). Check
+`git worktree list` — never assume which branch a folder or a running server is on.
+
+## 0. Ask only what's the user's call
+- Commit / merge locally: fine to do when asked. **Push**: only on an explicit "push" for *this* change — an
+  earlier "yes, push" does not cover a later fix. Never `--force`, never rewrite pushed history.
+- Deleting untracked files: first prove they're recoverable (`git hash-object` each and find the blob in
+  `git rev-list --all --objects`), or ask.
+
+## 1. Commit a dirty tree (sort, don't dump)
+- `git status --short` + `git diff --stat`; find what's yours vs older uncommitted work. Group by topic into a few
+  commits (e.g. tooling · 3D spikes · story spike · map work · today's fix).
+- A file mixing two topics: stage a hand-made version (`git hash-object -w --stdin` + `git update-index --cacheinfo
+  100644,<sha>,<path>`) — `git add -p` is interactive and unavailable. Then check `git show :<path>` parses
+  (`node --input-type=module --check`) and that `git diff <path>` (unstaged rest) is exactly the held-back part.
+- Leave out junk: Finder copies like `"0 2.webp"` (check they're old copies first), `.DS_Store`, scratch output.
+- Never stage `~/.field-notes`, `local-r2/`, `data/raw/`, `tiles/raw/`. End messages with the Co-Authored-By line.
+
+## 2. Merge in a separate worktree
+```bash
+git tag backup/<branch>-$(date +%F) <branch>            # for every branch involved (local tags, not pushed)
+git merge-tree --write-tree --name-only A B             # dry run: which files will conflict (touches nothing)
+git worktree add -b combine ../chickenfarm-merge main   # the user's folders and servers stay as they are
+cd ../chickenfarm-merge && git merge --ff-only <branch already ahead of main> && git merge --no-ff --no-commit <other>
+```
+- Resolve each conflict by reading both sides (most are "keep both"). `package-lock.json`: union the two
+  `packages` maps (base/ours/theirs from `git show :1:/:2:/:3:`), set the root devDependencies from package.json,
+  then `npm install --package-lock-only --offline --ignore-scripts` to validate.
+- **Then hunt the clashes git didn't flag** — auto-merged code that no longer fits together. 2026-12-04's: the map
+  branch replaced `js/textures.js` with `js/map/paper.js`, but `css/overture.css` still used `--tex-paper` → the
+  intro would have lost its paper grain silently. grep every CSS variable / import / id one side removed.
+- `python3 .claude/skills/merge-and-push/scripts/merge-verify.py <merge-base> A B` — every added line present, no
+  removed line back. Read each finding (reflowed lines and new trailing commas are expected noise).
+- `git grep -nE '^(<<<<<<<|>>>>>>>) '`, syntax-check every js/mjs, `npm test`, then commit the merge.
+
+## 3. Test the merged result before main moves
+Serve the merge worktree with `visual-check/scripts/serve.py` on a spare port and run `e2e.mjs map`, `overture`,
+`full` (and `DPR=2 … map`) + `perf.mjs` (`?nooverture` and default; fast and slow4g) against the pre-merge
+versions, one at a time. See the visual-check skill. A failure that the pre-merge version shows too is not the merge.
+
+## 4. Move main, clean up
+```bash
+git merge-base --is-ancestor main combine && git fetch . combine:main   # fast-forward only; refuses otherwise
+git worktree remove ../chickenfarm-merge && git branch -D combine        # -D only after rev-parse combine == main
+for b in <branches>; do git rev-list --count main..$b; done              # 0 = fully in main
+```
+Stop your test servers (`pkill -f "serve.py <dir> <port>"`); leave the user's (5173/5174/5176) alone.
+
+## 5. Push (only when asked)
+```bash
+bash .claude/skills/merge-and-push/scripts/prepush-scan.sh            # origin/main..main by default
+git push origin main                                                   # plain push: rejected if it would overwrite
+git fetch -q origin && git rev-parse --short main origin/main          # must match
+```
+Read every hit before pushing (a "secret" may be the word `token` in a comment). Tell the user what becomes public
+(spikes, research, images) and that backup tags stay local. No CI exists (.github/workflows absent); Cloudflare
+Pages, once connected, deploys from main.

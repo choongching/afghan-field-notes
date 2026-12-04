@@ -1,4 +1,8 @@
 // node perf.mjs <url> <profile: fast|slow4g>  → request inventory + key timings
+//   marks (ms from navigation): overture_plays / skip_shown (the intro), preloader_out, opening_starts (the map
+//   starts drawing), drawing_done, opening_done. SKIP=1 clicks the intro's Skip the moment it shows — then
+//   opening_starts - skip_clicked says whether the map was ready (≈0.65 s = the fade; more = waiting on the network).
+//   Map-only load: add ?nooverture. The URL must already have a '?' if you append '&v=…'.
 import { spawn } from 'node:child_process';
 const [url, prof = 'fast'] = process.argv.slice(2);
 const NET = { fast: { latency: 20, downloadThroughput: 30e6 / 8, uploadThroughput: 10e6 / 8 }, slow4g: { latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 0.75e6 / 8 } }[prof];
@@ -23,6 +27,8 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `
   new MutationObserver(() => { const c = document.documentElement.className;
     if (c.includes('op-play')) mark('opening_starts'); if (window.__marks.opening_starts && !c.includes('op-drawing')) mark('drawing_done'); if (window.__marks.opening_starts && !c.includes('opening')) mark('opening_done');
     const p = document.getElementById('preload'); if (p && p.classList.contains('out')) mark('preloader_out'); }).observe(document, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  setInterval(() => { if (window.__overture?.playing) mark('overture_plays'); const b = document.getElementById('ovSkip');
+    if (b?.classList.contains('on')) { mark('skip_shown'); if (${process.env.SKIP ? 'true' : 'false'} && !window.__marks.skip_clicked) { mark('skip_clicked'); b.click(); } } }, 50);
   window.__lt = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt += e.duration - 50; }).observe({ type: 'longtask', buffered: true });
   new PerformanceObserver((l) => { const e = l.getEntries().at(-1); window.__lcp = Math.round(e.startTime); }).observe({ type: 'largest-contentful-paint', buffered: true });
 ` });

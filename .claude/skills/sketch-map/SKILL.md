@@ -174,11 +174,22 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   (The local python server doesn't compress — Leaflet shows 147 KB there, ~42 KB on Cloudflare.)
 
 ## Opening scene (preloader → drawing → names → notes → photos)
-- **Overture first** (`js/overture.js`, branch feature/overture): handwritten title + journal entry written stroke by stroke
-  with Tegaki (user rejected mask/wipe reveals — "not robotic masking"), then an eraser rubs the page out (~0.7 s, `eraseSeconds`; user asked "very very fast") and only after it `release()` scales `#map`
-  from `flyFrom` to 1 (the drone fly-in) and site.js runs the opening below unchanged. Not skippable by click/key (user's call);
-  the opening after it isn't either (only resize). Tune with `?tune`; still frames with `?ot=<s>`; `window.__overture` for tests.
+- **Overture first** (`js/overture.js`, on main since 2026-12-04): ink drop → handwritten title + journal entry written stroke
+  by stroke with Tegaki (user rejected mask/wipe reveals — "not robotic masking"). The **title leaves by being rubbed out**
+  (the same eraser as the page, on its own copy: `snapshot(titleEl, …)` + `drawErase(p, titleSnap)`, `titleExit` 0.55 s —
+  user: "rubbing and erased effect instead of fades"); the page is rubbed out too (~0.7 s, `eraseSeconds`; "very very
+  fast"); only then `release()` scales `#map` from `flyFrom` to 1 (the drone fly-in) and site.js runs the opening below.
+  Tune with `?tune`; still frames with `?ot=<s>`; `window.__overture` for tests; `?nooverture` = map only.
   Perf: an SVG filter over the text dropped playback to 6 fps — the ink bleed is Tegaki's `glowPlugin` instead.
+- **Skip** (`#ovSkip`, `mountSkip()` in site.js, styles in css/overture.css) is the *only* way past the story — stray
+  clicks/keys/scroll still do nothing (user's call). Bottom-right, brush-drawn: a superellipse loop that overshoots its
+  start + a faint second trace, "Skip" in Architects Daughter, a pencil arrow; hover = pencil hatching in the loop + the
+  arrow nudges. Shown once the ink drop has opened (`dropDur + 0.4 s`; ink on the black drop would vanish), gone at the
+  hand-off. Click → `ov.skipOut()`: the writing (`.ov-cam`) fades 0.6 s, the clock jumps to the hand-off, and the map
+  arrives **exactly as after the last line** — user asked to reuse the drone fly-in + drawing, not write a new fade-in.
+- **Two paper textures**: the map's sheet is `js/map/paper.js` (`.paper-layer`); the overture's own sheet still uses
+  `--tex-paper` from `js/textures.js` (css/overture.css `.ov::after`). site.js must keep setting `--tex-paper` — the
+  map branch had dropped it, which would have silently taken the grain off the intro (caught in the 2026-12-04 merge).
 - Preloader `#preload`: hand-lettered title + a pencil line = load progress (`track()` in js/site.js). Min 0.9 s; never
   use `img.decode()` (hangs in background tabs); if the tab is hidden, wait for `visibilitychange` before playing.
 - Order (s): border traced from the west 0–1.55 → rivers 1.15 → ridges/hills/deserts hatched 1.6 → names written
@@ -191,7 +202,8 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   (no `still`, wait ~6.5 s: expect canvas gone, t0 opacity 1).
 - CSS animations are gated by `html.op-play` (added when the drawing starts); `html.opening` only hides. Setting
   delays on already-running animations counts from element creation (the preloader), which ran the schedule early.
-- Any pointer/wheel/key skips to the end. Skipped for `?f=` deep links, `still=1` and reduced motion; `?t=` holds a frame.
+- Without the overture (`?nooverture`, `?f=` deep links, `still=1`, reduced motion) any pointer/wheel/key finishes the drawing;
+  after the overture nothing does (only a resize). `?t=` holds a frame.
 - New map layer → add it to a plate in `PLATES` too, or it won't appear until the swap.
 
 ## Security rules (the repo is public: github.com/choongching/afghan-field-notes)
@@ -209,9 +221,9 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
    browser only says "Unexpected token" with no file name).
 3. Rebuild with the `map-build` skill (tiles + labels) if anything under `js/map/` that's baked changed.
 4. Look at it with the `visual-check` skill at the zoom where it appears (`?f=3&at=x,y`); for load-related changes
-   also run `perf.mjs`.
-5. `npm test`, then commit and push to `main` (end the message with the `Co-Authored-By: Claude …` line). Keep
-   README.md in step when a feature or the setup changes.
+   also run `perf.mjs`; before calling a change done, `e2e.mjs map` + `overture` (strict — any 404 fails).
+5. `npm test`, then commit; merging/pushing → the `merge-and-push` skill (push only when the user says so for this
+   change). End messages with the `Co-Authored-By: Claude …` line. Keep README.md in step when a feature or the setup changes.
 
 ## Style bench
 `spike/map-lab.html` renders `drawMap` live (no tiles) with layer toggles, ink colours, "traveller
