@@ -166,6 +166,11 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   (The local python server doesn't compress — Leaflet shows 147 KB there, ~42 KB on Cloudflare.)
 
 ## Opening scene (preloader → drawing → names → notes → photos)
+- **Overture first** (`js/overture.js`, branch feature/overture): handwritten title + journal entry written stroke by stroke
+  with Tegaki (user rejected mask/wipe reveals — "not robotic masking"), then an eraser rubs the page out (~0.7 s, `eraseSeconds`; user asked "very very fast") and only after it `release()` scales `#map`
+  from `flyFrom` to 1 (the drone fly-in) and site.js runs the opening below unchanged. Not skippable by click/key (user's call);
+  the opening after it isn't either (only resize). Tune with `?tune`; still frames with `?ot=<s>`; `window.__overture` for tests.
+  Perf: an SVG filter over the text dropped playback to 6 fps — the ink bleed is Tegaki's `glowPlugin` instead.
 - Preloader `#preload`: hand-lettered title + a pencil line = load progress (`track()` in js/site.js). Min 0.9 s; never
   use `img.decode()` (hangs in background tabs); if the tab is hidden, wait for `visibilitychange` before playing.
 - Order (s): border traced from the west 0–1.55 → rivers 1.15 → ridges/hills/deserts hatched 1.6 → names written

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Handwriting fonts — overture</title>
+<style>
+  :root { --paper: #ebe7dd; --ink: #37332e; --red: #b8432f; --tile: #1aa0b4; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 10; background: var(--tex-paper) 0 0 / 240px; mix-blend-mode: soft-light; opacity: .35; }
+  .bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 24px;
+    background: rgb(255 255 255 / .9); border-bottom: 1px solid rgb(0 0 0 / .1); backdrop-filter: blur(6px); color: #2b2d33; }
+  .bar h1 { font-size: 15px; margin: 0 8px 0 0; }
+  .bar label { display: flex; align-items: center; gap: 6px; }
+  .bar select, .bar button, .card button { font: inherit; padding: 4px 9px; border: 1px solid rgb(0 0 0 / .16); border-radius: 6px; background: #fff; color: #2b2d33; cursor: pointer; }
+  .bar button:hover, .card button:hover { background: #f3f3f3; }
+  .bar output { min-width: 3.5em; color: #6b6e76; font-variant-numeric: tabular-nums; }
+  .chosen { margin-left: auto; color: #555; }
+  .chosen b { color: #2b2d33; }
+  .chosen a { color: #0b6b78; margin-left: 8px; }
+  .custom { flex-basis: 100%; display: none; }
+  .custom.on { display: block; }
+  .custom textarea { width: 100%; box-sizing: border-box; height: 64px; font: inherit; padding: 6px; border: 1px solid rgb(0 0 0 / .16); border-radius: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 18px; padding: 22px 24px 60px; }
+  .card { position: relative; padding: 14px 18px 16px; border: 1px solid rgb(55 51 46 / .14); border-radius: 4px; background: rgb(255 255 255 / .18); }
+  .card.is-body { box-shadow: inset 0 0 0 2px var(--tile); }
+  .card.is-title { outline: 2px dashed rgb(184 67 47 / .6); outline-offset: 3px; }
+  .card header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #2b2d33; }
+  .card header .name { font-weight: 600; font-size: 14px; }
+  .card header .tag { font-size: 11px; color: #6b6e76; border: 1px solid rgb(0 0 0 / .12); border-radius: 999px; padding: 1px 7px; }
+  .card header .sp { flex: 1; }
+  .card .ink { font-size: var(--size, 29px); line-height: var(--lh, 1.3); color: var(--ink); min-height: 2.6em; }
+  .card .ink.title { line-height: 1; }
+  .card .loading { color: #8a8d94; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Handwriting fonts</h1>
+  <label>Sample
+    <select id="sample">
+      <option value="opening">Journal — first two paragraphs</option>
+      <option value="ending">Journal — the last two lines</option>
+      <option value="title">Title — FIELD NOTES FROM / AFGHANISTAN</option>
+      <option value="custom">Your own words…</option>
+    </select>
+  </label>
+  <label>Size <input id="size" type="range" min="16" max="80" step="1" value="29"><output id="sizeOut">29px</output></label>
+  <label>Writing speed <input id="speed" type="range" min="0.5" max="6" step="0.25" value="2.5"><output id="speedOut">2.5×</output></label>
+  <button id="again" type="button">Write all again</button>
+  <button id="finished" type="button">Show finished</button>
+  <span class="chosen" id="chosen"></span>
+  <div class="custom" id="customBox"><textarea id="customText" placeholder="Type anything to see it written…"></textarea></div>
+</div>
+<main class="grid" id="grid"></main>
+<script type="module" src="../js/fonts-specimen.js"></script>
+</body>
+</html>

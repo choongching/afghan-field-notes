@@ -9,6 +9,7 @@ import { addPhotoPrints } from './map/photos.js';
 import { mountAlmanac } from './map/almanac.js';
 import { createOpening } from './map/opening.js';
 import { addCheckinPin } from './map/checkin-pin.js';
+import { createOverture } from './overture.js';
 // where the public check-in view lives: locally written by tools/dev-server.mjs; in production the R2 public bucket
 const CHECKIN_URL = './local-r2/public/checkin/latest.json';
 const html = document.documentElement;
@@ -30,6 +31,33 @@ if (withOpening) html.classList.add('opening', 'op-drawing');
 const started = performance.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const preload = document.getElementById('preload');
 if (still) preload.hidden = true;
+
+// ---- the overture (js/overture.js): a journal entry is written, then the map flies in ----
+// It plays whenever the opening would (not for ?t= stills); the map loads behind it, so it also
+// stands in for the preloader. ?ot=12 holds it at 12 s (screenshots), ?tune opens the tuning panel,
+// ?nooverture skips it.
+const tune = qs.has('tune');
+const overtureHold = qs.has('ot') ? +qs.get('ot') : null;
+const withOverture = withOpening && holdAt === null && !qs.has('nooverture');
+const overtureEl = document.getElementById('overture');
+const overtureReady = withOverture ? startOverture().catch((err) => {
+  console.error(err); // no story then: the plain title page while the map loads
+  overtureEl.hidden = true; preload.hidden = false;
+  return null;
+}) : Promise.resolve(null);
+async function startOverture() {
+  overtureEl.hidden = false; preload.hidden = true;
+  let saved = {};
+  if (tune) try { saved = JSON.parse(localStorage.getItem('fieldnotes-overture') || '{}'); } catch {}
+  const ov = await createOverture({ root: overtureEl, stage: document.getElementById('map'), settings: saved });
+  if (overtureHold !== null) ov.hold(overtureHold);
+  else if (!document.hidden) ov.play();
+  else addEventListener('visibilitychange', () => ov.play(), { once: true }); // a background tab: wait until someone is looking
+  if (tune) import('./overture-tune.js').then((m) => m.mountTune(ov));
+  // no skipping: a click, key or scroll does nothing while the story is told (the user's call, 2026-12-04)
+  window.__overture = ov; // for testing
+  return ov;
+}
 Promise.race([document.fonts.load('30px "Architects Daughter"'), sleep(500)]).then(() => preload.classList.add('fonts-in'));
 const TOTAL = withOpening ? 5 : 2; // map.json, fonts (+ intro.json, the outline plate, the first tiles)
 let loaded = 0;
@@ -282,21 +310,29 @@ mountAlmanac(document.getElementById('almanac'));
 
 let guides;
 if (withOpening) {
-  const left = Math.max(1000, OPENING_BUDGET - (performance.now() - started));
+  // behind the overture there is time: the story lasts ~45 s (and waits at its end if it must)
+  const left = withOverture ? 60000 : Math.max(1000, OPENING_BUDGET - (performance.now() - started));
   const ready = await Promise.race([openingAssets.then(([g]) => g, () => null), sleep(left).then(() => null)]);
   if (ready) { guides = ready; await Promise.race([track(t0Loaded), sleep(8000)]); } // the real tiles must be ready to take over
   else { withOpening = false; html.classList.remove('opening', 'op-drawing'); await Promise.race([t0Loaded, sleep(4000)]); } // too slow: just the map
 }
-await sleep(Math.max(0, 900 - (performance.now() - started))); // never just flash the title page
-preload.classList.add('out');
+const overture = await overtureReady;
+if (!overture) {
+  await sleep(Math.max(0, 900 - (performance.now() - started))); // never just flash the title page
+  preload.classList.add('out');
+  setTimeout(() => { preload.hidden = true; }, 600);
+}
 for (const ly of stackLayers) ly.loadThumbs(); // the prints only appear late in the opening: they waited for the sheet
-setTimeout(() => { preload.hidden = true; }, 600);
 const startCheckin = () => addCheckinPin({ map, geo, toLatLng: ll, url: CHECKIN_URL, stops: stacks.filter((s) => s.precision !== 'hidden').map((s) => [s.lon, s.lat]) });
-if (!withOpening) startCheckin();
+if (!withOpening) {
+  if (overture) { await overture.atHandoff; overture.release(); } // too slow for the drawing: the finished map flies in
+  startCheckin();
+}
 if (withOpening) {
   // opened in a background tab: wait until someone is actually looking
   if (document.hidden && holdAt === null) await new Promise((ok) => addEventListener('visibilitychange', ok, { once: true }));
-  await sleep(holdAt !== null ? 0 : 250);
+  if (overture) { await overture.atHandoff; overture.release(); } // the story's last line: the map starts drawing behind it
+  else await sleep(holdAt !== null ? 0 : 250);
   await playOpening();
   startCheckin(); // the newest thing on the sheet arrives after the photos
 }
@@ -333,7 +369,8 @@ async function playOpening() {
   // any touch, scroll or key finishes the drawing at once
   let skipped = false;
   const skip = () => { skipped = true; op.skip(); html.classList.remove('opening', 'op-play'); };
-  const EV = ['pointerdown', 'wheel', 'keydown', 'resize'];
+  // without the overture, any input finishes the drawing; after it, nothing skips (only a resize, which must re-lay the map)
+  const EV = overture ? ['resize'] : ['pointerdown', 'wheel', 'keydown', 'resize'];
   if (!frozen) EV.forEach((ev) => addEventListener(ev, skip, { capture: true, passive: true }));
   await op.play({ at, frozen });
   // the drawing is complete: swap to the tiles in the same frame — they are the same

@@ -18,13 +18,15 @@ Serve with `python3 -m http.server 5173` from the repo root (already the convent
 | Wall motion (archived) | `js/intro.js` (opening scene), `js/focus.js` (click-to-close-up), `css/intro.css` |
 | Map drawing | `js/map/sketch-map.js` (layers), `pencil.js` (stroke primitives), `geo.js` (coordinates), `terrain.js` (DEM), `relief.js`, `wakhan.js`, `tiers.js` |
 | Map page (the site) | `index.html` (markup + CSS) + `js/site.js` (all page logic: Leaflet, preloader, opening, zoom), `js/map/opening.js` (drawn-in opening), `js/map/photos.js` (stacks), `js/map/almanac.js` (today note), `data/photos.json`; `spike/map-lab.html` = style bench |
+| Opening overture | `js/overture.js` (the handwritten journal entry before the map: [ink drop: `js/ink-drop.js`, WebGL blot opening onto the paper] … snow leopard easter egg (`js/overture-peek.js`, `img/snow-leopard.webp`: peeks up from behind "snow leopards", rubbed out) … → title → entry → eraser rubs the page out (fast) → map fly-in on a clean sheet; one clock, `OVERTURE_DEFAULTS`), `js/overture-tune.js` (`?tune` panel: fonts, sizes, pen, timing, camera, fly-in; `?ot=12` holds a frame), `spike/fonts.html` (every handwriting font side by side; "Use for journal/title" feeds `?tune`), `spike/writing.html` (writing studio: the overture + every control docked — speed, letter spacing, kerning via HarfBuzz in `vendor/harfbuzzjs-1.6.2`, pen; settings shared via localStorage), styles in `css/overture.css`, Tegaki in `vendor/tegaki-1.1.0/` (stroke-by-stroke handwriting), font bundles `fonts/hand/` (`tools/hand-fonts.mjs`) |
 | Check-ins ("last seen here") | `checkin/index.html` (private form), `js/checkin/core.js` (rules + guardrails), `tools/dev-server.mjs` (`npm run dev`, :5174, local stand-in for the Worker), `js/map/checkin-pin.js` (live pin), `tests/checkin.test.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
 | Plans & research | `docs/pin-drop-plan.md`, `docs/zoom-plan.md`, `docs/hosting-plan.md` (going public: Cloudflare Pages + R2 proposal), `research/*.md` |
 
 ## Decisions already made (don't re-litigate)
 - The map **is** the site; the photo wall is archived (2026-09-30).
-- Page opens on the **whole-map view**: preloader → the map is drawn in (outline, rivers, relief), names written, notes, then photo stacks last in trip order. Any input skips.
+- Page opens with the **overture** (handwritten title + journal entry, real pen strokes via Tegaki, not masks; not skippable by click/key), then the map flies in from afar and its opening plays unchanged. Fallbacks (reduced motion, Data Saver, `?f=`, `?still`, `?nooverture`) keep the old preloader.
+- Then the **whole-map view**: the map is drawn in (outline, rivers, relief), names written, notes, then photo stacks last in trip order. Any input skips.
 - Zoom is **two-state**: whole map ↔ 3×, one gesture = one jump.
 - Pins will come later; the map is already pin-ready (`geo.toMap/fromMap`, tested).
 - Check-ins: you submit on a private page → the receiver stores the history privately and writes a public `latest.json` → the map polls it every 30 s. No database, no AI in the loop. Public = town-snapped latest by default.

@@ -74,3 +74,5 @@ There's no key: the API trusts same-origin requests from this computer (the serv
 - Labels start at opacity 0 and only fade *in* at their tier — a label "flashing" at 1× is a regression.
 - For interaction (wheel/pinch/drag), use the live browser + `javascript_tool` to dispatch
   `WheelEvent`s and read `window.__map.getZoom()`; headless stills can't test feel.
+
+- WebGL (the overture's ink drop) needs `GL=1 node scripts/live.mjs …` — the default `--disable-gpu` gives no WebGL, so the page shows its plain-fade fallback.

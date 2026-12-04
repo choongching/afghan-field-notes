@@ -1,0 +1,31 @@
+/* The overture (js/overture.js) — shared by index.html and spike/writing.html (the writing studio). */
+/* A traveller writes in their journal, then the map flies in.
+   Covers everything until the hand-off; its paper + vignette lift away as the map draws itself. */
+.ov { position: fixed; inset: 0; z-index: 1000; color: var(--ov-ink, var(--ink)); overflow: hidden; --ov-bg: 1; }
+.ov[hidden] { display: none; }
+.ov::before { content: ""; position: absolute; inset: 0; background: var(--paper); opacity: var(--ov-bg); }
+/* the same paper tooth as the map's sheet (.paper::before), so nothing changes when it takes over */
+.ov::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--tex-paper) 0 0 / 240px; mix-blend-mode: soft-light;
+  opacity: calc(var(--ov-grain, .35) * var(--ov-bg)); }
+.ov-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, rgb(60 48 30 / var(--ov-vig, .22)) 100%); }
+.ov-cam { position: absolute; inset: 0; z-index: 1; }
+/* the ink drop (js/ink-drop.js): over everything in the overture while it spreads */
+.ov-drop { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.ov-title { position: absolute; width: max-content; transform-origin: 40% 60%; will-change: transform, opacity; }
+.ov-kicker { display: block; font-size: var(--ov-kick); line-height: 1; letter-spacing: var(--ov-kick-ls, .06em); font-weight: 700; white-space: nowrap; margin-bottom: .3em; }
+.ov-name { font-size: var(--ov-name); line-height: .9; letter-spacing: var(--ov-name-ls, .04em); font-weight: 700; white-space: nowrap; margin-left: -.04em; }
+.ov-page { position: absolute; width: var(--ov-col); font-size: var(--ov-body); line-height: var(--ov-lh); letter-spacing: var(--ov-body-ls, 0); transform-origin: 50% 50%; will-change: transform, opacity; }
+.ov-page p { margin: 0 0 var(--ov-para, .55em); }
+.ov-page p.ov-end { margin-bottom: .2em; }
+/* the snow leopard easter egg (js/overture-peek.js), under the writing */
+.ov-peek { position: absolute; pointer-events: none; display: none; }
+/* the eraser works on a copy of the finished page (js/overture.js) */
+.ov-erase { position: absolute; pointer-events: none; display: none; }
+.ov-page.erasing .ov-erase { display: block; }
+.ov-page.erasing p { visibility: hidden; }
+.ov-page p.ov-end.first { margin-top: .9em; }
+.ov-loader { position: absolute; left: 50%; bottom: 12vh; width: 140px; height: 12px; margin-left: -70px; z-index: 3; overflow: visible; opacity: 0; transition: opacity .6s; }
+.ov-loader.on { opacity: .55; }
+.ov-loader path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: .25 .75; animation: ov-wait 1.6s linear infinite; }
+@keyframes ov-wait { to { stroke-dashoffset: -1; } }

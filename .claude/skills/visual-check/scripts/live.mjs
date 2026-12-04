@@ -10,7 +10,8 @@ let [url, wait = '5000', expr = '1'] = process.argv.slice(2);
 if (!/^https?:/.test(url)) url = `http://localhost:5173/${url.replace(/^\//, '')}`;
 const [w, h] = (process.env.SIZE || '1440x860').split('x');
 const port = 9333 + Math.floor(Math.random() * 500);
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--window-size=${w},${h}`, `--force-device-scale-factor=${process.env.DPR || 1}`, `--remote-debugging-port=${port}`, `--user-data-dir=/tmp/live-chrome-${port}`, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', ...(process.env.GL ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu']), // GL=1: software WebGL (the overture's ink drop)
+  '--hide-scrollbars', `--window-size=${w},${h}`, `--force-device-scale-factor=${process.env.DPR || 1}`, `--remote-debugging-port=${port}`, `--user-data-dir=/tmp/live-chrome-${port}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let tabs;
 for (let i = 0; i < 40 && !tabs; i++) { await sleep(150); tabs = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).catch(() => null); }

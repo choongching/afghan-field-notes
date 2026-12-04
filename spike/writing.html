@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- 'wasm-unsafe-eval': the kerning switch loads HarfBuzz (WebAssembly) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Writing studio — overture</title>
+<link rel="stylesheet" href="../css/overture.css">
+<style>
+  :root { --paper: #ebe7dd; --ink: #37332e; --ovt-w: 340px; }
+  html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }
+  /* the overture plays in the space left of the docked panel */
+  .ov { right: var(--ovt-w); }
+</style>
+</head>
+<body>
+<!-- the overture's markup is taken from ../index.html (js/writing-studio.js), so the words are always the real ones -->
+<script type="module" src="../js/writing-studio.js"></script>
+</body>
+</html>
