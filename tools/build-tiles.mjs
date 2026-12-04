@@ -58,5 +58,5 @@ fs.writeFileSync(path.join(OUT, 'intro.json'), JSON.stringify(guides));
 console.log(`intro plates ×${Object.keys(PLATES).length} + guides → tiles/intro.json`);
 
 const labels = extractLabels(parts).map((l) => ({ ...l, x: +l.x.toFixed(1), y: +l.y.toFixed(1), ...labelRule(l) }));
-fs.writeFileSync(path.join(OUT, 'map.json'), JSON.stringify({ seed: SEED, frame: FRAME, tiers: TIERS, labels }, null, 1));
+fs.writeFileSync(path.join(OUT, 'map.json'), JSON.stringify({ seed: SEED, frame: FRAME, tiers: TIERS, area: guides.border, labels }, null, 1));
 console.log(`${labels.length} labels → tiles/map.json`);

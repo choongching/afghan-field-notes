@@ -224,10 +224,28 @@ const showTip = () => {
   tip.classList.add('on');
   tipTimer = setTimeout(() => { tip.classList.remove('on'); tipSeen = true; try { localStorage.setItem('fieldnotes-lens-tip', '1'); } catch {} }, 4500);
 };
+// the zoom area: the country plus a margin of paper around it (rounded, like a hand-drawn loop around the
+// outline). Outside it — the title, the far margins, the today note's corner — no lens, no magnifier, no lean-in.
+const AREA_MARGIN = 120; // map px beyond the border
+const area = meta.area || [];
+const inArea = (cp) => {
+  if (!area.length) return true;
+  const p = map.containerPointToLatLng(cp), x = p.lng, y = -p.lat;
+  let inside = false, d2 = Infinity;
+  for (const ring of area) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i], [bx, by] = ring[j];
+    if ((ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    d2 = Math.min(d2, (ax + t * dx - x) ** 2 + (ay + t * dy - y) ** 2);
+  }
+  return inside || d2 < AREA_MARGIN ** 2;
+};
 const mapEl = map.getContainer();
 mapEl.addEventListener('pointermove', (e) => {
   const off = e.target.closest?.('.ps, .ui, .almanac');
-  if (isIn() || off || e.pointerType !== 'mouse') { lens.classList.remove('on'); return; }
+  const out = !isIn() && !inArea(map.mouseEventToContainerPoint(e));
+  mapEl.classList.toggle('out-of-area', out);
+  if (isIn() || off || out || e.pointerType !== 'mouse') { lens.classList.remove('on'); return; }
   tx = e.clientX; ty = e.clientY;
   if (lx < -900) { lx = tx; ly = ty; }
   if (!raf) raf = requestAnimationFrame(follow);
@@ -240,7 +258,7 @@ map.on('zoomstart', () => { lens.classList.remove('on'); tip.classList.remove('o
 // at the whole map, a click leans in right there (what the magnifier promises)
 let leanedInAt = 0;
 map.on('click', (e) => {
-  if (html.classList.contains('opening') || isIn()) return;
+  if (html.classList.contains('opening') || isIn() || !inArea(e.containerPoint)) return;
   leanedInAt = performance.now();
   map.setZoomAround(e.containerPoint, map.getMaxZoom(), { animate: !reduced });
 });

@@ -34,6 +34,7 @@
   /* cursors say what a click does: at the whole map a pencil magnifier (+) — click to lean in; zoomed in the
      hand — drag to wander. Set on the container itself to beat Leaflet's own .leaflet-grab rule. */
   html:not(.zoomed) #map.leaflet-container { cursor: var(--cur-in), zoom-in; }
+  html:not(.zoomed) #map.leaflet-container.out-of-area { cursor: default; } /* outside the zoom area (site.js inArea) */
   html.zoomed #map.leaflet-container { cursor: grab; }
   html #map.leaflet-container.leaflet-dragging { cursor: grabbing; }
   html.opening #map.leaflet-container { cursor: default; }
@@ -248,8 +249,7 @@
 
   /* ---- title block: lettered onto the empty top-left of the sheet, like a travel-journal spread ---- */
   .title-block { position: fixed; left: 38px; top: 24px; z-index: 700; color: var(--ink); pointer-events: none; transform: rotate(-1.2deg); transform-origin: 0 0; margin: 0; }
-  .tb-date { font: 22px/1 "Reenie Beanie", cursive; color: var(--green); letter-spacing: .02em; }
-  .tb-kicker { font: 700 30px/1 "Amatic SC", cursive; letter-spacing: .07em; margin-top: 8px; }
+  .tb-kicker { font: 700 30px/1 "Amatic SC", cursive; letter-spacing: .07em; }
   .tb-title { font: 700 80px/.86 "Amatic SC", cursive; letter-spacing: .05em; margin: 2px 0 0 -2px; -webkit-text-stroke: .018em currentColor; }
   .tb-rule { display: block; overflow: visible; }
   .tb-rule.thin { margin: 3px 0 2px; }
@@ -292,7 +292,6 @@
 <div class="ui readout" id="readout" aria-live="polite"></div>
 <aside class="almanac" id="almanac"></aside>
 <header class="title-block" id="titleBlock" aria-label="Field notes from Afghanistan">
-  <div class="tb-date">2026 / a traveller's sketchbook</div>
   <div class="tb-kicker">FIELD NOTES FROM</div>
   <svg class="tb-rule thin" width="230" height="6" aria-hidden="true"></svg>
   <h1 class="tb-title">AFGHANISTAN</h1>
