@@ -145,9 +145,27 @@ const ramp = (x, [a, b]) => (b <= a ? 1 : Math.max(0, Math.min(1, (x - a) / (b -
 // ---- one tile layer per tier; a tier only starts loading just before it reveals ----
 const HI = devicePixelRatio >= 1.5 ? 1 : 0; // retina: one baked zoom sharper, tiles shown at 128 css px
 const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+// About three in four tile slots are blank and were never written (tools/slice-tiles.py). map.json lists the ones
+// that exist (one bit each), so a blank one is shown as EMPTY without asking the server — before, every view
+// fired dozens of 404s (all of t3, whose layers are text only). Without the list, everything is requested.
+const PRESENT = meta.tiles ? Object.fromEntries(Object.entries(meta.tiles).map(([k, g]) => [k, { ...g, bits: Uint8Array.from(atob(g.bits), (c) => c.charCodeAt(0)) }])) : null;
+const hasTile = (tier, z, x, y) => {
+  if (!PRESENT) return true;
+  const g = PRESENT[`${tier}/${z}`];
+  if (!g || x < 0 || y < 0 || x >= g.nx || y >= g.ny) return false;
+  const i = y * g.nx + x;
+  return (g.bits[i >> 3] >> (i & 7)) & 1;
+};
+const SketchTiles = L.TileLayer.extend({
+  getTileUrl(coords) {
+    const url = L.TileLayer.prototype.getTileUrl.call(this, coords); // zoomOffset (retina) already applied
+    const m = /\/(t\d)\/(-?\d+)\/(-?\d+)\/(-?\d+)\.webp$/.exec(url);
+    return m && !hasTile(m[1], +m[2], +m[3], +m[4]) ? EMPTY : url;
+  },
+});
 const tierLayers = tiers.map((t) => ({
   t, on: false,
-  layer: L.tileLayer(`./tiles/${t.id}/{z}/{x}/{y}.webp`, {
+  layer: new SketchTiles(`./tiles/${t.id}/{z}/{x}/{y}.webp`, {
     tileSize: 256 >> HI, zoomOffset: HI, noWrap: true, bounds, minNativeZoom: t.native[0] - HI, maxNativeZoom: t.native[1] - HI,
     minZoom: -10, maxZoom: 10, errorTileUrl: EMPTY, keepBuffer: 3, updateWhenZooming: false, className: `tier-${t.id}`,
   }),

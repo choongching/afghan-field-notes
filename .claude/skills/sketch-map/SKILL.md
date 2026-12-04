@@ -152,6 +152,10 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - **Retina tiles**: at devicePixelRatio ≥ 1.5 each tier asks for one baked zoom sharper (`zoomOffset: 1`,
   `tileSize: 128`, native range −1). Don't use Leaflet's `detectRetina` — it clamps minZoom to 0 and the
   whole-map view (negative zoom) disappears.
+- **Blank tiles are never requested**: ~3 in 4 tile slots are empty and never written (all of t3 — its layers are text).
+  `tiles/map.json` `"tiles"` lists the ones that exist (bitset, from `tools/slice-tiles.py`); `SketchTiles.getTileUrl` in
+  site.js returns `EMPTY` for the rest. Before (2026-12-04) every view fired dozens of 404s — 160 of 270 tile requests on a
+  1× load + one zoom, ~620 on retina — and Cloudflare Pages without a 404.html would answer each with index.html.
 - Photos load eagerly (no `loading="lazy"`): lazy images inside CSS-scaled Leaflet layers never "enter" the viewport.
 
 ## Load performance (measured 2026-10-06: slow 4G map-start 13.6 s → 3.8 s; 2.4 MB → ~1 MB)

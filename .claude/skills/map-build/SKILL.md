@@ -22,7 +22,9 @@ writes `tiles/map.json` (labels), clears old tiles, slices 256 px WebP tiles. Ex
 2. `tools/build-elevation.py` → `data/afg-elevation.json` (AWS Terrain Tiles z7, cached in `data/raw/terrain/`).
 3. `tools/build-tiles.mjs` → `tiles/raw/<tier>_<z>.png` + `tiles/map.json`
    (`drawMap(..., {parts:true})` → `composeSVG` per tier with `text:false`, `grain: 2^z`, literal colours).
-4. `tools/slice-tiles.py` → `tiles/<tier>/<z>/<x>/<y>.webp` (empty tiles skipped; viewer uses a blank fallback).
+4. `tools/slice-tiles.py` → `tiles/<tier>/<z>/<x>/<y>.webp` (empty tiles skipped — ~3 in 4) + the list of tiles that exist
+   into `tiles/map.json` (`"tiles"`, one bit per tile; `--manifest` rewrites only the list from disk). The viewer never
+   requests a tile that isn't listed, so a map.json written by build-tiles.mjs alone (no list) falls back to requesting all.
 
 ## Known pitfalls
 - **Never hide build output** (`>/dev/null`) — a JS error (e.g. `Assignment to constant variable`)

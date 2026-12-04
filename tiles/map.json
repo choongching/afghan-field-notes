@@ -2535,5 +2535,52 @@
    ],
    "priority": 2
   }
- ]
+ ],
+ "tiles": {
+  "t0/-1": {
+   "nx": 4,
+   "ny": 3,
+   "bits": "fwc="
+  },
+  "t0/0": {
+   "nx": 8,
+   "ny": 5,
+   "bits": "/n4+Ph8="
+  },
+  "t0/1": {
+   "nx": 15,
+   "ny": 10,
+   "bits": "EG76P/2P/8P/oH/wH/gH/AF/AA=="
+  },
+  "t0/2": {
+   "nx": 29,
+   "ny": 20,
+   "bits": "AAEYAGCADwP4/38I//8P4f//YM7+D/j//4D//gPw/38A/v8PwPD/AZj7HwD//wHg/x8AfP8DgP8/APD/AQD+HwDw/wEAwA8AAA=="
+  },
+  "t1/0": {
+   "nx": 7,
+   "ny": 5,
+   "bits": "eL/f5wE="
+  },
+  "t1/1": {
+   "nx": 13,
+   "ny": 9,
+   "bits": "wB/4A3/6z//hP/4BHKgD"
+  },
+  "t1/2": {
+   "nx": 26,
+   "ny": 18,
+   "bits": "AAAAAID7BwD+PwAI/wAA/wOA/w+B/z/A//8A/v+D/v8O8P8xwL83wP8mAPQZAAB0AADgAwDADQAhBwA="
+  },
+  "t2/1": {
+   "nx": 13,
+   "ny": 8,
+   "bits": "AAbgg3+4gXMwAnpAAw=="
+  },
+  "t2/2": {
+   "nx": 26,
+   "ny": 16,
+   "bits": "AAAAAABgAADAMQDA/wCo/wPg3w9AUgDAgAAAAR0AJ3wAGDAAAAAAgBABAHABAMgBACABAA=="
+  }
+ }
 }
