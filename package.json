@@ -9,6 +9,7 @@
     "dev": "node tools/dev-server.mjs"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2"
+    "@resvg/resvg-js": "^2.6.2",
+    "tegaki": "^1.1.0"
   }
 }
