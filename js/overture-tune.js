@@ -42,7 +42,7 @@ const GROUPS = [
     ['sentencePause', 'Pen rests after a full stop', 0, 2, 0.05, 's'], ['commaPause', 'Pen rests after a comma', 0, 1, 0.02, 's'],
   ]],
   ['Title pauses', [
-    ['titleHold', 'Title holds', 0, 8, 0.1, 's'], ['titleExit', 'Title leaves in', 0.1, 2, 0.05, 's'], ['afterTitle', 'Gap before the journal', 0, 3, 0.1, 's'],
+    ['titleHold', 'Title holds', 0, 8, 0.1, 's'], ['titleExit', 'Title rubbed out in', 0.1, 2, 0.05, 's'], ['afterTitle', 'Gap before the journal', 0, 3, 0.1, 's'],
   ]],
   ['Pen', [
     ['pressure', 'Pressure', 0, 1, 0.05], ['taper', 'Taper at stroke ends', 0, 0.5, 0.01], ['variation', 'Letter-to-letter variation', 0, 3, 0.1],

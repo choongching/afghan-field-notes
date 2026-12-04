@@ -247,8 +247,7 @@
 
   /* ---- title block: lettered onto the empty top-left of the sheet, like a travel-journal spread ---- */
   .title-block { position: fixed; left: 38px; top: 24px; z-index: 700; color: var(--ink); pointer-events: none; transform: rotate(-1.2deg); transform-origin: 0 0; margin: 0; }
-  .tb-date { font: 22px/1 "Reenie Beanie", cursive; color: var(--green); letter-spacing: .02em; }
-  .tb-kicker { font: 700 30px/1 "Amatic SC", cursive; letter-spacing: .07em; margin-top: 8px; }
+  .tb-kicker { font: 700 30px/1 "Amatic SC", cursive; letter-spacing: .07em; }
   .tb-title { font: 700 80px/.86 "Amatic SC", cursive; letter-spacing: .05em; margin: 2px 0 0 -2px; -webkit-text-stroke: .018em currentColor; }
   .tb-rule { display: block; overflow: visible; }
   .tb-rule.thin { margin: 3px 0 2px; }
@@ -294,6 +293,7 @@
   </div>
   <div class="ov-vignette" aria-hidden="true"></div>
   <svg class="ov-loader" viewBox="0 0 140 12" aria-hidden="true"><path pathLength="1" d="M3 7 C40 4 90 9 137 5"/></svg>
+  <button class="ov-skip" id="ovSkip" type="button" hidden aria-label="Skip the intro and go to the map"><svg class="ov-skip-frame" viewBox="0 0 116 46" width="116" height="46" aria-hidden="true"></svg><span class="ov-skip-label">Skip</span><svg class="ov-skip-arrow" viewBox="0 0 21 13" aria-hidden="true"></svg></button>
 </section>
 <div id="preload" aria-live="polite" aria-label="Loading the map">
   <div class="pl-inner">
@@ -311,7 +311,6 @@
 <div class="ui readout" id="readout" aria-live="polite"></div>
 <aside class="almanac" id="almanac"></aside>
 <header class="title-block" id="titleBlock" aria-label="Field notes from Afghanistan">
-  <div class="tb-date">2026 / a traveller's sketchbook</div>
   <div class="tb-kicker">FIELD NOTES FROM</div>
   <svg class="tb-rule thin" width="230" height="6" aria-hidden="true"></svg>
   <h1 class="tb-title">AFGHANISTAN</h1>

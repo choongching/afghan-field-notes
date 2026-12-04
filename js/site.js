@@ -50,13 +50,43 @@ async function startOverture() {
   let saved = {};
   if (tune) try { saved = JSON.parse(localStorage.getItem('fieldnotes-overture') || '{}'); } catch {}
   const ov = await createOverture({ root: overtureEl, stage: document.getElementById('map'), settings: saved });
+  const go = () => { ov.play(); mountSkip(ov); };
   if (overtureHold !== null) ov.hold(overtureHold);
-  else if (!document.hidden) ov.play();
-  else addEventListener('visibilitychange', () => ov.play(), { once: true }); // a background tab: wait until someone is looking
+  else if (!document.hidden) go();
+  else addEventListener('visibilitychange', go, { once: true }); // a background tab: wait until someone is looking
   if (tune) import('./overture-tune.js').then((m) => m.mountTune(ov));
-  // no skipping: a click, key or scroll does nothing while the story is told (the user's call, 2026-12-04)
+  // a stray click, key or scroll does nothing while the story is told (the user's call, 2026-12-04): only the Skip button
   window.__overture = ov; // for testing
   return ov;
+}
+// Skip: a pencil-drawn loop around the word, a hand-drawn arrow, hatching on hover (all brush() strokes, like the map)
+function mountSkip(ov) {
+  const btn = document.getElementById('ovSkip');
+  if (!btn) return;
+  const r = rng('skip'), W = 116, H = 46, cx = W / 2, cy = H / 2;
+  const loop = (a, b, from, turn, j) => { // a rounded-rectangle loop (superellipse) that overshoots where it began
+    const pts = [];
+    for (let k = 0; k <= 64; k++) {
+      const th = from + (k / 64) * turn, c = Math.cos(th), s = Math.sin(th), wob = 1 + Math.sin(k * 0.35 + j) * 0.025;
+      pts.push([cx + a * wob * Math.sign(c) * Math.abs(c) ** 0.5, cy + b * wob * Math.sign(s) * Math.abs(s) ** 0.5 + k * 0.03]);
+    }
+    return pts;
+  };
+  const frame = brush(loop(52, 18, 3.5, Math.PI * 2.12, r() * 6), r, { w: 1.6, o: 0.85, taperIn: 0.04, taperOut: 0.12 })
+    + brush(loop(50.5, 17, 3.75, Math.PI * 1.7, r() * 6), r, { w: 0.9, o: 0.4, taperIn: 0.1, taperOut: 0.25 });
+  let hatch = '';
+  for (let x = 12; x < W - 18; x += 5.5) hatch += brush([[x + r() * 1.5, H - 11 - r() * 2], [x + 9 + r() * 1.5, 11 + r() * 2]], r, { w: 0.8, o: 0.32, taperIn: 0.2, taperOut: 0.3 });
+  btn.querySelector('.ov-skip-frame').innerHTML = `<g class="hatch">${hatch}</g>${frame}`;
+  btn.querySelector('.ov-skip-arrow').innerHTML = brush([[1, 6.5], [9, 5.8], [19, 6.2]], r, { w: 1.5, o: 0.85, taperIn: 0.1, taperOut: 0.05 })
+    + brush([[13, 1.5], [19.2, 6.2], [12.5, 11]], r, { w: 1.3, o: 0.85, taperIn: 0.15, taperOut: 0.25 });
+  btn.hidden = false;
+  // it comes on once the ink drop has opened onto the paper (dark ink on the black drop would be lost)
+  const showAt = ((ov.schedule?.dropDur ?? 0) + 0.4) * 1000;
+  setTimeout(() => { if (!ov.released) btn.classList.add('on'); }, showAt);
+  const off = () => { btn.classList.remove('on'); setTimeout(() => { btn.hidden = true; }, 500); };
+  ov.atHandoff.then(off); // the story is told: from here the map draws itself
+  // the writing fades away, then the map arrives the way it always does after the last line
+  btn.addEventListener('click', () => { off(); ov.skipOut(); }, { once: true });
 }
 Promise.race([document.fonts.load('30px "Architects Daughter"'), sleep(500)]).then(() => preload.classList.add('fonts-in'));
 const TOTAL = withOpening ? 5 : 2; // map.json, fonts (+ intro.json, the outline plate, the first tiles)
@@ -331,7 +361,7 @@ if (!withOpening) {
 if (withOpening) {
   // opened in a background tab: wait until someone is actually looking
   if (document.hidden && holdAt === null) await new Promise((ok) => addEventListener('visibilitychange', ok, { once: true }));
-  if (overture) { await overture.atHandoff; overture.release(); } // the story's last line: the map starts drawing behind it
+  if (overture) { await overture.atHandoff; overture.release(); } // the story's last line (or Skip): the map starts drawing behind it
   else await sleep(holdAt !== null ? 0 : 250);
   await playOpening();
   startCheckin(); // the newest thing on the sheet arrives after the photos

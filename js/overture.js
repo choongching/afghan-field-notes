@@ -1,7 +1,7 @@
 // The overture: before the map, a traveller writes in their journal.
 //
 // Storyboard (2026-12-04): "FIELD NOTES FROM" is written (no underline — removed by the user),
-// "AFGHANISTAN" is written large; it holds, then leaves quickly. The journal entry writes
+// "AFGHANISTAN" is written large; it holds, then is rubbed out with an eraser, quickly (it used to fade). The journal entry writes
 // itself, paragraph by paragraph, ending on two short lines. After a hold, an eraser rubs the whole page out,
 // very fast; only on the clean sheet does the map start — it flies in from afar while its outline draws, and from
 // there site.js plays the map's own opening, unchanged.
@@ -17,7 +17,8 @@
 //   ov.play()          start the clock
 //   ov.atHandoff       Promise — the story has reached its end; the clock waits there
 //   ov.release()       fly the map in (the page is already erased) → Promise, resolves when the overture is gone
-//   ov.skip()          straight to the hand-off (not wired to any input: the story isn't skippable)
+//   ov.skip()          straight to the hand-off (not wired to any input)
+//   ov.skipOut()       the Skip button: the writing fades out, then straight to the hand-off (the map arrives as usual)
 
 import { TegakiEngine, variationPlugin, taperPlugin, boilPlugin, glowPlugin } from '../vendor/tegaki-1.1.0/core/index.mjs';
 import { createInkDrop } from './ink-drop.js';
@@ -26,7 +27,7 @@ import { createPeek } from './overture-peek.js';
 export const OVERTURE_DEFAULTS = { // tuned by the user in the writing studio (2026-12-04)
   // the ink drop (js/ink-drop.js): ink covers the screen, a blot of paper opens and spreads, then the title is written.
   // Tried in the writing studio first; the user's settings from there (2026-12-04) switched it on for the real page.
-  inkDrop: true, dropSeconds: 1.7, dropStart: 0.14, dropRough: 3, dropBoil: 1.6, dropOverlap: 1.8, dropColor: '#1c1a17',
+  inkDrop: true, dropSeconds: 1.9, dropStart: 0.03, dropRough: 3, dropBoil: 1.6, dropOverlap: 1.8, dropColor: '#1c1a17',
   // the snow leopard easter egg (js/overture-peek.js): peeks up from behind "snow leopards" for a moment, then rubbed out
   peek: false, peekSize: 0.85, peekHold: 0.95, peekInk: 1,
   dropSoft: 1.4, dropWash: 0.6, dropTide: 0.5, dropBloom: 1.1, // watercolour: wet blurry front, pale wash, tide line, blooms (user: "watery and blurry", hard edges were "too harsh")
@@ -39,11 +40,11 @@ export const OVERTURE_DEFAULTS = { // tuned by the user in the writing studio (2
   // the pen
   pressure: 0.6, taper: 0.18, variation: 1, slant: 3, boil: 0.2, bleed: 0.15,
   // timing (seconds)
-  titleSeconds: 2.4, titleHold: 2.2, titleExit: 0.45, afterTitle: 0.5,
+  titleSeconds: 2.4, titleHold: 2.2, titleExit: 0.55, afterTitle: 0.5, // titleExit = how long the eraser takes over the title
   bodySeconds: 52, // the whole entry at 1× speed, pauses not included
   // paragraph by paragraph: speedN = × the journal's pace; afterN = the pause after it (after6 = the hold on the last line)
-  speed1: 0.95, after1: 1.4, speed2: 0.9, after2: 2.9, speed3: 0.75, after3: 2.1, // after2: "…started to slow down." — the hand slows too
-  speed4: 0.9, after4: 2.7, speed5: 1, after5: 2.7, speed6: 1, after6: 3.8,  // after4: before "I never did find my snow leopard."
+  speed1: 0.95, after1: 1.4, speed2: 1.05, after2: 2.9, speed3: 1.15, after3: 2.1, // after2: "…started to slow down." — the hand slows too
+  speed4: 1.05, after4: 2.7, speed5: 1, after5: 2.7, speed6: 1, after6: 3.8,  // after4: before "I never did find my snow leopard."
   sentencePause: 0.25, commaPause: 0.08, // inside a paragraph: the pen rests after a full stop / a comma
   glyphGap: 0.05, wordGap: 0.13,
   easing: 'expo', // how each stroke moves: see EASINGS
@@ -190,7 +191,7 @@ export async function createOverture({ root, stage, settings = {} }) {
     for (const e of engines) e.dur = e.engine.duration;
     schedule();
     layout();
-    snap = null;
+    snap = titleSnap = null;
     render(clock.t, true);
   }
 
@@ -231,36 +232,37 @@ export async function createOverture({ root, stage, settings = {} }) {
   // scrubbed across it, top to bottom, in quick overlapping zig-zags that cut the ink out (destination-out).
   // Rough-edged: a few offset passes of slightly different widths, so it clears unevenly and then fully.
   // A pure function of the clock, like everything else here: scrubbing back simply redraws.
-  let snap = null;
-  const eraseCanvas = Object.assign(document.createElement('canvas'), { className: 'ov-erase' });
-  pageEl.append(eraseCanvas);
-  function snapshot() {
+  // The title gets the same treatment when it leaves: rubbed out in a few broad strokes (its own copy and path).
+  let snap = null, titleSnap = null;
+  const eraserFor = (host) => host.appendChild(Object.assign(document.createElement('canvas'), { className: 'ov-erase' }));
+  const eraseCanvas = eraserFor(pageEl), titleErase = eraserFor(titleEl);
+  function snapshot(host = pageEl, canvases = 'p canvas', lh = S.bodySize * S.lineHeight, target = eraseCanvas) {
     const M = 40, dpr = Math.min(2, devicePixelRatio || 1); // a margin: strokes overhang their boxes
-    const prev = pageEl.style.transform; pageEl.style.transform = 'none'; // measure in the page's own (unscaled) space
-    const pr = pageEl.getBoundingClientRect(), W = pageEl.offsetWidth, H = pageEl.offsetHeight;
+    const prev = host.style.transform; host.style.transform = 'none'; // measure in the box's own (unscaled) space
+    const pr = host.getBoundingClientRect(), W = host.offsetWidth, H = host.offsetHeight;
     const c = Object.assign(document.createElement('canvas'), { width: Math.ceil((W + 2 * M) * dpr), height: Math.ceil((H + 2 * M) * dpr) });
     const g = c.getContext('2d');
-    for (const cv of pageEl.querySelectorAll('p canvas')) {
+    for (const cv of host.querySelectorAll(canvases)) {
       const r = cv.getBoundingClientRect();
       if (r.width && r.height) g.drawImage(cv, (r.left - pr.left + M) * dpr, (r.top - pr.top + M) * dpr, r.width * dpr, r.height * dpr);
     }
-    pageEl.style.transform = prev;
-    Object.assign(eraseCanvas, { width: c.width, height: c.height });
-    Object.assign(eraseCanvas.style, { left: `${-M}px`, top: `${-M}px`, width: `${W + 2 * M}px`, height: `${H + 2 * M}px` });
+    host.style.transform = prev;
+    Object.assign(target, { width: c.width, height: c.height });
+    Object.assign(target.style, { left: `${-M}px`, top: `${-M}px`, width: `${W + 2 * M}px`, height: `${H + 2 * M}px` });
     // the eraser's path: sweeps left ↔ right, each a little lower, overlapping, a hand in a hurry
-    const lh = S.bodySize * S.lineHeight, wide = lh * 1.35, step = lh * 0.62;
+    const wide = lh * 1.35, step = lh * 0.62;
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const pts = [];
-    for (let y = -lh * 0.2, k = 0; y < H + lh * 0.4; y += step, k++) {
+    for (let y = -lh * 0.2, k = 0; y < H + lh * 0.9; y += step, k++) {
       const l = -wide * 0.4 + rnd() * 18, r = W + wide * 0.4 - rnd() * 18;
       pts.push(k % 2 ? [r, y + (rnd() - 0.5) * 6] : [l, y + (rnd() - 0.5) * 6]);
       pts.push(k % 2 ? [l, y + step * 0.5 + (rnd() - 0.5) * 6] : [r, y + step * 0.5 + (rnd() - 0.5) * 6]);
     }
     const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    return { c, M, dpr, pts, len, wide };
+    return { c, M, dpr, pts, len, wide, target };
   }
-  function drawErase(p) {
-    const { c, M, dpr, pts, len, wide } = snap, g = eraseCanvas.getContext('2d');
+  function drawErase(p, sn = snap) {
+    const { c, M, dpr, pts, len, wide, target } = sn, g = target.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'copy'; g.drawImage(c, 0, 0);
     if (p <= 0) return;
@@ -279,7 +281,7 @@ export async function createOverture({ root, stage, settings = {} }) {
       }
       g.stroke();
     }
-    if (p >= 1) { g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, eraseCanvas.width, eraseCanvas.height); } // nothing left
+    if (p >= 1) { g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, target.width, target.height); } // nothing left
   }
 
   // ---- where things sit: title centred; the page a column a little left of centre, vertically centred ----
@@ -295,7 +297,7 @@ export async function createOverture({ root, stage, settings = {} }) {
     pageEl.style.top = `${Math.round((vh - ph) / 2)}px`;
     pageGeo = { h: ph, fit, paras: engines.slice(2).map((e) => ({ y: e.el.offsetTop, h: e.el.offsetHeight })) };
   }
-  addEventListener('resize', () => { if (sched) { snap = null; peek.reset(); layout(); render(clock.t, true); } });
+  addEventListener('resize', () => { if (sched) { snap = titleSnap = null; peek.reset(); layout(); render(clock.t, true); } });
 
   // where the pen is on the page (css px from the page top) at time t — line by line, from progress
   function penY(t) {
@@ -322,12 +324,14 @@ export async function createOverture({ root, stage, settings = {} }) {
       if (force || Math.abs(v - e.last) > 1e-4) { e.engine.update({ time: v }); e.last = v; }
     }
 
-    // title: a slow lean in while written and held; then it leaves quickly — lifts, softens, gone
+    // title: a slow lean in while written and held; then it's rubbed out — quick eraser strokes, not a fade
     const tx = clamp((t - s.exitAt) / S.titleExit);
     const tPush = 1 + 0.025 * S.drift * easeInOut(clamp((t - s.titleAt) / (s.exitAt - s.titleAt)));
-    titleEl.style.opacity = (1 - easeInOut(tx)).toFixed(3);
-    titleEl.style.transform = `translateY(${(-14 * easeOut(tx)).toFixed(2)}px) scale(${(tPush + 0.02 * tx).toFixed(4)}) rotate(-1.2deg)`;
-    titleEl.style.filter = tx > 0 ? `blur(${(tx * 3).toFixed(2)}px)` : '';
+    titleEl.style.transform = `scale(${tPush.toFixed(4)}) rotate(-1.2deg)`;
+    const rubbing = t >= s.exitAt;
+    if (rubbing && !titleSnap) titleSnap = snapshot(titleEl, '.ov-kicker canvas, .ov-name canvas', S.titleSize * 0.5, titleErase);
+    titleEl.classList.toggle('erasing', rubbing);
+    if (rubbing) drawErase(tx, titleSnap);
     titleEl.style.visibility = tx >= 1 ? 'hidden' : '';
 
     // the page: drifts slowly, follows the pen down the page, leans in a little as the entry goes on
@@ -397,11 +401,20 @@ export async function createOverture({ root, stage, settings = {} }) {
     if (!released) { released = true; loader.classList.remove('on'); if (clock.t < sched.handoff) clock.t = sched.handoff; play(); }
     return done;
   }
+  // the Skip button: the writing fades away, then the clock jumps to the hand-off — from there the map
+  // arrives exactly as it does after the last line (fly-in, then site.js draws it)
+  let skipping = false;
+  function skipOut(ms = 600) {
+    if (skipping || released || !sched || clock.t >= sched.handoff) return;
+    skipping = true;
+    cam.style.transition = `opacity ${ms}ms ease`; cam.style.opacity = '0';
+    setTimeout(() => { skip(); cam.style.transition = cam.style.opacity = ''; play(); }, ms);
+  }
   function skip() { if (!released && sched && clock.t < sched.handoff) { clock.t = sched.handoff; render(clock.t, true); } }
 
   await build();
   return {
-    play, pause, seek, skip, release, atHandoff, done,
+    play, pause, seek, skip, skipOut, release, atHandoff, done,
     get t() { return clock.t; }, get schedule() { return sched; }, get playing() { return clock.playing; }, get released() { return released; },
     get settings() { return S; },
     get paragraphs() { return paras.map((p) => words.get(p)); },

@@ -24,8 +24,26 @@
 .ov-erase { position: absolute; pointer-events: none; display: none; }
 .ov-page.erasing .ov-erase { display: block; }
 .ov-page.erasing p { visibility: hidden; }
+.ov-title.erasing .ov-erase { display: block; }
+.ov-title.erasing .ov-kicker, .ov-title.erasing .ov-name { visibility: hidden; }
 .ov-page p.ov-end.first { margin-top: .9em; }
 .ov-loader { position: absolute; left: 50%; bottom: 12vh; width: 140px; height: 12px; margin-left: -70px; z-index: 3; overflow: visible; opacity: 0; transition: opacity .6s; }
 .ov-loader.on { opacity: .55; }
 .ov-loader path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: .25 .75; animation: ov-wait 1.6s linear infinite; }
 @keyframes ov-wait { to { stroke-dashoffset: -1; } }
+
+/* Skip (js/site.js → ov.skipOut): the writing fades out, then the map arrives as it does after the last line */
+.ov-skip { position: absolute; right: 44px; bottom: 36px; z-index: 6; width: 116px; height: 46px; padding: 0; border: 0; background: none;
+  color: var(--ov-ink, var(--ink)); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+  font: 19px/1 "Architects Daughter", cursive; letter-spacing: .07em; transform: rotate(-1.6deg);
+  opacity: 0; transition: opacity .6s ease, transform .25s ease; -webkit-tap-highlight-color: transparent; }
+.ov-skip[hidden] { display: none; }
+.ov-skip.on { opacity: .82; }
+.ov-skip.on:hover, .ov-skip.on:focus-visible { opacity: 1; transform: rotate(-1.6deg) translateY(-1px); }
+.ov-skip:focus { outline: none; }
+.ov-skip-frame { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.ov-skip-frame .hatch { opacity: 0; transition: opacity .25s ease; }
+.ov-skip:hover .hatch, .ov-skip:focus-visible .hatch { opacity: 1; }
+.ov-skip-label { position: relative; padding-left: 6px; }
+.ov-skip-arrow { position: relative; width: 21px; height: 13px; overflow: visible; transition: transform .25s ease; }
+.ov-skip:hover .ov-skip-arrow { transform: translateX(3px); }
