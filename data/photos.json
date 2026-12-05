@@ -46,6 +46,27 @@
      "w": 1600,
      "h": 1200,
      "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/1c672fc793ca-1600.webp",
+     "thumb": "./local-r2/public/p/1c672fc793ca-480.webp",
+     "w": 8256,
+     "h": 6192,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/9b215cd85707-1600.webp",
+     "thumb": "./local-r2/public/p/9b215cd85707-480.webp",
+     "w": 7408,
+     "h": 5556,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/1e5e9205a651-1600.webp",
+     "thumb": "./local-r2/public/p/1e5e9205a651-480.webp",
+     "w": 5807,
+     "h": 7742,
+     "caption": ""
     }
    ]
   },
@@ -149,6 +170,33 @@
      "w": 1600,
      "h": 1200,
      "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/f9775fab0916-1600.webp",
+     "thumb": "./local-r2/public/p/f9775fab0916-480.webp",
+     "w": 7838,
+     "h": 5878,
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "id": "band-e-amir",
+   "title": "Band-e Amir",
+   "place": "Band-e Amir",
+   "lon": 67.2,
+   "lat": 34.84,
+   "dx": -23,
+   "dy": 54,
+   "rot": 2,
+   "precision": "approx",
+   "photos": [
+    {
+     "img": "./local-r2/public/p/78bc8c7e1e9a-1600.webp",
+     "thumb": "./local-r2/public/p/78bc8c7e1e9a-480.webp",
+     "w": 7786,
+     "h": 5840,
+     "caption": ""
     }
    ]
   },
@@ -248,6 +296,80 @@
    ]
   },
   {
+   "id": "uch-drag",
+   "title": "Uch Drag",
+   "place": "Uch Drag",
+   "lon": 71.7,
+   "lat": 36.67,
+   "dx": 0,
+   "dy": 59,
+   "rot": -2,
+   "precision": "approx",
+   "photos": [
+    {
+     "img": "./local-r2/public/p/c5e81bc618e0-1600.webp",
+     "thumb": "./local-r2/public/p/c5e81bc618e0-480.webp",
+     "w": 1600,
+     "h": 1200,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/acdb0ead4330-1600.webp",
+     "thumb": "./local-r2/public/p/acdb0ead4330-480.webp",
+     "w": 1200,
+     "h": 1600,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/d880395e41d7-1600.webp",
+     "thumb": "./local-r2/public/p/d880395e41d7-480.webp",
+     "w": 8066,
+     "h": 6049,
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "id": "qala-e-panja",
+   "title": "Qala-e Panja",
+   "place": "Qala-e Panja",
+   "lon": 72.58,
+   "lat": 37,
+   "dx": -21,
+   "dy": -58,
+   "rot": -2,
+   "precision": "approx",
+   "photos": [
+    {
+     "img": "./local-r2/public/p/2205710de013-1600.webp",
+     "thumb": "./local-r2/public/p/2205710de013-480.webp",
+     "w": 5065,
+     "h": 6753,
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "id": "khandud",
+   "title": "Khandud",
+   "place": "Khandud",
+   "lon": 72.32,
+   "lat": 36.95,
+   "dx": 41,
+   "dy": 43,
+   "rot": 4,
+   "precision": "approx",
+   "photos": [
+    {
+     "img": "./local-r2/public/p/b57aba6c4fda-1600.webp",
+     "thumb": "./local-r2/public/p/b57aba6c4fda-480.webp",
+     "w": 6015,
+     "h": 6002,
+     "caption": ""
+    }
+   ]
+  },
+  {
    "id": "sarhad-e-broghil",
    "title": "Sarhad-e Broghil",
    "place": "Sarhad-e Broghil",
@@ -291,6 +413,13 @@
      "thumb": "./local-r2/public/p/b675b5dcf876-480.webp",
      "w": 1200,
      "h": 1600,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/df3d7e1ae9b0-1600.webp",
+     "thumb": "./local-r2/public/p/df3d7e1ae9b0-480.webp",
+     "w": 8256,
+     "h": 6192,
      "caption": ""
     }
    ]
@@ -339,32 +468,12 @@
      "w": 6035,
      "h": 8047,
      "caption": ""
-    }
-   ]
-  },
-  {
-   "id": "uch-drag",
-   "title": "Uch Drag",
-   "place": "Uch Drag",
-   "lon": 71.7,
-   "lat": 36.67,
-   "dx": 0,
-   "dy": 59,
-   "rot": -2,
-   "precision": "approx",
-   "photos": [
-    {
-     "img": "./local-r2/public/p/c5e81bc618e0-1600.webp",
-     "thumb": "./local-r2/public/p/c5e81bc618e0-480.webp",
-     "w": 1600,
-     "h": 1200,
-     "caption": ""
     },
     {
-     "img": "./local-r2/public/p/acdb0ead4330-1600.webp",
-     "thumb": "./local-r2/public/p/acdb0ead4330-480.webp",
-     "w": 1200,
-     "h": 1600,
+     "img": "./local-r2/public/p/2e69e777c69c-1600.webp",
+     "thumb": "./local-r2/public/p/2e69e777c69c-480.webp",
+     "w": 8082,
+     "h": 6062,
      "caption": ""
     }
    ]
