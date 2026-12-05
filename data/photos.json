@@ -421,6 +421,20 @@
      "w": 5065,
      "h": 6753,
      "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/68f69b7ca6e8-1600.webp",
+     "thumb": "./local-r2/public/p/68f69b7ca6e8-480.webp",
+     "w": 7868,
+     "h": 5901,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/7ce027879ed6-1600.webp",
+     "thumb": "./local-r2/public/p/7ce027879ed6-480.webp",
+     "w": 8256,
+     "h": 6192,
+     "caption": ""
     }
    ]
   },
@@ -440,6 +454,61 @@
      "thumb": "./local-r2/public/p/b57aba6c4fda-480.webp",
      "w": 6015,
      "h": 6002,
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "id": "sargez",
+   "title": "Sargez",
+   "place": "Sargez",
+   "lon": 72.91,
+   "lat": 36.97,
+   "dx": 27,
+   "dy": 66,
+   "rot": -3,
+   "precision": "approx",
+   "photos": [
+    {
+     "img": "./local-r2/public/p/086ab9761cdc-1600.webp",
+     "thumb": "./local-r2/public/p/086ab9761cdc-480.webp",
+     "w": 7181,
+     "h": 5386,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/734755fdc4fb-1600.webp",
+     "thumb": "./local-r2/public/p/734755fdc4fb-480.webp",
+     "w": 8256,
+     "h": 6192,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/9794050579cf-1600.webp",
+     "thumb": "./local-r2/public/p/9794050579cf-480.webp",
+     "w": 7784,
+     "h": 5838,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/7ea16518f977-1600.webp",
+     "thumb": "./local-r2/public/p/7ea16518f977-480.webp",
+     "w": 8256,
+     "h": 6192,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/bf0a170f7456-1600.webp",
+     "thumb": "./local-r2/public/p/bf0a170f7456-480.webp",
+     "w": 8256,
+     "h": 6192,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/0d850703695b-1600.webp",
+     "thumb": "./local-r2/public/p/0d850703695b-480.webp",
+     "w": 8256,
+     "h": 6192,
      "caption": ""
     }
    ]
@@ -513,54 +582,6 @@
     {
      "img": "./local-r2/public/p/059edd2e29fe-1600.webp",
      "thumb": "./local-r2/public/p/059edd2e29fe-480.webp",
-     "w": 8256,
-     "h": 6192,
-     "caption": ""
-    }
-   ]
-  },
-  {
-   "id": "sargez",
-   "title": "Sargez",
-   "place": "Sargez",
-   "lon": 72.91,
-   "lat": 36.97,
-   "dx": 27,
-   "dy": 66,
-   "rot": -3,
-   "precision": "approx",
-   "photos": [
-    {
-     "img": "./local-r2/public/p/086ab9761cdc-1600.webp",
-     "thumb": "./local-r2/public/p/086ab9761cdc-480.webp",
-     "w": 7181,
-     "h": 5386,
-     "caption": ""
-    },
-    {
-     "img": "./local-r2/public/p/734755fdc4fb-1600.webp",
-     "thumb": "./local-r2/public/p/734755fdc4fb-480.webp",
-     "w": 8256,
-     "h": 6192,
-     "caption": ""
-    },
-    {
-     "img": "./local-r2/public/p/9794050579cf-1600.webp",
-     "thumb": "./local-r2/public/p/9794050579cf-480.webp",
-     "w": 7784,
-     "h": 5838,
-     "caption": ""
-    },
-    {
-     "img": "./local-r2/public/p/7ea16518f977-1600.webp",
-     "thumb": "./local-r2/public/p/7ea16518f977-480.webp",
-     "w": 8256,
-     "h": 6192,
-     "caption": ""
-    },
-    {
-     "img": "./local-r2/public/p/bf0a170f7456-1600.webp",
-     "thumb": "./local-r2/public/p/bf0a170f7456-480.webp",
      "w": 8256,
      "h": 6192,
      "caption": ""
