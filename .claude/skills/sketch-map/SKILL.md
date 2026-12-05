@@ -138,6 +138,15 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   the sheet). Zoomed: `grab` cursor, a lettered "double-tap for the whole map →" by the buttons; **double tap / double click** (map `dblclick`) steps back
   — ignored within 700 ms of a click-to-lean-in, so a double click at the overview doesn't zoom in and straight out; Esc steps back (after closing an open
   pile/print). `doubleClickZoom` is off (keep it out of the opening's re-enable list). Coordinate readout only with `?debug`.
+- **Soft focus when zoomed in** (`js/map/soft-focus.js`, 2026-12-05; user: "like looking through a camera viewfinder"): at 3× the
+  view's edges/corners go soft; the middle stays crisp. User's tuning: oval (`round` 2), light blur (2.5 px) but strong
+  paper wash (.65) + full desaturation — the edges fade to bare paper more than they blur. 4 fixed `backdrop-filter: blur()` layers (z 770: above the
+  paper AND the prints — the user chose above the paper — under `.ui` 800), blur doubling to `blur` px, each masked by a
+  superellipse falloff drawn on a small canvas (data-URL mask). Lens shade / paper wash / desaturation ride the same ramp.
+  Focus animates the registered `--sf-k` per layer (no wrapper: a parent with opacity/filter cuts off the backdrop);
+  `visibility:hidden` at rest so the whole map pays nothing. Off while a pile is open (`html.zoomed:not(:has(.ps.open))`).
+  Not a WebGL shader: the map is DOM, not a texture. `?focus` panel: sliders, presets, hold B = before, outlines, Copy settings
+  → `FOCUS_DEFAULTS`. Cost measured with GPU: 61 vs 60 fps panning at DPR 1, 55 vs 60 at DPR 2 (fewer `layers` if needed).
 - **Click over hover** for revealing content (user rolled back a hover-to-arrange experiment).
 - **Map-unit DOM objects** (things that live on the paper and scale with zoom, like the stacks): a small
   `L.Layer` that sets `L.DomUtil.setTransform(el, latLngToLayerPoint(ll), 2 ** zoom)` on `zoom/viewreset`

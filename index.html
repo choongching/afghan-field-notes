@@ -30,6 +30,7 @@
 <link rel="preload" href="./fonts/hand/patrick-hand.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="modulepreload" href="./js/map/geo.js">
 <link rel="modulepreload" href="./js/map/paper.js">
+<link rel="modulepreload" href="./js/map/soft-focus.js">
 <link rel="modulepreload" href="./js/engine.js">
 <link rel="modulepreload" href="./js/map/pencil.js">
 <link rel="modulepreload" href="./js/map/photos.js">
@@ -86,6 +87,27 @@
   .paper-tune select { grid-column: 2; }
   .paper-tune .pt-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .paper-tune .pt-btns button { font: inherit; padding: 4px 8px; border: 1px solid rgb(0 0 0 / .15); border-radius: 6px; background: #fff; cursor: pointer; }
+  /* soft focus (js/map/soft-focus.js): zoomed in, the view's edges go soft like a camera viewfinder. Fixed layers over
+     the sheet and the prints, under the buttons; each blurs what is behind it, shown through its own mask. --sf-k is
+     the focus (0 → 1), animated per layer (no shared parent: a parent with opacity/filter would cut off the backdrop). */
+  @property --sf-k { syntax: '<number>'; inherits: false; initial-value: 0; }
+  .sf-layer { position: fixed; inset: 0; z-index: 770; pointer-events: none; --sf-k: 0; visibility: hidden;
+    mask-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+    transition: --sf-k .3s cubic-bezier(.4, 0, .6, 1), visibility 0s linear .3s; }
+  html.zoomed:not(:has(.ps.open)) .sf-layer, html.sf-preview .sf-layer {
+    --sf-k: 1; visibility: visible; transition: --sf-k var(--sf-dur, .7s) cubic-bezier(.2, .6, .2, 1) var(--sf-delay, .25s), visibility 0s; }
+  html.sf-bypass .sf-layer, html.opening .sf-layer { --sf-k: 0; visibility: hidden; transition: none; }
+  .sf-blur { -webkit-backdrop-filter: blur(calc(var(--sf-b) * var(--sf-k) * 1px)); backdrop-filter: blur(calc(var(--sf-b) * var(--sf-k) * 1px)); }
+  .sf-desat { -webkit-backdrop-filter: saturate(calc(1 - var(--sf-d) * var(--sf-k))); backdrop-filter: saturate(calc(1 - var(--sf-d) * var(--sf-k))); }
+  .sf-shade { background: rgb(96 78 54); mix-blend-mode: multiply; opacity: calc(var(--sf-a) * var(--sf-k)); }
+  .sf-wash { background: var(--paper); opacity: calc(var(--sf-a) * var(--sf-k)); }
+  html.still .sf-layer { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .sf-layer { transition: none !important; } }
+  .sf-guides { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 771; pointer-events: none; }
+  .sf-guides[hidden] { display: none; }
+  .paper-tune.sf-tune { left: auto; bottom: auto; right: 16px; top: 16px; width: 270px; max-height: calc(100vh - 190px); overflow: auto; } /* clear of the zoom buttons */
+  .sf-tune .sf-sec { margin: 10px 0 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8a8d95; }
+  .sf-tune .sf-tip { margin-top: 8px; color: #7a7d85; font-size: 11px; }
   /* age: the sheet browns towards its edges, with a few soft foxing spots; multiply keeps it
      sitting in the paper rather than on top of it */
   .paper::after {
