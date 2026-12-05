@@ -2,7 +2,7 @@
 //   marks (ms from navigation): overture_plays / skip_shown (the intro), preloader_out, opening_starts (the map
 //   starts drawing), drawing_done, opening_done. SKIP=1 clicks the intro's Skip the moment it shows — then
 //   opening_starts - skip_clicked says whether the map was ready (≈0.65 s = the fade; more = waiting on the network).
-//   Map-only load: add ?nooverture. The URL must already have a '?' if you append '&v=…'.
+//   REDUCED=1 emulates prefers-reduced-motion (no overture, no drawing). Map-only load: add ?nooverture. The URL must already have a '?' if you append '&v=…'.
 import { spawn } from 'node:child_process';
 const [url, prof = 'fast'] = process.argv.slice(2);
 const NET = { fast: { latency: 20, downloadThroughput: 30e6 / 8, uploadThroughput: 10e6 / 8 }, slow4g: { latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 0.75e6 / 8 } }[prof];
@@ -22,6 +22,8 @@ const send = (method, params = {}) => new Promise((r) => { pend.set(++id, r); ws
 await send('Network.enable'); await send('Page.enable'); await send('Performance.enable');
 await send('Network.setCacheDisabled', { cacheDisabled: true });
 await send('Network.emulateNetworkConditions', { offline: false, ...NET });
+// REDUCED=1: a visitor with reduced motion (no overture, no drawing: the finished map at once)
+if (process.env.REDUCED) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `
   window.__marks = {}; const mark = (k) => { window.__marks[k] ??= Math.round(performance.now()); };
   new MutationObserver(() => { const c = document.documentElement.className;

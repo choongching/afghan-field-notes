@@ -7,7 +7,6 @@ import { brush } from './map/pencil.js';
 import { addPhotoPrints } from './map/photos.js';
 import { mountAlmanac } from './map/almanac.js';
 import { createOpening } from './map/opening.js';
-import { createOverture } from './overture.js';
 import { mountPaper } from './map/paper.js';
 import { mountSoftFocus } from './map/soft-focus.js';
 import { mountFrame } from './map/deco-frame.js';
@@ -67,6 +66,8 @@ async function startOverture() {
   overtureEl.hidden = false; preload.hidden = true;
   let saved = {};
   if (tune) try { saved = JSON.parse(localStorage.getItem('fieldnotes-overture') || '{}'); } catch {}
+  // loaded only when it plays (index.html preloads it then): without the story, ~0.5 MB of engine + fonts stay away
+  const { createOverture } = await import('./overture.js');
   const [ov] = await Promise.all([
     createOverture({ root: overtureEl, stage: document.getElementById('map'), settings: saved }),
     paper.ready, // the story's first frame is already on the paper

@@ -18,17 +18,20 @@
 <!-- start every script and the first data at once instead of discovering them one import at a time -->
 <link rel="preload" href="./vendor/leaflet-1.9.4/leaflet.js" as="script" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=">
 <link rel="modulepreload" href="./js/site.js">
-<link rel="modulepreload" href="./js/overture.js">
-<link rel="modulepreload" href="./js/ink-drop.js">
-<link rel="modulepreload" href="./js/overture-peek.js">
-<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core/index.mjs">
-<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core-Bh1a9AZq.mjs">
-<link rel="modulepreload" href="./vendor/tegaki-1.1.0/render-elements-h_jOHgVR.mjs">
-<link rel="modulepreload" href="./vendor/tegaki-1.1.0/features-EsyCjxeo.mjs">
-<link rel="preload" href="./fonts/hand/kalam.json" as="fetch" crossorigin fetchpriority="high">
-<link rel="preload" href="./fonts/hand/kalam.ttf" as="font" type="font/ttf" crossorigin fetchpriority="high">
-<link rel="preload" href="./fonts/hand/patrick-hand.json" as="fetch" crossorigin>
-<link rel="preload" href="./fonts/hand/patrick-hand.ttf" as="font" type="font/ttf" crossorigin>
+<!-- the overture's code + fonts and the drawing's outline plate: only where they play (reduced motion = the finished map at once) -->
+<link rel="modulepreload" href="./js/overture.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./js/ink-drop.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./js/overture-peek.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./js/scribble.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./js/journal-camera.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core/index.mjs" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core-Bh1a9AZq.mjs" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/render-elements-h_jOHgVR.mjs" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/features-EsyCjxeo.mjs" media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="./fonts/hand/kalam.json" as="fetch" crossorigin fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="./fonts/hand/kalam.ttf" as="font" type="font/ttf" crossorigin fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="./fonts/hand/patrick-hand.json" as="fetch" crossorigin media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="./fonts/hand/patrick-hand.ttf" as="font" type="font/ttf" crossorigin media="(prefers-reduced-motion: no-preference)">
 <link rel="modulepreload" href="./js/map/geo.js">
 <link rel="modulepreload" href="./js/map/paper.js">
 <link rel="modulepreload" href="./js/map/soft-focus.js">
@@ -39,9 +42,11 @@
 <link rel="modulepreload" href="./js/map/frame-controls.js">
 <link rel="modulepreload" href="./js/map/almanac.js">
 <link rel="modulepreload" href="./js/map/opening.js">
+<link rel="modulepreload" href="./js/map/home-view.js">
+<link rel="modulepreload" href="./js/music.js">
 <link rel="preload" href="./tiles/map.json" as="fetch" crossorigin>
 <link rel="preload" href="./data/photos.json" as="fetch" crossorigin>
-<link rel="preload" href="./tiles/intro/outline.webp" as="image" fetchpriority="high">
+<link rel="preload" href="./tiles/intro/outline.webp" as="image" fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
 <style>
   :root { --paper: #ebe7dd; --ink: #37332e; --red: #b8432f; --green: #5f8c4e; --tile: #1aa0b4; --lz: 1; } /* tile: Blue Mosque turquoise — photo stops only */
   html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }
