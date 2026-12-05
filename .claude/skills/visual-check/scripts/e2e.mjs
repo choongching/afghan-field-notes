@@ -103,11 +103,14 @@ async function checkInteraction() {
   await move(cx + 30, cy + 30); await sleep(300);
   check('zoom: lens hidden when zoomed', !(await ev(`document.getElementById('lens').classList.contains('on')`)));
   await sleep(800); // past the 700 ms guard after a lean-in
-  await mouse('mousePressed', cx + 30, cy + 30); await mouse('mouseReleased', cx + 30, cy + 30);
-  await mouse('mousePressed', cx + 30, cy + 30, { clickCount: 2 }); await mouse('mouseReleased', cx + 30, cy + 30, { clickCount: 2 });
+  // double-click bare paper: the first spot near the middle with no print, pile or diamond under it (a new stop can land anywhere)
+  const [dx, dy] = await ev(`(() => { for (const [x, y] of [[30, 30], [-60, 80], [80, -70], [-90, -60], [120, 100], [-140, 20], [0, 150], [160, -20]]) {
+    const el = document.elementFromPoint(${cx} + x, ${cy} + y); if (el && !el.closest('.ps, .ui, .trip, .almanac')) return [${cx} + x, ${cy} + y]; } return [${cx} + 30, ${cy} + 30]; })()`);
+  await mouse('mousePressed', dx, dy); await mouse('mouseReleased', dx, dy);
+  await mouse('mousePressed', dx, dy, { clickCount: 2 }); await mouse('mouseReleased', dx, dy, { clickCount: 2 });
   await sleep(1600);
   check('zoom: double click steps back to the whole map', Math.abs(await ev('__map.getZoom() - __map.getMinZoom()')) < 0.02);
-  const pile = await ev(`(() => { const r = document.querySelector('.ps .ps-pile').getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()`);
+  const pile = await ev(`(() => { const r = [...document.querySelectorAll('.ps')].find((p) => p.querySelectorAll('.pp').length > 1).querySelector('.ps-pile').getBoundingClientRect(); /* ≥ 2 prints: the lightbox steps → */ return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()`);
   await click(pile[0], pile[1]); await sleep(2200);
   check('photos: clicking a pile opens it', (await ev(`document.querySelectorAll('.ps.open').length`)) === 1);
   await shot('pile-open');
