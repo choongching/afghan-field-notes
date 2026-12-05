@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://picsum.photos https://*.picsum.photos; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://picsum.photos https://*.picsum.photos; connect-src 'self' https://api.open-meteo.com; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Afghanistan Field Notes</title>
@@ -12,6 +12,7 @@
 <!-- Amatic SC only letters the title block: ask for just those glyphs (~5× smaller) -->
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap&text=FIELDNOTSRMAGHfieldnotsrmagh%200123456789" rel="stylesheet">
 <link rel="stylesheet" href="./css/overture.css">
+<link rel="stylesheet" href="./css/music.css">
 <link rel="stylesheet" href="./vendor/leaflet-1.9.4/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3 29 16 16 29 3 16Z%27 fill=%27%231aa0b4%27 stroke=%27%2337332e%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
 <!-- start every script and the first data at once instead of discovering them one import at a time -->
@@ -396,6 +397,17 @@
 <div class="lens" id="lens" aria-hidden="true"><svg width="80" height="80" viewBox="-40 -40 80 80"></svg><span class="lens-tip">click to look closer</span></div>
 <div class="ui readout" id="readout" aria-live="polite"></div>
 <aside class="almanac" id="almanac"></aside>
+<!-- background music (js/music.js): the ♪ switch; the YouTube player lives in .pwrap (hidden: the user's pick) -->
+<div class="music" id="music" hidden>
+  <div class="mcard">
+    <div class="pwrap"></div>
+    <div class="cap"><b>Rubab from Afghanistan · Suleiman Gharanai</b><a class="mlink" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>
+  </div>
+  <button class="mtoggle" type="button" aria-pressed="false">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 14.2V3.6l8-1.6v10.2"/><circle cx="4.6" cy="14.2" r="1.9"/><circle cx="12.6" cy="12.2" r="1.9"/></svg>
+    <span class="lbl">Music</span><span class="ask">Play music?</span><span class="sw"></span>
+  </button>
+</div>
 <header class="title-block" id="titleBlock" aria-label="Field notes from Afghanistan">
   <div class="tb-kicker">FIELD NOTES FROM</div>
   <svg class="tb-rule thin" width="230" height="6" aria-hidden="true"></svg>

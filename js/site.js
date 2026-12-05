@@ -11,6 +11,7 @@ import { createOpening } from './map/opening.js';
 import { createOverture } from './overture.js';
 import { mountPaper } from './map/paper.js';
 import { mountSoftFocus } from './map/soft-focus.js';
+import { mountMusic } from './music.js';
 // where the public check-in view lives: locally written by tools/dev-server.mjs; in production the R2 public bucket
 const html = document.documentElement;
 const qs = new URLSearchParams(location.search);
@@ -30,6 +31,10 @@ const holdAt = qs.has('t') ? +qs.get('t') : null;
 const saveData = navigator.connection?.saveData === true;
 let withOpening = !qs.get('f') && (holdAt !== null || (!reduced && !saveData));
 if (withOpening) html.classList.add('opening', 'op-drawing');
+// background music (js/music.js): one looping track; ♪ switch bottom left. The player loads quietly during the overture
+// (not with Data Saver: then only when ♪ is pressed); it fades in as the map starts drawing if the visitor has clicked
+// (browsers allow sound only then), otherwise ♪ asks. None for screenshots (?still, ?t=) or with ?nomusic.
+const music = !still && holdAt === null && !qs.has('nomusic') ? mountMusic(document.getElementById('music')) : null;
 
 // ---- preloader: a pencil line grows as each piece arrives ----
 const started = performance.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,6 +54,8 @@ const overtureReady = withOverture ? startOverture().catch((err) => {
   overtureEl.hidden = true; preload.hidden = false;
   return null;
 }) : Promise.resolve(null);
+// the player loads a few seconds into the story (after the ink drop and the title, which want the frames to themselves)
+if (music && !saveData) overtureReady.then((ov) => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => music.prepare(), { timeout: 3000 }), ov ? 8000 : 0));
 async function startOverture() {
   overtureEl.hidden = false; preload.hidden = true;
   let saved = {};
@@ -408,6 +415,7 @@ const startCheckin = () => SHOW_CHECKIN && import('./map/checkin-pin.js').then((
   addCheckinPin({ map, geo, toLatLng: ll, url: CHECKIN_URL, stops: stacks.filter((s) => s.precision !== 'hidden').map((s) => [s.lon, s.lat]) }));
 if (!withOpening) {
   if (overture) { await overture.atHandoff; overture.release(); } // too slow for the drawing: the finished map flies in
+  music?.cue(); // no drawing to start with: the switch is there (and the music, if the visitor has clicked)
   startCheckin();
 }
 if (withOpening) {
@@ -445,6 +453,7 @@ async function playOpening() {
   const allEnd = Math.max(writeEnd, 4.7 + 0.9, PHOTOS_AT + stackLayers.length * PHOTO_GAP + 0.8);
 
   html.classList.add('op-play'); // start every scheduled animation now
+  if (!frozen) music?.cue(); // the map starts drawing itself: the music fades in (user, 2026-12-05)
   const HANDLERS = ['dragging', 'touchZoom', 'boxZoom', 'keyboard']; // (doubleClickZoom stays off: a click leans in)
   HANDLERS.forEach((h) => map[h]?.disable());
   const op = createOpening({ map, frame, ll, guides, images: plateImgs });

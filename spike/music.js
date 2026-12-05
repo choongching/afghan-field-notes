@@ -1,3 +1,4 @@
+// The site's version is js/music.js (+ css/music.css, wired in js/site.js) — this page stays the tuning bench.
 // Background music spike: one looping track, a ♪ on/off switch, a soft fade-in when the map has finished drawing.
 // The real site runs in the frame (overture → opening); this page watches its <html> classes to know the phase:
 //   overture → drawing (html.op-play) → drawn (op-drawing gone: the lines are done) → settled (window.__map: all in).
