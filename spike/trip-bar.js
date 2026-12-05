@@ -19,7 +19,7 @@ const PRESETS = {
   ink: { label: 'Ink pill', note: 'pencil-lead dark, turquoise chip', bg: INK },
   tile: { label: 'Turquoise pill', note: 'like your reference', bg: TILE, chip: PAPER, font: 'serif', fs: 16, ls: 0, upper: false, sep: 'none', gap: 4 },
   paper: { label: 'Paper print', note: 'a taped print on the sheet', bg: PAPER, chip: TILE, r: 3, sh: 0.75, tape: true, h: 54 },
-  band: { label: 'Full-width band', note: 'edge to edge, slim', bg: INK, r: 0, inset: 0, top: 0, h: 46, sh: 0.35, cur: 'underline', maxw: 4000 },
+  band: { label: 'Full-width band', note: 'edge to edge, slim', bg: INK, r: 0, inset: 0, top: 0, h: 46, sh: 0.35, cur: 'tint', maxw: 4000 },
   compact: { label: 'Compact pill', note: '‹ current ▾ › + list', layout: 'compact', bg: INK, h: 48, r: 24, brand: false, home: false },
   frost: { label: 'Frosted paper', note: 'see-through, blurred', bg: PAPER, op: 0.7, glass: 14, chip: INK, border: true, sh: 0.3 },
 };
@@ -30,6 +30,7 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
 let preset = saved.preset in PRESETS ? saved.preset : 'ink';
 let o = { ...BASE, ...PRESETS[preset], ...(saved.o || {}) };
+if (!['chip', 'tint'].includes(o.cur)) o.cur = 'tint'; // underline / bold were dropped
 let vpMode = saved.vp in VIEWPORTS ? saved.vp : 'desktop';
 let compare = false;
 const save = () => localStorage.setItem(KEY, JSON.stringify({ preset, o, vp: vpMode }));
@@ -181,7 +182,7 @@ function panel() {
   const set = (k) => (v) => { o[k] = v; save(); draw(); out(); };
   const g = (id) => P.querySelector(`#g-${id}`);
   g('layout').append(row('Kind', seg('layout', ['bar', 'compact'])), row('Position', seg('pos', ['top', 'bottom'])), row('Shown', seg('show', ['zoomed', 'always'])));
-  g('colour').append(row('Bar', swatches('bg')), row('Current', swatches('chip')), row('Current as', seg('cur', ['chip', 'underline', 'bold'])),
+  g('colour').append(row('Bar', swatches('bg')), row('Current', swatches('chip')), row('Current as', seg('cur', ['chip', 'tint'])),
     range('op', 'Opacity', 0.4, 1, 0.01), range('glass', 'Glass blur', 0, 24, 1, 'px'), range('sh', 'Shadow', 0, 1.5, 0.05));
   g('type').append(row('Font', select('font', Object.fromEntries(Object.entries(FONTS).map(([k, f]) => [k, f[0]])))), range('fs', 'Size', 10, 24, 0.5, 'px'),
     range('ls', 'Letter spacing', 0, 0.3, 0.01, 'em'), row('Capitals', check('upper')), row('Between stops', select('sep', { none: 'nothing', dots: 'dotted road', line: 'line', slash: 'slash', arrow: 'arrow' })), range('gap', 'Stop gap', 0, 24, 1, 'px'));
