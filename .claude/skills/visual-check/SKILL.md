@@ -103,6 +103,13 @@ The page opens with the intro: for the **map's** load add `?nooverture` (the int
 ≈ +0.5 MB, map start 4.3 → 6.9 s on slow 4G, measured 2026-12-04). `SKIP=1` clicks Skip as soon as it shows:
 `opening_starts − skip_clicked` ≈ 0.65 s means the map was ready (only the fade); more means visitors wait.
 Compare against the previous version served from a worktree, same profile, one run after another.
+`REDUCED=1` (perf.mjs and live.mjs) emulates prefers-reduced-motion: no overture, no drawing, the finished map at once.
+Baseline 2026-12-05 (perf/load, slow 4G, local server = no compression): map-only `?nooverture` map starts 7.40 s
+(8.54 s before: home's sharper t0 tiles took the outline plate's bandwidth — t0 now waits for the outline, the swap waits
+for t0); overture visitors: story plays 5.91 s, map drawing 0.77 s after Skip; reduced motion: map shown 3.98 s, 2.0 MB
+(6.70 s / 2.8 MB before: overture preloads + outline plate carry `media="(prefers-reduced-motion: no-preference)"`).
+Photos: top print of each pile first, the rest after the plates (relief plate lands 1.46 s into the drawing, wanted 1.6).
+Every module site.js imports needs a modulepreload in index.html — a missing one is found seconds late on slow 4G.
 
 ## Check-ins
 `npm run dev` serves the site + check-in API on :5174. For tests, run it with `FIELD_NOTES_HOME=<scratchpad dir> PORT=5199` so

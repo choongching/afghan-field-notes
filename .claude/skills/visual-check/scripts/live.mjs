@@ -27,6 +27,7 @@ ws.onmessage = (m) => {
 };
 const send = (method, params = {}) => new Promise((r) => { pend.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
 await send('Runtime.enable'); await send('Page.enable');
+if (process.env.REDUCED) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); // REDUCED=1: a reduced-motion visitor
 await send('Page.navigate', { url });
 await sleep(+wait);
 const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
