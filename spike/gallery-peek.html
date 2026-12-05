@@ -22,21 +22,27 @@
   .veil { position: absolute; inset: 0; background: rgb(30 26 20 / var(--tint)); -webkit-backdrop-filter: blur(var(--bblur)) saturate(var(--bsat)); backdrop-filter: blur(var(--bblur)) saturate(var(--bsat)); }
   .gal { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   /* a print: same make as the site's held print (paper border 18 px, tape, handwritten caption) */
-  .gp { position: absolute; left: 0; top: 0; margin: 0; padding: 18px 18px 0; background: #f7f5ef; transform-origin: 50% 50%; will-change: transform;
-    box-shadow: 0 1px 2px rgb(0 0 0 / .25), 0 18px 40px rgb(0 0 0 / .35);
+  /* the print = a shadow wrapper (filter: drop-shadow follows the cut edge) around the paper (clip-path: the scalloped /
+     deckled edge — a clip would cut a box-shadow off, hence two layers) */
+  .gp { position: absolute; left: 0; top: 0; margin: 0; transform-origin: 50% 50%; will-change: transform;
+    --shadowf: drop-shadow(0 1px 1.2px rgb(0 0 0 / calc(var(--fsh) * .3))) drop-shadow(0 calc(var(--fsh) * 14px) calc(var(--fsh) * 20px) rgb(0 0 0 / calc(var(--fsh) * .3)));
+    filter: var(--shadowf);
     transition: transform var(--dur) var(--ease), opacity var(--dur) ease, filter var(--dur) ease; }
+  .gp-paper { position: relative; display: block; padding: var(--fb) var(--fb) 0; background: var(--fpaper); }
   .gp img { display: block; background: #e9e5da; filter: contrast(.95) saturate(.9) sepia(.08); pointer-events: none; -webkit-user-drag: none; }
-  .gp figcaption { display: flex; align-items: baseline; gap: 12px; padding: 12px 2px 16px; font: 30px/1.1 "Reenie Beanie", cursive; color: var(--ink); white-space: nowrap; }
+  .gp figcaption { display: flex; align-items: center; gap: 12px; height: var(--fcap); padding: 0 2px; box-sizing: border-box; font: 30px/1.1 "Reenie Beanie", cursive; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  .gp.nocap figcaption { height: var(--fb); visibility: hidden; }
   .gp figcaption b { font: 16px "Architects Daughter", cursive; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; }
   .gp figcaption .n { margin-left: auto; font: 14px system-ui, sans-serif; opacity: .5; }
-  .gp .tape { position: absolute; width: 120px; height: 30px; left: 50%; margin-left: -60px; top: -14px; background: rgb(214 226 150 / .75); mix-blend-mode: multiply;
+  .gp .tape { z-index: 2; position: absolute; width: 120px; height: 30px; left: 50%; margin-left: -60px; top: -14px; background: rgb(214 226 150 / .75); mix-blend-mode: multiply;
     clip-path: polygon(0 12%, 4% 0, 96% 6%, 100% 20%, 97% 50%, 100% 85%, 94% 100%, 5% 94%, 0 70%, 3% 45%); transition: opacity var(--dur) ease; }
-  .gp::after { content: ''; position: absolute; inset: 0; background: rgb(30 26 20); opacity: 0; transition: opacity var(--dur) ease; pointer-events: none; }
-  .gp.peek { cursor: pointer; filter: blur(var(--pblur)); }
-  .gp.peek::after { opacity: var(--pdim); }
-  .gp.peek:hover::after { opacity: calc(var(--pdim) * .45); }
+  .gp-paper::after { content: ''; position: absolute; inset: 0; background: rgb(30 26 20); opacity: 0; transition: opacity var(--dur) ease; pointer-events: none; }
+  .gp.notape .tape { display: none; }
+  .gp.peek { cursor: pointer; filter: var(--shadowf) blur(var(--pblur)); }
+  .gp.peek .gp-paper::after { opacity: var(--pdim); }
+  .gp.peek:hover .gp-paper::after { opacity: calc(var(--pdim) * .45); }
   .gp.peek .tape, .gp.away .tape { opacity: 0; }
-  .gp.peek.no-cap figcaption { visibility: hidden; }
+  .gp.peek.no-cap figcaption > * { visibility: hidden; }
   .gp.away { opacity: 0; pointer-events: none; }
   /* across stops: a peek from the next / previous place says so */
   .gp .next-stop { position: absolute; left: 50%; bottom: calc(100% + 18px); translate: -50% 0; white-space: nowrap; font: 15px "Architects Daughter", cursive; letter-spacing: .1em;
