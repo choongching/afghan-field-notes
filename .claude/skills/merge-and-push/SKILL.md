@@ -65,6 +65,9 @@ git merge-base --is-ancestor main combine && git fetch . combine:main   # fast-f
 git worktree remove ../chickenfarm-merge && git branch -D combine        # -D only after rev-parse combine == main
 for b in <branches>; do git rev-list --count main..$b; done              # 0 = fully in main
 ```
+A count > 0 isn't always lost work: commits split or cherry-picked into main keep other ids. `git cherry main <b>` marks
+those already in main with `-`; for each `+`, check its files' content is in main (`git show <c> --stat`, then compare
+the hunks against `main`) before calling the branch unmerged. (`feat/photo-wayfinding`, 2026-12-05: 7 "unmerged", all in main.)
 Stop your test servers (`pkill -f "serve.py <dir> <port>"`); leave the user's (5173/5174/5176) alone.
 
 ## 5. Push (only when asked)

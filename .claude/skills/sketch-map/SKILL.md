@@ -141,6 +141,14 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   stops). Skipped marks are still generated (same random draws, same label blocks) so labels don't shift. Place and town
   crosses are deliberately small and light. The "JALALABD" misspelling flaw was removed as clutter; `LABEL_LEFT` names (Bamiyan) are
   centred below the place (y+26), clear of Kabul's name and Band-e Amir's diamond. No focus outline on markers.
+- **Adding a place the user pastes** (`Name / Persian / postcode / Afghanistan`, nothing else = "add it"): the postcode
+  hints the province (34xx Badakhshan, 13xx Wardak). Coordinates fast: search the name, then GeoNames via Who's On First —
+  `curl -sL https://data.whosonfirst.org/<id path>/<id>.geojson` gives `gn:latitude/longitude`, `gn:geonameid` and spelling
+  variants (Kret = Kharat/Khret). In the Wakhan → `PLACES` in `wakhan.js` (`village: true`, comment with the real coords and
+  source); elsewhere → `EXTRA` in `tools/places.mjs`. Variants → `ALIAS` in places.mjs (`findPlace` is what uploads use;
+  it doesn't take "Name, Province"). Then `map-build/scripts/wakhan-labels.mjs` (before/after; `--fit Name` for a nudge
+  spot), rebuild, and check `.lbl.is-hidden` at 3× (visual-check). Villages are lettered in `PLACES` order — an earlier
+  one wins a contested spot, so a newcomer goes last and gets nudged rather than evicting an existing name.
 - **Zoom affordances**: at the whole map the cursor is a drawn pencil magnifier (`--cur-in`, SVG data URI with a paper
   halo) and **a click leans in** at that point. Around it a small wobbly pencil **lens ring** (~62 px, opacity .42)
   eases after the pointer (lerp .22 — the motion is the cue); on a first visit only, "click to look closer" is lettered
