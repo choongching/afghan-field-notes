@@ -72,6 +72,16 @@ for (const [i, s] of (picks.stops || []).entries()) {
 }
 
 // trip order: by each stop's earliest photo (no day numbers — the diary doesn't count days)
+// one pile per place: approx stops that land on the same spot (another spelling, another title) become one stop —
+// the first one in the picks keeps its name, title and offsets; the photos follow in the picks' order
+for (let i = 0; i < stops.length; i++) for (let j = stops.length - 1; j > i; j--) {
+  const a = stops[i], b = stops[j];
+  if (a.precision !== 'approx' || b.precision !== 'approx' || a.at[0] !== b.at[0] || a.at[1] !== b.at[1]) continue;
+  console.warn(`note: "${b.place}" is the same spot as "${a.place}" — merged into one stop (fix it in the picks to silence this)`);
+  a.photos.push(...b.photos);
+  a.first = [a.first, b.first].filter(Boolean).sort((x, y) => x - y)[0] || null;
+  stops.splice(j, 1);
+}
 stops.sort((a, b) => (a.first || Infinity) - (b.first || Infinity));
 
 // ---- where each pile sits: close to its own diamond, on the side with room ----

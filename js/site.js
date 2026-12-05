@@ -467,3 +467,4 @@ async function playOpening() {
 }
 
 window.__map = map; // for testing
+window.__stacks = stackLayers; // for testing + spike/trip-bar.html (drives the stacks from the bar options)

@@ -140,8 +140,10 @@ async function photoApi(req, res, url) {
     const result = await serial(async () => {
       const picks = readPicks();
       picks.stops ||= [];
-      // the same place + title again → more photos for that stop; anything else → a new stop
-      let stop = picks.stops.find((s) => norm(s.place || '') === norm(g.name) && norm(s.title || '') === norm(title));
+      // one stop per place: a stop already at this spot gets the photos — whatever its spelling ("Bamyan" the province
+      // and "Bamiyan" the town are the same point) or title (the user: "why are there two Bamyan?")
+      const samePlace = (s) => { const h = findPlace(s.place || ''); return h ? h.lon === g.lon && h.lat === g.lat : norm(s.place || '') === norm(g.name); };
+      let stop = picks.stops.find((s) => (s.precision || 'approx') === 'approx' && samePlace(s));
       if (!stop) {
         let id = slug(`${g.name}-${title}`) || 'stop';
         while (picks.stops.some((s) => s.id === id)) id += '-2';
