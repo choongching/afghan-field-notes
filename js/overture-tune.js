@@ -34,7 +34,7 @@ const GROUPS = [
     ['kerning', 'Use the fonts’ own kerning pairs', 'check'],
   ]],
   ['Writing speed (whole journal)', [
-    ['titleSeconds', 'Title written in', 1, 12, 0.1, 's', 'title'], ['bodySeconds', 'Journal written in (at 1×)', 8, 150, 1, 's', 'body'],
+    ['titleWrite', 'Title written in', 1, 12, 0.1, 's', 'title'], ['bodySeconds', 'Journal written in (at 1×)', 8, 150, 1, 's', 'body'],
     ['glyphGap', 'Pause between letters', 0, 0.4, 0.01, 's'], ['wordGap', 'Pause between words', 0, 0.8, 0.01, 's'],
     ['overlap', 'Letters overlap (fluent hand)', 0, 0.7, 0.05], ['easing', 'Each stroke moves', 'select', easingOptions],
   ]],
@@ -42,7 +42,7 @@ const GROUPS = [
     ['sentencePause', 'Pen rests after a full stop', 0, 2, 0.05, 's'], ['commaPause', 'Pen rests after a comma', 0, 1, 0.02, 's'],
   ]],
   ['Title pauses', [
-    ['titleHold', 'Title holds', 0, 8, 0.1, 's'], ['titleExit', 'Title rubbed out in', 0.1, 2, 0.05, 's'], ['afterTitle', 'Gap before the journal', 0, 3, 0.1, 's'],
+    ['titleHold', 'Title holds', 0, 8, 0.1, 's'], ['titleLeave', 'Title leaves', 'select', [{ value: 'unwrite', label: 'Unwritten (the pen goes back)' }, { value: 'erase', label: 'Rubbed out' }]], ['titleLeaveIn', 'Title leaves in', 0.1, 2, 0.05, 's'], ['afterTitle', 'Gap before the journal (below 0: overlaps)', -0.6, 3, 0.05, 's'],
   ]],
   ['Pen', [
     ['pressure', 'Pressure', 0, 1, 0.05], ['taper', 'Taper at stroke ends', 0, 0.5, 0.01], ['variation', 'Letter-to-letter variation', 0, 3, 0.1],

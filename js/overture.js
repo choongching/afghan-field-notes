@@ -6,9 +6,12 @@
 // very fast; only on the clean sheet does the map start — it flies in from afar while its outline draws, and from
 // there site.js plays the map's own opening, unchanged.
 //
-// The writing is real pen motion, not a mask: Tegaki (vendor/tegaki-1.1.0) draws each glyph stroke
+// The writing is real pen motion, not a mask. The journal: Tegaki (vendor/tegaki-1.1.0) draws each glyph stroke
 // by stroke from the font's skeleton, with pen pressure, tapered ends and a little per-letter
-// variation. Font bundles live in fonts/hand/ (tools/hand-fonts.mjs).
+// variation. The title (2026-12-05): the same strokes, but written by one scribbling hand (js/scribble.js — one pen,
+// fast in mid-stroke and slow into corners, a slow wobble, every letter a little different; tuned by the user on
+// spike/title-scribble.html); it leaves by being unwritten — the pen runs back over it. Font bundles live in
+// fonts/hand/ (tools/hand-fonts.mjs).
 //
 // Everything is a pure function of one clock `t` (seconds), so the tuning panel (?tune,
 // js/overture-tune.js) can scrub, pause and replay.
@@ -22,6 +25,7 @@
 
 import { TegakiEngine, variationPlugin, taperPlugin, boilPlugin, glowPlugin } from '../vendor/tegaki-1.1.0/core/index.mjs';
 import { createInkDrop } from './ink-drop.js';
+import { buildScribble, measureLine } from './scribble.js';
 import { createPeek } from './overture-peek.js';
 
 export const OVERTURE_DEFAULTS = { // tuned by the user in the writing studio (2026-12-04)
@@ -40,7 +44,14 @@ export const OVERTURE_DEFAULTS = { // tuned by the user in the writing studio (2
   // the pen
   pressure: 0.6, taper: 0.18, variation: 1, slant: 3, boil: 0.2, bleed: 0.15,
   // timing (seconds)
-  titleSeconds: 2.4, titleHold: 2.2, titleExit: 0.55, afterTitle: 0.5, // titleExit = how long the eraser takes over the title
+  // the title: written by one scribbling hand in titleWrite seconds, holds, then leaves in titleLeaveIn — 'unwrite' (the pen
+  // runs back over it, the user's pick 2026-12-05) or 'erase' (rubbed out, as before). (New names: settings saved for
+  // Tegaki's title as titleSeconds / titleExit no longer apply.)
+  titleWrite: 3.2, titleHold: 2.2, titleLeaveIn: 0.6, afterTitle: -0.15, titleLeave: 'unwrite',
+  // afterTitle < 0: the journal starts before the title is quite gone — no blank sheet in between (user, 2026-12-05)
+  // the hand (js/scribble.js SCRIBBLE_DEFAULTS), as the user tuned it on spike/title-scribble.html (2026-12-05)
+  titleHand: { strokeTime: 0.12, tempo: 0.9, corner: 83, lift: 0.035, liftSpeed: 3200, wordPause: 0.06, linePause: 0.57,
+    hairline: 0, wobble: 0.9, jitter: 1.2, slant: 3, overshoot: 0.4, thin: 0, pool: 0.12, weight: 1.25, nibs: 1, seed: 7 },
   bodySeconds: 52, // the whole entry at 1× speed, pauses not included
   // paragraph by paragraph: speedN = × the journal's pace; afterN = the pause after it (after6 = the hold on the last line)
   speed1: 0.95, after1: 1.4, speed2: 1.05, after2: 2.9, speed3: 1.15, after3: 2.1, // after2: "…started to slow down." — the hand slows too
@@ -137,6 +148,10 @@ export async function createOverture({ root, stage, settings = {} }) {
   const words = new Map([kickEl, nameEl, ...paras].map((el) => [el, el.textContent.trim()]));
 
   let engines = [], sched = null, built = 0;
+  // the title is one canvas, written by the scribbling hand; the words stay in the markup for screen readers
+  const titleInk = titleEl.appendChild(Object.assign(document.createElement('canvas'), { className: 'ov-title-ink' }));
+  titleInk.setAttribute('aria-hidden', 'true');
+  let hand = null; // { piece (buildScribble), M, w, h, dpr, last }
   const drop = createInkDrop(root);
   const peek = createPeek(pageEl, new URL('../img/snow-leopard.webp', import.meta.url).href);
   drop.draw(0, 0, S); // covered from the first frame, before the fonts are in
@@ -163,30 +178,16 @@ export async function createOverture({ root, stage, settings = {} }) {
       ...(S.overlap > 0 ? { stagger: { advance: `${Math.round((1 - S.overlap) * 100)}%` } } : {}) };
     let retime = 0; // with kerning on, shaping finishes a moment later and can change the durations: schedule again
     const onChangeTimeline = () => { cancelAnimationFrame(retime); retime = requestAnimationFrame(() => { if (id !== built || !sched) return; for (const e of engines) e.dur = e.engine.duration; schedule(); render(clock.t, true); }); };
-    // the halo ignores the taper: at title size it showed as grey blobs past the thin stroke ends — so no halo there
-    const plugins = penPlugins(S), titlePlugins = penPlugins(S, 0);
-    const mk = (el, font, seed, line = false, plug = plugins) => {
-      let host = el;
+    const plugins = penPlugins(S);
+    const mk = (el, font, seed) => {
+      const host = el;
       el.textContent = '';
-      if (line) {
-        // One line, never wrapped. Tegaki breaks lines at the width of its box's parent (it resets the box's own
-        // width), and its letter spacing comes out a few px wider than the browser's — so the last letter fell to a
-        // line of its own. Write into an inner box whose parent is the word's width plus generous room.
-        const probe = document.createElement('span');
-        probe.style.cssText = `font-family:'${font.family}';white-space:nowrap`;
-        probe.textContent = words.get(el);
-        el.append(probe);
-        const w = probe.getBoundingClientRect().width;
-        probe.remove();
-        el.dataset.w = Math.ceil(w);
-        el.style.width = `${Math.ceil(w * 1.25 + 24)}px`;
-        host = el.appendChild(document.createElement('div'));
-      }
-      const engine = new TegakiEngine(host, { text: words.get(el), font, time: 0, pressure: S.pressure, plugins: plug, seed,
+      const engine = new TegakiEngine(host, { text: words.get(el), font, time: 0, pressure: S.pressure, plugins, seed,
         timing, quality: { smoothing: true }, shaper: !!shaper, onChangeTimeline });
       return { el: host, engine, dur: engine.duration, last: -1, text: words.get(el) };
     };
-    engines = [mk(kickEl, titleFont, 11, true, titlePlugins), mk(nameEl, titleFont, 12, true, titlePlugins), ...paras.map((p, i) => mk(p, bodyFont, 20 + i))];
+    engines = paras.map((p, i) => mk(p, bodyFont, 20 + i));
+    buildTitle(titleFont);
     await new Promise(requestAnimationFrame); // let them lay out
     for (const e of engines) e.dur = e.engine.duration;
     schedule();
@@ -195,21 +196,39 @@ export async function createOverture({ root, stage, settings = {} }) {
     render(clock.t, true);
   }
 
+  // ---- the title: both lines on one canvas, laid out as the markup's two lines were ----
+  function buildTitle(font) {
+    const ks = S.kickerSize, ns = S.titleSize, M = Math.ceil(ns * 0.6);
+    const w = Math.ceil(Math.max(measureLine(words.get(kickEl), font, ks, S.kickerSpacing), measureLine(words.get(nameEl), font, ns, S.titleSpacing)));
+    const h = Math.ceil(ks * 1.3 + ns * 0.9), dpr = Math.min(2, devicePixelRatio || 1);
+    const piece = buildScribble([
+      { text: words.get(kickEl), font, size: ks, x: M, y: M + ks * 0.82, spacing: S.kickerSpacing },
+      { text: words.get(nameEl), font, size: ns, x: M - ns * 0.04, y: M + ks * 1.3 + ns * 0.74, spacing: S.titleSpacing },
+    ], { ...S.titleHand, seconds: S.titleWrite });
+    Object.assign(titleEl.style, { width: `${w}px`, height: `${h}px` });
+    Object.assign(titleInk, { width: Math.ceil((w + 2 * M) * dpr), height: Math.ceil((h + 2 * M) * dpr) });
+    Object.assign(titleInk.style, { left: `${-M}px`, top: `${-M}px`, width: `${w + 2 * M}px`, height: `${h + 2 * M}px` });
+    hand = { piece, M, w, h, dpr, last: NaN };
+  }
+  function drawTitle(v, force) {
+    if (!force && v === hand.last) return;
+    hand.last = v;
+    const g = titleInk.getContext('2d');
+    g.setTransform(hand.dpr, 0, 0, hand.dpr, 0, 0);
+    g.clearRect(0, 0, titleInk.width, titleInk.height);
+    hand.piece.draw(g, v, { ink: S.ink });
+  }
+
   // ---- the timeline: when each piece is written, at what pace ----
   function schedule() {
-    const [kick, name, ...body] = engines;
-    const gap = 0.2; // the pen lifts and moves down a line
-    const titleRaw = kick.dur + name.dur;
-    const titleSpeed = titleRaw / Math.max(0.5, S.titleSeconds - gap);
+    const body = engines;
     // with the ink drop, the title starts as the blot finishes spreading (a little before, by dropOverlap)
     const dropDur = S.inkDrop ? S.dropSeconds : 0, titleAt = S.inkDrop ? Math.max(0, S.dropSeconds - S.dropOverlap) : 0;
-    kick.at = titleAt; kick.speed = titleSpeed;
-    name.at = titleAt + kick.dur / titleSpeed + gap; name.speed = titleSpeed;
-    const titleDone = name.at + name.dur / titleSpeed;
+    const titleDone = titleAt + hand.piece.duration;
     const exitAt = titleDone + S.titleHold;
     const bodyRaw = body.reduce((a, e) => a + e.dur, 0);
     const bodySpeed = bodyRaw / Math.max(1, S.bodySeconds);
-    let t = exitAt + S.titleExit + S.afterTitle;
+    let t = exitAt + S.titleLeaveIn + S.afterTitle;
     const pageAt = t;
     body.forEach((e, i) => {
       e.at = t; e.speed = bodySpeed * (S[`speed${i + 1}`] ?? 1);
@@ -222,7 +241,7 @@ export async function createOverture({ root, stage, settings = {} }) {
     const eraseAt = t + (S[`after${body.length}`] ?? 2.6); // the hold on the last line
     const handoff = eraseAt + S.eraseSeconds + S.afterErase; // the map only starts on a clean sheet
     const endAt = body[body.length - 2].at; // "I never did find my snow leopard."
-    peek.find(engines.slice(2)); peek.reset();
+    peek.find(engines); peek.reset();
     sched = { paraAt: body.map((e) => e.at), peekAt: peek.timing(timeOf), dropDur, titleAt, titleDone, exitAt, pageAt, endAt, eraseAt, eraseDur: S.eraseSeconds, handoff, end: handoff + S.flySeconds };
   }
 
@@ -236,8 +255,8 @@ export async function createOverture({ root, stage, settings = {} }) {
   let snap = null, titleSnap = null;
   const eraserFor = (host) => host.appendChild(Object.assign(document.createElement('canvas'), { className: 'ov-erase' }));
   const eraseCanvas = eraserFor(pageEl), titleErase = eraserFor(titleEl);
-  function snapshot(host = pageEl, canvases = 'p canvas', lh = S.bodySize * S.lineHeight, target = eraseCanvas) {
-    const M = 40, dpr = Math.min(2, devicePixelRatio || 1); // a margin: strokes overhang their boxes
+  function snapshot(host = pageEl, canvases = 'p canvas', lh = S.bodySize * S.lineHeight, target = eraseCanvas, M = 40) {
+    const dpr = Math.min(2, devicePixelRatio || 1); // a margin: strokes overhang their boxes
     const prev = host.style.transform; host.style.transform = 'none'; // measure in the box's own (unscaled) space
     const pr = host.getBoundingClientRect(), W = host.offsetWidth, H = host.offsetHeight;
     const c = Object.assign(document.createElement('canvas'), { width: Math.ceil((W + 2 * M) * dpr), height: Math.ceil((H + 2 * M) * dpr) });
@@ -288,20 +307,20 @@ export async function createOverture({ root, stage, settings = {} }) {
   let pageGeo = null;
   function layout() {
     const vw = root.clientWidth || innerWidth, vh = root.clientHeight || innerHeight; // the studio page docks a panel beside it
-    titleEl.style.left = `${Math.round((vw - Math.max(+nameEl.dataset.w, +kickEl.dataset.w)) / 2 - vw * 0.02)}px`;
+    titleEl.style.left = `${Math.round((vw - hand.w) / 2 - vw * 0.02)}px`;
     titleEl.style.top = `${Math.round((vh - titleEl.offsetHeight) / 2 - vh * 0.03)}px`;
     // the whole entry must fit on the sheet with a margin (the storyboard's frames): scale it down if it doesn't
     const ph = pageEl.offsetHeight, pw = pageEl.offsetWidth;
     const fit = Math.min(1, (vh * 0.76) / ph, (vw * 0.84) / pw);
     pageEl.style.left = `${Math.round((vw - pw) / 2 - vw * 0.03)}px`;
     pageEl.style.top = `${Math.round((vh - ph) / 2)}px`;
-    pageGeo = { h: ph, fit, paras: engines.slice(2).map((e) => ({ y: e.el.offsetTop, h: e.el.offsetHeight })) };
+    pageGeo = { h: ph, fit, paras: engines.map((e) => ({ y: e.el.offsetTop, h: e.el.offsetHeight })) };
   }
   addEventListener('resize', () => { if (sched) { snap = titleSnap = null; peek.reset(); layout(); render(clock.t, true); } });
 
   // where the pen is on the page (css px from the page top) at time t — line by line, from progress
   function penY(t) {
-    const body = engines.slice(2);
+    const body = engines;
     let y = pageGeo.paras[0].y;
     body.forEach((e, i) => {
       const p = clamp(engineTime(e, t) / e.dur);
@@ -324,12 +343,14 @@ export async function createOverture({ root, stage, settings = {} }) {
       if (force || Math.abs(v - e.last) > 1e-4) { e.engine.update({ time: v }); e.last = v; }
     }
 
-    // title: a slow lean in while written and held; then it's rubbed out — quick eraser strokes, not a fade
-    const tx = clamp((t - s.exitAt) / S.titleExit);
+    // title: written by the scribbling hand, a slow lean in while written and held; then it leaves — unwritten (the
+    // pen runs back over it) or rubbed out with quick eraser strokes; never a fade
+    const tx = clamp((t - s.exitAt) / S.titleLeaveIn), unwrite = S.titleLeave !== 'erase';
+    drawTitle(unwrite && t > s.exitAt ? hand.piece.duration * (1 - tx ** 0.8) : clamp(t - s.titleAt, -1, hand.piece.duration), force);
     const tPush = 1 + 0.025 * S.drift * easeInOut(clamp((t - s.titleAt) / (s.exitAt - s.titleAt)));
     titleEl.style.transform = `scale(${tPush.toFixed(4)}) rotate(-1.2deg)`;
-    const rubbing = t >= s.exitAt;
-    if (rubbing && !titleSnap) titleSnap = snapshot(titleEl, '.ov-kicker canvas, .ov-name canvas', S.titleSize * 0.5, titleErase);
+    const rubbing = !unwrite && t >= s.exitAt;
+    if (rubbing && !titleSnap) titleSnap = snapshot(titleEl, '.ov-title-ink', S.titleSize * 0.5, titleErase, Math.ceil(S.titleSize * 0.6));
     titleEl.classList.toggle('erasing', rubbing);
     if (rubbing) drawErase(tx, titleSnap);
     titleEl.style.visibility = tx >= 1 ? 'hidden' : '';
@@ -421,8 +442,8 @@ export async function createOverture({ root, stage, settings = {} }) {
     // pace readouts for the panels: letters written per second
     get pace() {
       if (!sched) return null;
-      const n = (els) => els.reduce((a, el) => a + words.get(el).replace(/\s/g, '').length, 0), body = engines.slice(2);
-      const out = { title: n([kickEl, nameEl]) / (sched.titleDone - sched.titleAt - 0.2), body: n(paras) / body.reduce((a, e) => a + e.dur / e.speed, 0) };
+      const n = (els) => els.reduce((a, el) => a + words.get(el).replace(/\s/g, '').length, 0), body = engines;
+      const out = { title: n([kickEl, nameEl]) / (sched.titleDone - sched.titleAt), body: n(paras) / body.reduce((a, e) => a + e.dur / e.speed, 0) };
       body.forEach((e, i) => { out[`p${i + 1}`] = spanOf(e); }); // seconds each paragraph takes, its pauses included
       return out;
     },

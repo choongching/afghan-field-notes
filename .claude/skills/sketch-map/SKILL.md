@@ -175,9 +175,13 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 
 ## Opening scene (preloader → drawing → names → notes → photos)
 - **Overture first** (`js/overture.js`, on main since 2026-12-04): ink drop → handwritten title + journal entry written stroke
-  by stroke with Tegaki (user rejected mask/wipe reveals — "not robotic masking"). The **title leaves by being rubbed out**
-  (the same eraser as the page, on its own copy: `snapshot(titleEl, …)` + `drawErase(p, titleSnap)`, `titleExit` 0.55 s —
-  user: "rubbing and erased effect instead of fades"); the page is rubbed out too (~0.7 s, `eraseSeconds`; "very very
+  by stroke (user rejected mask/wipe reveals — "not robotic masking"). The journal is Tegaki; the **title** (2026-12-05)
+  is `js/scribble.js`: Tegaki's own stroke data from the font bundle, written by one simulated hand (minimum-jerk
+  movements split at corners, pen travel between strokes, wobble, per-letter jitter, overshoot) — Tegaki squeezed into
+  2.4 s with the 'expo' easing drew each stroke in ~1 frame and read as "letters popping". Tuned on
+  `spike/title-scribble.html` (`OVERTURE_DEFAULTS.titleHand`, `titleWrite` 3.2 s). The **title leaves by being
+  unwritten** (`titleLeave: 'unwrite'`, the pen runs back, `titleLeaveIn` 0.6 s); `'erase'` = the old eraser rub-out.
+  Never a fade (user: "rubbing and erased effect instead of fades"); the page is rubbed out too (~0.7 s, `eraseSeconds`; "very very
   fast"); only then `release()` scales `#map` from `flyFrom` to 1 (the drone fly-in) and site.js runs the opening below.
   Tune with `?tune`; still frames with `?ot=<s>`; `window.__overture` for tests; `?nooverture` = map only.
   Perf: an SVG filter over the text dropped playback to 6 fps — the ink bleed is Tegaki's `glowPlugin` instead.

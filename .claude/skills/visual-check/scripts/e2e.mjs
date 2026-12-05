@@ -3,7 +3,7 @@
 // (frame pacing, tile requests, long tasks); exits 1 if anything failed.
 //
 //   node e2e.mjs map        the map without the intro (?nooverture): opening → finished map → zoom area → zoom → photos
-//   node e2e.mjs overture   the intro: ink drop → Skip appears → title rubbed out → journal → hover + click Skip →
+//   node e2e.mjs overture   the intro: ink drop → Skip appears → title unwritten → journal → hover + click Skip →
 //                           the usual hand-off (fly-in + drawing) → finished map → zoom area → zoom → photos
 //   node e2e.mjs full       the whole story without Skip (~85 s): reaches the hand-off on its own → finished map
 //
@@ -145,10 +145,17 @@ if (which === 'map') {
   const ovT = await ev('__overture.t');
   check('skip: button appears after the ink drop', tBtn >= 0 && ovT >= (await ev('__overture.schedule.dropDur')), `at overture t=${ovT.toFixed(2)} s`);
   console.log('info: title writing frame pacing', await fps(2000));
-  // the title leaves by being rubbed out: opacity stays 1, no blur, its eraser canvas is in use
-  await waitFor(`__overture.t > __overture.schedule.exitAt + 0.2`, 8000, 30);
+  // the title leaves without a fade: unwritten (the pen runs back, the default) or rubbed out — opacity stays 1, no blur;
+  // mid-exit some ink is gone and some is left
+  const leave = await ev('__overture.settings.titleLeave');
+  const ink = `(() => { const c = document.querySelector('.ov-title-ink'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 100) n++; return n; })()`;
+  await waitFor(`__overture.t > __overture.schedule.titleDone + 0.3 && __overture.t < __overture.schedule.exitAt`, 8000, 30);
+  const full = await ev(ink);
+  await waitFor(`__overture.t > __overture.schedule.exitAt + 0.15`, 8000, 30);
   const rub = await ev(`(() => { const t = document.querySelector('.ov-title'); return { op: getComputedStyle(t).opacity, erasing: t.classList.contains('erasing'), filter: t.style.filter }; })()`);
-  check('title: rubbed out by the eraser, not faded', rub.erasing && +rub.op === 1 && !rub.filter, rub);
+  const midInk = leave === 'erase' ? null : await ev(ink);
+  check(`title: leaves ${leave === 'erase' ? 'rubbed out by the eraser' : 'unwritten by the pen'}, not faded`,
+    +rub.op === 1 && !rub.filter && (leave === 'erase' ? rub.erasing : midInk > 0 && midInk < full * 0.9), { ...rub, leave, full, mid: midInk });
   await shot('title-rubbing');
   await waitFor(`__overture.t > __overture.schedule.pageAt + 2`, 8000, 100);
   console.log('info: journal writing frame pacing', await fps(3000));

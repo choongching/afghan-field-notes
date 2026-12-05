@@ -25,7 +25,10 @@
 .ov-page.erasing .ov-erase { display: block; }
 .ov-page.erasing p { visibility: hidden; }
 .ov-title.erasing .ov-erase { display: block; }
-.ov-title.erasing .ov-kicker, .ov-title.erasing .ov-name { visibility: hidden; }
+.ov-title.erasing .ov-title-ink { visibility: hidden; }
+/* the title is drawn on one canvas by the scribbling hand (js/scribble.js); its words stay in the markup, for screen readers */
+.ov-title-ink { position: absolute; pointer-events: none; }
+.ov-title .ov-kicker, .ov-title .ov-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ov-page p.ov-end.first { margin-top: .9em; }
 .ov-loader { position: absolute; left: 50%; bottom: 12vh; width: 140px; height: 12px; margin-left: -70px; z-index: 3; overflow: visible; opacity: 0; transition: opacity .6s; }
 .ov-loader.on { opacity: .55; }
