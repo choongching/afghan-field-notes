@@ -85,15 +85,23 @@ async function checkFinishedMap(label) {
 
 // the zoom area (lens/magnifier/click only around the country), the two-state zoom, and a photo pile
 async function checkInteraction() {
-  const { cx, cy, h } = await ev(`(() => { const r = document.getElementById('map').getBoundingClientRect(); return { cx: Math.round(r.width / 2), cy: Math.round(r.height / 2), h: r.height }; })()`);
+  const { cx, cy, w, h } = await ev(`(() => { const r = document.getElementById('map').getBoundingClientRect(); return { cx: Math.round(r.width / 2), cy: Math.round(r.height / 2), w: r.width, h: r.height }; })()`);
   const state = `({ out: document.getElementById('map').classList.contains('out-of-area'), lens: document.getElementById('lens').classList.contains('on'), cur: getComputedStyle(document.getElementById('map')).cursor.slice(0, 12) })`;
-  await move(cx - 40, cy + 10); await sleep(400); // the centre of the whole map is inside Afghanistan
+  // near the middle of home is inside Afghanistan — take a spot there with no photo pile on it (the lens hides over piles)
+  const spots = [[-40, 10], [-200, 140], [150, 160], [-320, 40], [60, 260]].map(([dx, dy]) => [cx + dx, cy + dy]);
+  const [ix, iy] = await ev(`(() => { for (const [x, y] of ${JSON.stringify(spots)}) { const el = document.elementFromPoint(x, y); if (el && !el.closest('.ps, .ps-pile, .ps-stop, .pp-lead')) return [x, y]; } return [${cx}, ${cy}]; })()`);
+  await move(ix, iy); await sleep(400);
   const inside = await ev(state);
   check('zoom area: inside the country → lens on, magnifier cursor', !inside.out && inside.lens && inside.cur.startsWith('url('), inside);
-  await move(60, h - 120); await sleep(400); // empty paper, bottom-left, below Iran
-  const outside = await ev(state);
-  check('zoom area: far margin → no lens, plain cursor', outside.out && !outside.lens && outside.cur === 'default', outside);
-  await click(60, h - 120); await sleep(900);
+  // empty paper: home leans in on the north-east (js/map/home-view.js), so try the corners for one off the country
+  let outside = null, far = null;
+  for (const [x, y] of [[60, h - 120], [w - 150, h - 150], [w - 150, 170], [60, 220]]) {
+    await move(x, y); await sleep(400);
+    outside = await ev(state); far = [x, y];
+    if (outside.out) break;
+  }
+  check('zoom area: far margin → no lens, plain cursor', outside.out && !outside.lens && outside.cur === 'default', { ...outside, at: far });
+  await click(...far); await sleep(900);
   const zOut = await ev('__map.getZoom() - __map.getMinZoom()');
   check('zoom area: click outside does not zoom', Math.abs(zOut) < 0.02);
   const cost = await ev(`(() => { const m = document.getElementById('map'); const t = performance.now(); for (let i = 0; i < 500; i++) m.dispatchEvent(new PointerEvent('pointermove', { clientX: 200 + (i % 50) * 20, clientY: 150 + (i % 25) * 20, pointerType: 'mouse', bubbles: true })); return +((performance.now() - t) / 500).toFixed(3); })()`);

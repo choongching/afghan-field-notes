@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Map view — where home sits</title>
+<style>
+  /* Spike: the map's starting view ("home"). The real site runs in the frame; the knobs move its home live
+     (window.__view in js/site.js). Pick, then Copy settings → VIEW_DEFAULTS in js/map/home-view.js. */
+  :root { --paper: #ebe7dd; --ink: #37332e; --tile: #1aa0b4; --red: #b8432f; --w: 330px; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #d9d3c6; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2824; }
+  .stage { position: fixed; left: 0; top: 0; bottom: 0; right: var(--w); overflow: hidden; }
+  .vp { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; background: var(--paper); box-shadow: 0 0 0 1px rgb(0 0 0 / .1), 0 10px 40px rgb(0 0 0 / .15); }
+  .vp iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .vp .tag { position: absolute; left: 0; bottom: 100%; margin-bottom: 4px; font-size: 11px; color: #6d665b; white-space: nowrap; }
+
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--w); box-sizing: border-box; overflow-y: auto; padding: 14px 16px 22px;
+    background: #f6f3ec; border-left: 1px solid #d3ccbe; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  .lede { margin: 0 0 12px; color: #6d665b; font-size: 12px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #7a7265; margin: 16px 0 6px; font-weight: 600; }
+  .mini { position: relative; width: 100%; aspect-ratio: 2000 / 1300; border-radius: 4px; overflow: hidden; background: var(--paper); box-shadow: inset 0 0 0 1px #d3ccbe; cursor: grab; touch-action: none; }
+  .mini.drag { cursor: grabbing; }
+  .mini canvas { width: 100%; height: 100%; display: block; }
+  .hint { font-size: 11px; color: #8a8274; margin: 4px 0 0; }
+  .knob { display: grid; grid-template-columns: 82px 1fr 52px; align-items: center; gap: 8px; margin: 6px 0; }
+  .knob label { font-size: 12px; }
+  .knob input[type=range] { width: 100%; accent-color: #5f8c4e; }
+  .knob output { font-variant-numeric: tabular-nums; text-align: right; font-size: 12px; }
+  .note { font-size: 11px; color: #8a8274; margin: -2px 0 6px 90px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button, select { font: inherit; font-size: 12px; padding: 5px 9px; border-radius: 6px; border: 1px solid #c9c1b1; background: #fff; color: inherit; cursor: pointer; }
+  button:hover { background: #f1ede4; }
+  button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.primary { background: #5f8c4e; border-color: #4f7741; color: #fff; }
+  select { width: 100%; }
+  pre { margin: 8px 0 0; padding: 8px; background: #fff; border: 1px solid #ddd5c6; border-radius: 6px; font-size: 11px; white-space: pre-wrap; word-break: break-all; }
+  .ok { color: #4f7741; font-size: 11px; margin-left: 4px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="vp" id="vp"><span class="tag" id="vpTag"></span><iframe id="site" title="The site"></iframe></div>
+</div>
+
+<aside class="panel">
+  <h1>Map view: where home sits</h1>
+  <p class="lede">The view the page settles on after the opening, and where every step back returns. Drag the box on the sheet below or turn the knobs. The site on the left follows live.</p>
+
+  <h2>The sheet</h2>
+  <div class="mini" id="mini"><canvas id="miniCv"></canvas></div>
+  <p class="hint">Box = what the screen shows at home. Dots = photo stops. Drag to move it, scroll to zoom.</p>
+
+  <h2>Home</h2>
+  <div class="knob"><label for="k-zoom">Zoom</label><input id="k-zoom" type="range" min="1" max="2.5" step="0.01"><output id="o-zoom"></output></div>
+  <p class="note">× the whole map (1 = how it was)</p>
+  <div class="knob"><label for="k-x">Centre ←→</label><input id="k-x" type="range" min="0" max="2000" step="1"><output id="o-x"></output></div>
+  <div class="knob"><label for="k-y">Centre ↑↓</label><input id="k-y" type="range" min="0" max="1300" step="1"><output id="o-y"></output></div>
+  <div class="row"><button id="take" title="Pan the map on the left by hand, then take its middle as home">Take centre from the map</button></div>
+
+  <h2>Close-up</h2>
+  <div class="knob"><label for="k-close">Lean in to</label><input id="k-close" type="range" min="1.5" max="5" step="0.05"><output id="o-close"></output></div>
+  <p class="note" id="closeNote"></p>
+  <div class="row"><button id="toggle">Lean in</button></div>
+
+  <h2>Starting points</h2>
+  <div class="row" id="presets"></div>
+
+  <h2>Screen</h2>
+  <select id="screen">
+    <option value="fill">Fill the space</option>
+    <option value="1512x870">MacBook 14" · 1512 × 870</option>
+    <option value="1440x860">Laptop · 1440 × 860</option>
+    <option value="1280x720">Small laptop · 1280 × 720</option>
+    <option value="1920x1080">Desktop · 1920 × 1080</option>
+    <option value="1024x768">Tablet · 1024 × 768</option>
+    <option value="390x844">Phone · 390 × 844</option>
+  </select>
+  <p class="hint">Home depends on the screen's shape; check a few before picking.</p>
+
+  <h2>Play</h2>
+  <div class="row">
+    <button id="replay">Replay the drawing</button>
+    <button id="replayFull">Replay from the overture</button>
+  </div>
+
+  <h2>Your pick</h2>
+  <div class="row"><button class="primary" id="copy">Copy settings</button><button id="reset">Back to the site's</button><span class="ok" id="copied"></span></div>
+  <pre id="out"></pre>
+</aside>
+
+<script type="module" src="./map-view.js"></script>
+</body>
+</html>

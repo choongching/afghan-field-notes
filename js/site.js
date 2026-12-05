@@ -13,6 +13,7 @@ import { mountSoftFocus } from './map/soft-focus.js';
 import { mountFrame } from './map/deco-frame.js';
 import { mountControls } from './map/frame-controls.js';
 import { mountMusic } from './music.js';
+import { readView, clampView } from './map/home-view.js';
 // where the public check-in view lives: locally written by tools/dev-server.mjs; in production the R2 public bucket
 const html = document.documentElement;
 const qs = new URLSearchParams(location.search);
@@ -140,25 +141,31 @@ const geo = createGeo({ seed: meta.seed, flaws: true }); // same coordinate syst
 const ll = (x, y) => L.latLng(-y, x);
 const bounds = L.latLngBounds(ll(0, frame.h), ll(frame.w, 0));
 const fitZoom = () => Math.log2(Math.min(innerWidth / frame.w, innerHeight / frame.h) * 0.96);
-let Z0 = fitZoom();
-const MAXF = 3;
+// home (js/map/home-view.js): the starting view leans in on the north-east, where the photos are; ?view= overrides
+const view = readView(qs);
+const MAXF = 3; // tiers + lettering: home reads as the old whole map (1), the close-up as the old 3×
+let Zfit, Z0, Zc; // the whole sheet fitted · home · the close-up
+const setZooms = () => { Zfit = fitZoom(); Z0 = Zfit + Math.log2(view.zoom); Zc = Zfit + Math.log2(view.close); };
+setZooms();
+const homeLL = () => ll(view.x, view.y);
 
 const map = L.map('map', {
   crs: L.CRS.Simple, zoomControl: false, attributionControl: false,
-  minZoom: Z0, maxZoom: Z0 + Math.log2(MAXF), zoomSnap: 0, zoomDelta: Math.log2(MAXF), // one step = straight to 3×
+  minZoom: Z0, maxZoom: Zc, zoomSnap: 0, zoomDelta: Zc - Z0, // one step = straight to the close-up
   scrollWheelZoom: false, // replaced below: one flick = one jump
   wheelPxPerZoomLevel: 110, wheelDebounceTime: 25,
   maxBounds: bounds.pad(0.08), maxBoundsViscosity: 0.85, bounceAtZoomLimits: false,
   zoomAnimation: !reduced, fadeAnimation: !reduced, inertia: !reduced, inertiaDeceleration: 2600,
   doubleClickZoom: false, // a single click already leans in; a double click would fight it
 });
-map.setView(bounds.getCenter(), Z0, { animate: false }); // exactly the 'whole map' state
+map.setView(homeLL(), Z0, { animate: false }); // exactly the home state
 // the sheet (mounted at the top, already under the overture): from here it pans and zooms with the map
-paper.attach(map, { anchor: ll(0, 0), refZoom: () => Z0 });
+paper.attach(map, { anchor: ll(0, 0), refZoom: () => Zfit });
 // ?f=2.5&at=1500,300 opens zoomed in at a map point (for testing / deep links)
-if (qs.get('f')) { const [ax, ay] = (qs.get('at') || `${frame.w / 2},${frame.h / 2}`).split(',').map(Number); map.setView(ll(ax, ay), Z0 + Math.log2(+qs.get('f')), { animate: false }); }
+const zoomAt = (k) => Z0 + ((Zc - Z0) * Math.log(k)) / Math.log(MAXF); // f → zoom (f = 3 is the close-up)
+if (qs.get('f')) { const [ax, ay] = (qs.get('at') || `${view.x},${view.y}`).split(',').map(Number); map.setView(ll(ax, ay), zoomAt(+qs.get('f')), { animate: false }); }
 
-const f = (z = map.getZoom()) => 2 ** (z - Z0); // 1 = whole map, 3 = closest
+const f = (z = map.getZoom()) => MAXF ** ((z - Z0) / (Zc - Z0)); // 1 = home (as the whole map was), 3 = the close-up
 const ramp = (x, [a, b]) => (b <= a ? 1 : Math.max(0, Math.min(1, (x - a) / (b - a))));
 
 // ---- one tile layer per tier; a tier only starts loading just before it reveals ----
@@ -246,6 +253,13 @@ function declutter() {
   const shown = (x) => ramp(f(), x.l.reveal) * (x.l.hide ? 1 - ramp(f(), x.l.hide) : 1);
   const vis = LBL.filter((x) => x.el && shown(x) > 0.05).sort((a, b) => a.l.priority - b.l.priority);
   for (const x of LBL) x.el?.classList.remove('is-hidden');
+  // the hint along the bottom ("click, scroll or pinch…") is taken ground until the first zoom: home leans in, so a name
+  // can sit right under it (Kandahar) — it steps aside and comes back once the hint has gone
+  const hint = document.getElementById('hint');
+  if (hint && hint.style.opacity !== '0' && !html.classList.contains('zoomed')) {
+    const r = hint.getBoundingClientRect(), m = map.getContainer().getBoundingClientRect(), rad = r.height / 2;
+    if (r.width) for (let x = r.left + rad; x <= r.right; x += rad) placed.push([x - m.left, r.top + rad - m.top, rad]);
+  }
   for (const x of vis) {
     const p = map.latLngToContainerPoint(ll(x.l.x, x.l.y));
     const w = x.el.scrollWidth, h = x.el.offsetHeight || 14, a = (x.l.rot * Math.PI) / 180;
@@ -285,14 +299,30 @@ map.getContainer().addEventListener('wheel', (e) => {
   if (Math.abs(wheelAcc) < 30) return;
   const inward = wheelAcc < 0; wheelAcc = 0; wheelLock = now + 700;
   if (inward && !isIn()) map.setZoomAround(map.mouseEventToContainerPoint(e), map.getMaxZoom(), { animate: !reduced });
-  else if (!inward && isIn()) map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced });
+  else if (!inward && isIn()) goHome();
 }, { passive: false });
 map.on('zoomstart', () => { document.getElementById('hint').style.opacity = 0; });
-addEventListener('resize', () => { const wasIn = isIn(); Z0 = fitZoom(); map.setMinZoom(Z0); map.setMaxZoom(Z0 + Math.log2(MAXF)); map.setZoom(wasIn ? map.getMaxZoom() : Z0, { animate: false }); settled = map.getZoom(); reveal(map.getZoom()); });
+// the zoom range follows the window (and spike/map-view.html's knobs): home ↔ close-up, set without animation
+function applyZooms(wasIn = isIn()) {
+  setZooms();
+  Object.assign(map.options, { minZoom: Z0, maxZoom: Zc, zoomDelta: Zc - Z0 });
+  if (wasIn) map.setZoom(Zc, { animate: false }); else map.setView(homeLL(), Z0, { animate: false });
+  map.fire('zoomlevelschange');
+  settled = map.getZoom(); reveal(map.getZoom()); declutter();
+}
+addEventListener('resize', () => applyZooms());
+// spike/map-view.html tunes home live through this; `center()` reads the view back in map px
+window.__view = {
+  get: () => ({ ...view }),
+  set(o) { const wasIn = isIn(); Object.assign(view, clampView({ ...view, ...o })); applyZooms(wasIn); },
+  home: () => goHome(), closeUp: () => leanIn(),
+  center() { const c = map.getCenter(); return { x: c.lng, y: -c.lat, f: f(), zoom: 2 ** (map.getZoom() - Zfit) }; },
+};
 
 // the view: one control in the frame (the lens seal, js/map/frame-controls.js) — lean in ↔ the whole map; 0 = whole map
 const leanIn = () => map.setZoom(map.getMaxZoom(), { animate: !reduced });
-const wholeMap = () => map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced });
+function goHome() { map.setView(homeLL(), map.getMinZoom(), { animate: !reduced }); }
+const wholeMap = () => goHome();
 addEventListener('keydown', (e) => { if (e.key === '0') wholeMap(); });
 
 // ---- affordances: what can be zoomed, and how ----
@@ -363,12 +393,12 @@ map.on('click', (e) => {
 map.on('dblclick', () => {
   if (!isIn() || performance.now() - leanedInAt < 700 || html.classList.contains('opening')) return;
   if (!document.querySelector('.pp-lightbox[hidden]')) return; // a print is held up close
-  map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced });
+  goHome();
 });
 // Esc steps back out — unless a pile is open or a print is held up (those close first)
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !isIn() || document.querySelector('.ps.open, .fc-slip-w.list.open') || document.querySelector('.pp-lightbox:not([hidden])')) return;
-  map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced });
+  goHome();
 }, true);
 
 // ?debug: a click reads back real coordinates through the drawing's own warp (pin-readiness check)
