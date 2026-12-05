@@ -230,7 +230,7 @@ function serveStatic(req, res) {
   fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
 }
 
-const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY' };
+const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN' }; // SAMEORIGIN: the spike/ design pages show the live site in a frame; other sites still can't
 http.createServer((req, res) => {
   for (const [k, v] of Object.entries(SECURITY)) res.setHeader(k, v);
   if (!localHost(req)) { res.writeHead(421); return res.end('use http://localhost'); }
