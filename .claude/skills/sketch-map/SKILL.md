@@ -168,8 +168,12 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   maxBounds, drag/zoom cancels; never `flyTo` — it dips the zoom) its spread to the middle, 18 px low. photos.js fires
   `map 'photostop'` {layer|null} on open/gather. `.ps-pile` z 3 > `.ps-stop` z 2: a spread never sits under its own diamond.
   New UI goes on a spike page with options + knobs first (`spike/trip-bar.html`, `spike/gallery-peek.html`).
-- **Lightbox**: the held print's frame width is the *content* width (18 px padding all round — it was double-counted);
-  the backdrop goes slightly out of focus (`::before` with a fixed `blur(5px) saturate(.7)` fading in by opacity; tint .32).
+- **Lightbox = a row of prints** (user's pick on `spike/gallery-peek.html`, 2026-12-05: "film" + scallop): the held print in the
+  middle (≤ 68% of the screen / 770 px, whole photo, portrait stays portrait), the stack's neighbours at .68× peeking 210 px in
+  from the edges (≥ 24 px on phones) with a loose tilt ≤ 8.5°, dimmed .12 + blur 1.1 px; click a peek / swipe / ← → slides it in
+  (.52 s), **no wrap-around** — nothing past the first/last photo. Diamond dots under it. Frame: **scalloped** white print
+  (`scallop()` clip-path on `.pp-sheet`, drop-shadow on the `.pp-print` wrapper so the shadow follows the cut), 29 px border,
+  59 px caption strip, no tape. Backdrop: blur 4.5 px + saturate(0) + tint .21 (fixed blur, layer fades in). Knobs = `G` in photos.js.
 - **Click over hover** for revealing content (user rolled back a hover-to-arrange experiment).
 - **Map-unit DOM objects** (things that live on the paper and scale with zoom, like the stacks): a small
   `L.Layer` that sets `L.DomUtil.setTransform(el, latLngToLayerPoint(ll), 2 ** zoom)` on `zoom/viewreset`

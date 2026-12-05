@@ -21,6 +21,30 @@ function printSize(p) {
   return { ph, w: pw + PAD * 2, h: ph + PAD + CAP };
 }
 
+// The held-up-close row (user's pick on spike/gallery-peek.html): centre print up to 68% of the screen / 770 px wide,
+// neighbours at .68× peeking 210 px in (at least 24 px on phones), a loose tilt up to 8.5°; the frame: a 29 px white
+// border, a 59 px caption strip, and a scalloped edge — big, irregular bumps (49 px long, 5.4 px deep).
+const G = { size: 0.68, maxw: 770, scale: 0.68, peek: 210, minPeek: 24, gap: 88, tilt: 8.5, fb: 29, fcap: 59, wave: 49, depth: 5.4, irr: 0.95 };
+// The scalloped cut of a W × H print as a CSS clip-path: the edge runs `depth` inside the box and bulges out to it in bumps
+// ~`wave` long (quadratic curves meeting in small notches, like an old scalloped photo); `irr` varies their length/height.
+function scallop(W, H, seed) {
+  const r = rng(seed), a = G.depth, irr = G.irr;
+  let d = `M${a} ${a}`;
+  const edge = (x0, y0, x1, y1, nx, ny) => { // (nx, ny): outward
+    const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+    const n = Math.max(1, Math.round(len / G.wave));
+    const w = Array.from({ length: n }, () => 1 + (r() - 0.5) * irr * 0.9), sum = w.reduce((p, q) => p + q, 0);
+    let s = 0;
+    for (const wi of w) {
+      const l = (wi / sum) * len, m = s + l / 2, h = 2 * a * (1 - irr * 0.45 * r()); // control 2a out: the bump touches the box
+      s += l;
+      d += ` Q${(x0 + ux * m + nx * h).toFixed(1)} ${(y0 + uy * m + ny * h).toFixed(1)} ${(x0 + ux * s).toFixed(1)} ${(y0 + uy * s).toFixed(1)}`;
+    }
+  };
+  edge(a, a, W - a, a, 0, -1); edge(W - a, a, W - a, H - a, 1, 0); edge(W - a, H - a, a, H - a, 0, 1); edge(a, H - a, a, a, -1, 0);
+  return `path('${d} Z')`;
+}
+
 // scalloped "deckle" edge, like old photo prints
 function deckle(r, W, H) {
   const pts = [], step = 3.2, d = 0.9;
@@ -215,50 +239,96 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) 
   map.on('zoomend', () => { mark(); if (!pane.classList.contains('close')) open?.gather(); });
   mark();
 
-  // ---- held up close, with the rest of the stack a flip away ----
+  // ---- held up close: the stack as a row of prints, the neighbours peeking in at the edges ----
+  // The user's pick on spike/gallery-peek.html (2026-12-05): "film" row + scalloped frame. Click a peek, swipe or ← →
+  // slides it to the middle; at the stack's first / last photo there is nothing on that side (no wrap-around).
   const box = document.createElement('div');
-  box.className = 'pp-lightbox';
+  box.className = `pp-lightbox${reduced ? ' still' : ''}`;
   box.hidden = true;
-  box.innerHTML = `<figure class="pp-held" role="dialog" aria-modal="true" aria-label="Photo">
-      <i class="pp-tape"></i><img alt=""><figcaption><b></b><span class="cap"></span><span class="n"></span></figcaption></figure>
-      <button class="pp-nav prev" type="button" aria-label="Previous photo">←</button><button class="pp-nav next" type="button" aria-label="Next photo">→</button>`;
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  box.innerHTML = '<div class="pp-veil"></div><div class="pp-row"></div><div class="pp-dots" aria-hidden="true"></div>';
   document.body.appendChild(box);
-  let cur = null, idx = 0;
-  const show = () => {
-    const p = cur.photos[idx];
-    // show the print we already have at once, then swap in the sharp one when it arrives
-    const img = box.querySelector('img'), big = safeUrl(p.img).replace(/\/480\/360$/, '/1200/900'), want = idx;
-    fit(p, img);
-    img.src = safeUrl(p.img);
-    const hi = new Image();
-    hi.onload = () => { if (cur.photos[idx] === p && idx === want) img.src = big; };
-    hi.src = big;
-    box.querySelector('b').textContent = cur.title && cur.title !== cur.place ? `${cur.place} — ${cur.title}` : cur.place;
-    box.querySelector('.cap').textContent = p.caption;
-    box.querySelector('.n').textContent = `${idx + 1} / ${cur.photos.length}`;
-    box.querySelector('.pp-held').style.setProperty('--r', `${(rng(`${cur.id}${idx}`)() - 0.5) * 3}deg`);
+  const row = box.querySelector('.pp-row'), dots = box.querySelector('.pp-dots');
+  let cur = null, idx = 0, prints = [];
+  const build = () => {
+    row.textContent = ''; dots.textContent = '';
+    prints = cur.photos.map((p, k) => {
+      const f = document.createElement('figure'), paper = document.createElement('span'), img = document.createElement('img');
+      const cap = document.createElement('figcaption'), b = document.createElement('b'), c = document.createElement('span'), n = document.createElement('span');
+      f.className = 'pp-print'; f.dataset.k = k; paper.className = 'pp-sheet';
+      img.alt = `${cur.place}, photo ${k + 1} of ${cur.photos.length}`; img.decoding = 'async';
+      b.textContent = cur.title && cur.title !== cur.place ? `${cur.place} — ${cur.title}` : cur.place;
+      c.className = 'cap'; c.textContent = p.caption;
+      n.className = 'n'; n.textContent = `${k + 1} / ${cur.photos.length}`;
+      cap.append(b, c, n); paper.append(img, cap); f.append(paper); row.append(f);
+      dots.append(document.createElement('i'));
+      return f;
+    });
+    dots.hidden = cur.photos.length < 2;
   };
-  // the whole photo, as large as the screen allows: portrait stays portrait (no crop)
-  function fit(p, img) {
-    const a = p.w > 0 && p.h > 0 ? p.w / p.h : 4 / 3;
-    const w = Math.round(Math.min(innerWidth * 0.78, innerWidth - 156, 820, (innerHeight - 190) * a)); // landscape: as wide as before · portrait: as tall as fits
-    img.style.width = `${w}px`; img.style.height = `${Math.round(w / a)}px`;
-    box.querySelector('.pp-held').style.width = `${w}px`; // the content width: the 18 px border is the box's padding, the same on every side
+  // the near prints load: the thumbnail we already have at once, the sharp one when it arrives (never an empty frame)
+  const load = (f, p) => {
+    const img = f.querySelector('img');
+    if (img.getAttribute('src')) return;
+    img.src = thumbOf(p);
+    const full = new Image(); full.onload = () => { img.src = full.src; }; full.src = safeUrl(p.img);
+  };
+  function layout(jump = false) {
+    if (jump) row.classList.add('jump');
+    const vw = innerWidth, vh = innerHeight, cx = vw / 2, cy = vh / 2;
+    const size = (p) => { // the whole photo, as large as allowed: portrait stays portrait (no crop)
+      const a = p.w > 0 && p.h > 0 ? p.w / p.h : 4 / 3;
+      const w = Math.round(Math.min(vw * G.size, G.maxw, (vh - 190) * a));
+      return { w, h: Math.round(w / a), W: w + 2 * G.fb, H: Math.round(w / a) + G.fb + G.fcap };
+    };
+    const c = size(cur.photos[idx]);
+    prints.forEach((f, k) => {
+      const p = cur.photos[k], d = k - idx, z = size(p), img = f.querySelector('img'), paper = f.firstElementChild;
+      img.style.width = `${z.w}px`; img.style.height = `${z.h}px`; f.style.width = `${z.W}px`;
+      if (paper.dataset.key !== `${z.W}x${z.H}`) { paper.dataset.key = `${z.W}x${z.H}`; paper.style.clipPath = scallop(z.W, z.H, `${cur.id}${k}`); }
+      if (Math.abs(d) <= 2) load(f, p);
+      let x = cx, s = 1, rot = (rng(`${cur.id}${k}`)() - 0.5) * 3, cls = 'pp-print';
+      if (d !== 0) {
+        s = G.scale; const half = (z.W * s) / 2;
+        if (Math.abs(d) === 1) {
+          // beside the middle print, but always at least G.minPeek of it on screen (phones), at most G.peek
+          x = d > 0 ? Math.min(Math.max(cx + c.W / 2 + G.gap + half, vw - G.peek + half), vw - G.minPeek + half)
+            : Math.max(Math.min(cx - c.W / 2 - G.gap - half, G.peek - half), G.minPeek - half);
+          cls += ' peek';
+        } else { x = d > 0 ? vw + half + 40 : -half - 40; cls += ' away'; }
+        rot = (rng(`t${cur.id}${k}`)() - 0.2) * G.tilt * Math.sign(d) * 1.4; // a loose, uneven tilt
+      }
+      f.className = cls; f.style.zIndex = 10 - Math.abs(d);
+      f.setAttribute('aria-hidden', d !== 0);
+      f.style.transform = `translate(${(x - z.W / 2).toFixed(1)}px, ${(cy - z.H / 2).toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${s})`;
+    });
+    [...dots.children].forEach((i, k) => i.classList.toggle('on', k === idx));
+    box.setAttribute('aria-label', `${cur.place}: photo ${idx + 1} of ${cur.photos.length}`);
+    if (jump) { row.offsetWidth; requestAnimationFrame(() => row.classList.remove('jump')); }
   }
-  addEventListener('resize', () => { if (!box.hidden && cur) fit(cur.photos[idx], box.querySelector('img')); });
-  const step = (d) => { idx = (idx + d + cur.photos.length) % cur.photos.length; show(); };
-  function viewer(s, i) { cur = s; idx = i; show(); box.hidden = false; requestAnimationFrame(() => box.classList.add('on')); }
-  const close = () => { box.classList.remove('on'); setTimeout(() => { box.hidden = true; }, reduced ? 0 : 280); };
+  addEventListener('resize', () => { if (!box.hidden && cur) layout(true); });
+  const go = (k) => { if (k < 0 || k >= cur.photos.length || k === idx) return; idx = k; layout(); };
+  function viewer(s, i) { cur = s; idx = i; build(); layout(true); box.hidden = false; requestAnimationFrame(() => box.classList.add('on')); }
+  const close = () => { box.classList.remove('on'); setTimeout(() => { box.hidden = true; row.textContent = ''; }, reduced ? 0 : 280); };
+  // a click on a peeking print brings it in; anywhere else puts the stack down. A swipe steps (and is not a click).
+  let down = null, swiped = 0;
+  box.addEventListener('pointerdown', (e) => { down = e.clientX; });
+  box.addEventListener('pointerup', (e) => {
+    if (down === null) return;
+    const dx = e.clientX - down; down = null;
+    if (Math.abs(dx) > 50) { swiped = performance.now(); go(idx + (dx < 0 ? 1 : -1)); }
+  });
   box.addEventListener('click', (e) => {
-    if (e.target.closest('.prev')) return step(-1);
-    if (e.target.closest('.next')) return step(1);
+    if (performance.now() - swiped < 400) return;
+    const f = e.target.closest('.pp-print.peek');
+    if (f) return go(+f.dataset.k);
     close();
   });
   addEventListener('keydown', (e) => {
     if (!box.hidden) {
       if (e.key === 'Escape') close();
-      if (e.key === 'ArrowLeft') step(-1);
-      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') go(idx - 1);
+      if (e.key === 'ArrowRight') go(idx + 1);
       e.stopPropagation();
     } else if (e.key === 'Escape' && !document.querySelector('.trip.menu-open')) open?.gather(); // an open trip menu takes Esc first
   }, true);

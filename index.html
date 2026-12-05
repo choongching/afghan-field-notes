@@ -182,26 +182,38 @@
   .ps.open { z-index: 10; }
   .focusing .ps:not(.open) { opacity: .35; transition: opacity .3s; }
   .ps { transition: opacity .3s; }
-  /* held up close */
-  .pp-lightbox { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgb(30 26 20 / 0); transition: background .28s ease; cursor: zoom-out; }
-  .pp-lightbox.on { background: rgb(30 26 20 / .32); }
-  /* the sheet behind a held print goes slightly out of focus (and greyer), so the eye stays on the photo. The blur is
-     fixed and only its layer fades in: animating the blur radius itself would re-blur the whole screen every frame. */
-  .pp-lightbox::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .32s ease;
-    -webkit-backdrop-filter: blur(5px) saturate(.7); backdrop-filter: blur(5px) saturate(.7); }
-  .pp-lightbox.on::before { opacity: 1; }
-  .pp-lightbox[hidden] { display: none; } /* display:grid above would otherwise override [hidden] */
-  .pp-held { position: relative; margin: 0; width: min(78vw, 820px); max-width: calc(100vw - 120px); padding: 18px 18px 0; background: #f7f5ef;
-    transform: translateY(24px) rotate(var(--r)) scale(.92); opacity: 0; transition: transform .32s cubic-bezier(.2,.7,.2,1), opacity .25s ease;
-    box-shadow: 0 1px 2px rgb(0 0 0 / .25), 0 18px 40px rgb(0 0 0 / .35); }
-  .pp-lightbox.on .pp-held { transform: rotate(var(--r)); opacity: 1; }
-  .pp-held img { display: block; max-width: 100%; height: auto; object-fit: contain; background: #e9e5da; filter: contrast(.95) saturate(.9) sepia(.08); }
-  .pp-held figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 12px 2px 16px; font: 30px/1.1 "Reenie Beanie", cursive; color: var(--ink); }
-  .pp-held figcaption b { font: 16px "Architects Daughter", cursive; letter-spacing: .08em; white-space: nowrap; }
-  .pp-held figcaption .n { margin-left: auto; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; opacity: .5; }
-  .pp-nav { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .85); font: 20px system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
-  .pp-nav.prev { left: 24px; } .pp-nav.next { right: 24px; }
-  .pp-held .pp-tape { width: 120px; height: 30px; left: 50%; margin-left: -60px; top: -14px; }
+  /* held up close: the stack as a row of scalloped prints, the neighbours peeking in at the screen edges. User's pick on
+     spike/gallery-peek.html (2026-12-05, "film" + scallop frame): click a peek / swipe / ← → slides it to the middle;
+     nothing past the stack's ends. Each print = a shadow wrapper (drop-shadow follows the cut) around the paper (clip-path:
+     the scalloped edge — a clip would cut a box-shadow off). Sizes and the edge: G in js/map/photos.js. */
+  .pp-lightbox { position: fixed; inset: 0; z-index: 900; overflow: hidden; cursor: zoom-out; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .pp-lightbox[hidden] { display: none; }
+  /* the sheet behind goes out of focus and grey; a fixed blur whose layer fades in (animating the radius re-blurs every frame) */
+  .pp-veil { position: absolute; inset: 0; background: rgb(30 26 20 / .21); -webkit-backdrop-filter: blur(4.5px) saturate(0); backdrop-filter: blur(4.5px) saturate(0);
+    opacity: 0; transition: opacity .32s ease; }
+  .pp-lightbox.on .pp-veil { opacity: 1; }
+  .pp-row { position: absolute; inset: 0; opacity: 0; translate: 0 24px; scale: .96; transition: opacity .25s ease, translate .32s cubic-bezier(.2,.7,.2,1), scale .32s cubic-bezier(.2,.7,.2,1); }
+  .pp-lightbox.on .pp-row { opacity: 1; translate: 0 0; scale: 1; }
+  .pp-print { position: absolute; left: 0; top: 0; margin: 0; transform-origin: 50% 50%; will-change: transform;
+    --shadowf: drop-shadow(0 1px 1.2px rgb(0 0 0 / .12)) drop-shadow(0 5.6px 8px rgb(0 0 0 / .12));
+    filter: var(--shadowf); transition: transform .52s cubic-bezier(.2,.7,.2,1), opacity .52s ease, filter .52s ease; }
+  .pp-row.jump .pp-print, .pp-lightbox.still .pp-print, .pp-lightbox.still .pp-row, .pp-lightbox.still .pp-veil { transition: none; }
+  .pp-sheet { position: relative; display: block; padding: 29px 29px 0; background: #fbfaf5; }
+  .pp-sheet::after { content: ''; position: absolute; inset: 0; background: rgb(30 26 20); opacity: 0; transition: opacity .52s ease; pointer-events: none; }
+  .pp-print img { display: block; background: #e9e5da; filter: contrast(.95) saturate(.9) sepia(.08); pointer-events: none; -webkit-user-drag: none; }
+  .pp-print figcaption { display: flex; align-items: center; gap: 12px; height: 59px; padding: 0 2px; box-sizing: border-box; font: 30px/1.1 "Reenie Beanie", cursive; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  .pp-print figcaption b { font: 16px "Architects Daughter", cursive; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; }
+  .pp-print figcaption .cap { overflow: hidden; text-overflow: ellipsis; }
+  .pp-print figcaption .n { margin-left: auto; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; opacity: .5; }
+  .pp-print.peek { cursor: pointer; filter: var(--shadowf) blur(1.1px); }
+  .pp-print.peek .pp-sheet::after { opacity: .12; }
+  .pp-print.peek:hover .pp-sheet::after { opacity: .05; }
+  .pp-print.peek figcaption > * { visibility: hidden; }
+  .pp-print.away { opacity: 0; pointer-events: none; }
+  .pp-dots { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; display: flex; gap: 7px; pointer-events: none; }
+  .pp-dots i { width: 7px; height: 7px; rotate: 45deg; border: 1.3px solid rgb(247 245 239 / .85); box-sizing: border-box; transition: background .2s; }
+  .pp-dots i.on { background: var(--tile); border-color: #f7f5ef; }
+  .pp-dots[hidden] { display: none; }
 
   /* ---- today in Afghanistan: lettered onto the paper like a map legend (no box) ---- */
   /* bottom-right: the empty paper south-east of the country, clear of the map's own notes */
