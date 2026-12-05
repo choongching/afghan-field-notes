@@ -8,14 +8,15 @@ import { addPhotoPrints } from './map/photos.js';
 import { mountAlmanac } from './map/almanac.js';
 import { createOpening } from './map/opening.js';
 import { addCheckinPin } from './map/checkin-pin.js';
-import { textures } from './textures.js'; // the overture's paper grain (css/overture.css --tex-paper)
 import { createOverture } from './overture.js';
 import { mountPaper } from './map/paper.js';
 // where the public check-in view lives: locally written by tools/dev-server.mjs; in production the R2 public bucket
 const CHECKIN_URL = './local-r2/public/checkin/latest.json';
 const html = document.documentElement;
 const qs = new URLSearchParams(location.search);
-html.style.setProperty('--tex-paper', textures.paper()); // the overture's own sheet; the map's is js/map/paper.js
+// the sheet (js/map/paper.js): one paper layer, from the first frame — over the preloader and the whole overture
+// (ink drop, title, journal) — then stuck to the map once it exists (?paper = tuning panel)
+const paper = mountPaper({ tune: qs.has('paper') });
 // ?still=1 (used by screenshot tooling): no animations — headless Chrome never finishes Leaflet's tile fades
 const still = qs.has('still');
 if (still) html.classList.add('still');
@@ -50,7 +51,10 @@ async function startOverture() {
   overtureEl.hidden = false; preload.hidden = true;
   let saved = {};
   if (tune) try { saved = JSON.parse(localStorage.getItem('fieldnotes-overture') || '{}'); } catch {}
-  const ov = await createOverture({ root: overtureEl, stage: document.getElementById('map'), settings: saved });
+  const [ov] = await Promise.all([
+    createOverture({ root: overtureEl, stage: document.getElementById('map'), settings: saved }),
+    paper.ready, // the story's first frame is already on the paper
+  ]);
   const go = () => { ov.play(); mountSkip(ov); };
   if (overtureHold !== null) ov.hold(overtureHold);
   else if (!document.hidden) go();
@@ -134,8 +138,8 @@ const map = L.map('map', {
   doubleClickZoom: false, // a single click already leans in; a double click would fight it
 });
 map.setView(bounds.getCenter(), Z0, { animate: false }); // exactly the 'whole map' state
-// the sheet: one paper layer over everything, stuck to the map (?paper = tuning panel)
-mountPaper(map, { anchor: ll(0, 0), refZoom: () => Z0, tune: qs.has('paper') });
+// the sheet (mounted at the top, already under the overture): from here it pans and zooms with the map
+paper.attach(map, { anchor: ll(0, 0), refZoom: () => Z0 });
 // ?f=2.5&at=1500,300 opens zoomed in at a map point (for testing / deep links)
 if (qs.get('f')) { const [ax, ay] = (qs.get('at') || `${frame.w / 2},${frame.h / 2}`).split(',').map(Number); map.setView(ll(ax, ay), Z0 + Math.log2(+qs.get('f')), { animate: false }); }
 

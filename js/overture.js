@@ -61,7 +61,7 @@ export const OVERTURE_DEFAULTS = { // tuned by the user in the writing studio (2
   easing: 'expo', // how each stroke moves: see EASINGS
   overlap: 0, // 0 = one letter after another; up to 0.7 = the next letter starts before the last is finished (fluent, quick hand)
   // camera & paper
-  drift: 0.2, push: 1.065, vignette: 0.2, grain: 0.32,
+  drift: 0.2, push: 1.065, vignette: 0.2, // (the paper's grain is the map's sheet, js/map/paper.js)
   // the eraser: once the last line has held, the whole page is rubbed out — very fast — and only then the map starts
   eraseSeconds: 0.7, afterErase: 0.8,
   // the map arriving
@@ -169,7 +169,6 @@ export async function createOverture({ root, stage, settings = {} }) {
     root.style.setProperty('--ov-lh', S.lineHeight);
     root.style.setProperty('--ov-col', `${S.column}px`);
     root.style.setProperty('--ov-vig', S.vignette);
-    root.style.setProperty('--ov-grain', S.grain);
     root.style.setProperty('--ov-kick-ls', `${S.kickerSpacing}em`);
     root.style.setProperty('--ov-name-ls', `${S.titleSpacing}em`);
     root.style.setProperty('--ov-body-ls', `${S.bodySpacing}em`);

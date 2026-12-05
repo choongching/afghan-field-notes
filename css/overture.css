@@ -4,9 +4,8 @@
 .ov { position: fixed; inset: 0; z-index: 1000; color: var(--ov-ink, var(--ink)); overflow: hidden; --ov-bg: 1; }
 .ov[hidden] { display: none; }
 .ov::before { content: ""; position: absolute; inset: 0; background: var(--paper); opacity: var(--ov-bg); }
-/* the same paper tooth as the map's sheet (.paper::before), so nothing changes when it takes over */
-.ov::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--tex-paper) 0 0 / 240px; mix-blend-mode: soft-light;
-  opacity: calc(var(--ov-grain, .35) * var(--ov-bg)); }
+/* no grain of its own: the map's sheet (js/map/paper.js, .paper-layer) lies over the overture from its first frame,
+   so the ink drop, the title and the journal are on the very paper the map is drawn on */
 .ov-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 2;
   background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, rgb(60 48 30 / var(--ov-vig, .22)) 100%); }
 .ov-cam { position: absolute; inset: 0; z-index: 1; }

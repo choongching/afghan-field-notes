@@ -13,6 +13,8 @@
   html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }
   /* the overture plays in the space left of the docked panel */
   .ov { right: var(--ovt-w); }
+  /* the map's sheet (js/map/paper.js), over the overture as on the real page */
+  .paper-layer { position: fixed; inset: 0; right: var(--ovt-w); pointer-events: none; z-index: 1001; background-repeat: repeat; mix-blend-mode: soft-light; }
 </style>
 </head>
 <body>

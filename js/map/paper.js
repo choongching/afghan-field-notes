@@ -135,8 +135,14 @@ function leafletEase(t) {
   return by((lo + hi) / 2);
 }
 
-// mountPaper(map, { anchor: LatLng, refZoom: () => number, tune: bool })
-export function mountPaper(map, { anchor, refZoom, tune = false } = {}) {
+// mountPaper({ tune }) → { options, render, update, ready, attach }
+// The sheet is there from the first frame — over the preloader and the whole overture (ink drop, title, journal) —
+// before the map exists: until attach() it is simply fixed to the screen. attach(map, { anchor, refZoom }) then
+// sticks it to the map without moving it: the grain stays exactly where it is on screen, and from there pans and
+// zooms with the drawing. (The map is at its whole-map view while the overture plays; the fly-in is a CSS transform
+// on the stage, which the sheet ignores — it is the page the map lands on.)
+// `ready` resolves once the first tiles are in (the overture waits for it, so its first frame already has the paper).
+export function mountPaper({ tune = false } = {}) {
   const KEY = 'fieldnotes-paper';
   let saved = {};
   if (tune) try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { saved = {}; }
@@ -157,24 +163,34 @@ export function mountPaper(map, { anchor, refZoom, tune = false } = {}) {
     for (const el of [toothA, toothB]) { el.style.backgroundImage = toothUrl ? `url(${toothUrl})` : 'none'; el.style.mixBlendMode = o.blend; }
     mottleEl.style.backgroundImage = mottleUrl ? `url(${mottleUrl})` : 'none'; mottleEl.style.mixBlendMode = o.blend;
   }
-  const now = () => [map.latLngToContainerPoint(anchor), 2 ** (map.getZoom() - refZoom())];
+  // before attach(): fixed to the screen, at the whole-map scale
+  let now = () => [{ x: 0, y: 0 }, 1];
   const update = () => { if (!anim) place(...now()); };
 
-  map.on('move zoom viewreset resize', update);
-  map.on('zoomanim', (e) => {
-    const [p0, s0] = now();
-    const p1 = map.layerPointToContainerPoint(map._latLngToNewLayerPoint(anchor, e.zoom, e.center)), s1 = 2 ** (e.zoom - refZoom());
-    const t0 = performance.now(), id = {};
-    anim = id;
-    const step = (t) => {
-      if (anim !== id) return;
-      const k = leafletEase(Math.min(1, (t - t0) / 250));
-      place({ x: p0.x + (p1.x - p0.x) * k, y: p0.y + (p1.y - p0.y) * k }, s0 + (s1 - s0) * k); // CSS interpolates scale linearly too
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-  map.on('zoomend', () => { anim = null; update(); });
+  function attach(map, { anchor, refZoom }) {
+    const scale = (z) => 2 ** (z - refZoom());
+    // where the anchor sits on screen now vs. where the sheet's origin is: keep that offset (in whole-map px) for good
+    const p = map.latLngToContainerPoint(anchor), s = scale(map.getZoom());
+    const off = { x: -p.x / s, y: -p.y / s };
+    const at = (pt, sc) => ({ x: pt.x + off.x * sc, y: pt.y + off.y * sc });
+    now = () => { const sc = scale(map.getZoom()); return [at(map.latLngToContainerPoint(anchor), sc), sc]; };
+    map.on('move zoom viewreset resize', update);
+    map.on('zoomanim', (e) => {
+      const [p0, s0] = now();
+      const s1 = scale(e.zoom), p1 = at(map.layerPointToContainerPoint(map._latLngToNewLayerPoint(anchor, e.zoom, e.center)), s1);
+      const t0 = performance.now(), id = {};
+      anim = id;
+      const step = (t) => {
+        if (anim !== id) return;
+        const k = leafletEase(Math.min(1, (t - t0) / 250));
+        place({ x: p0.x + (p1.x - p0.x) * k, y: p0.y + (p1.y - p0.y) * k }, s0 + (s1 - s0) * k); // CSS interpolates scale linearly too
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    map.on('zoomend', () => { anim = null; update(); });
+    update();
+  }
 
   let busy = false, again = null;
   async function render(dpr = Math.min(2, devicePixelRatio || 1)) {
@@ -188,9 +204,9 @@ export function mountPaper(map, { anchor, refZoom, tune = false } = {}) {
     busy = false;
     if (again) { const d = again; again = null; render(d); }
   }
-  render();
+  const ready = render();
   if (tune) tunePanel(o, { render, update, save: () => localStorage.setItem(KEY, JSON.stringify(diff(o))) });
-  return { options: o, render, update };
+  return { options: o, render, update, ready, attach };
 }
 
 const diff = (o) => Object.fromEntries(Object.entries(o).filter(([k, v]) => PAPER_DEFAULTS[k] !== v));

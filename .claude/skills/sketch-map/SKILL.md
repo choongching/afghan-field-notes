@@ -191,9 +191,13 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   arrow nudges. Shown once the ink drop has opened (`dropDur + 0.4 s`; ink on the black drop would vanish), gone at the
   hand-off. Click → `ov.skipOut()`: the writing (`.ov-cam`) fades 0.6 s, the clock jumps to the hand-off, and the map
   arrives **exactly as after the last line** — user asked to reuse the drone fly-in + drawing, not write a new fade-in.
-- **Two paper textures**: the map's sheet is `js/map/paper.js` (`.paper-layer`); the overture's own sheet still uses
-  `--tex-paper` from `js/textures.js` (css/overture.css `.ov::after`). site.js must keep setting `--tex-paper` — the
-  map branch had dropped it, which would have silently taken the grain off the intro (caught in the 2026-12-04 merge).
+- **One paper texture, from the first frame** (2026-12-05): `js/map/paper.js` is mounted at the top of site.js
+  (`mountPaper({ tune })`, fixed to the screen) and lies over the preloader and the whole overture — ink drop, title,
+  journal — at z 1001 (index.html: `body:has(> #overture:not([hidden]))`), then drops back to z 750 under the buttons.
+  `paper.attach(map, …)` sticks it to the map *without moving it* (keeps the screen offset), so nothing shifts at the
+  hand-off; the fly-in is a CSS transform on `#map`, which the sheet ignores. The overture waits for `paper.ready`
+  before it plays. The overture has no grain of its own any more (`.ov::after` / `--tex-paper` / the `grain` knob are
+  gone); the writing studio mounts the same sheet.
 - Preloader `#preload`: hand-lettered title + a pencil line = load progress (`track()` in js/site.js). Min 0.9 s; never
   use `img.decode()` (hangs in background tabs); if the tab is hidden, wait for `visibilitychange` before playing.
 - Order (s): border traced from the west 0–1.55 → rivers 1.15 → ridges/hills/deserts hatched 1.6 → names written

@@ -4,9 +4,10 @@
 
 import { createOverture } from './overture.js';
 import { mountTune, KEY } from './overture-tune.js';
-import { textures } from './textures.js';
+import { mountPaper } from './map/paper.js';
 
-document.documentElement.style.setProperty('--tex-paper', textures.paper());
+// the same sheet as the real page (js/map/paper.js), over the overture; no map here, so it stays fixed to the screen
+const paper = mountPaper();
 // the overture's markup, from the real page
 const page = new DOMParser().parseFromString(await fetch(new URL('../index.html', import.meta.url)).then((r) => r.text()), 'text/html');
 const root = document.importNode(page.getElementById('overture'), true);
@@ -15,7 +16,7 @@ document.body.prepend(root);
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
-const ov = await createOverture({ root, stage: null, settings: saved }); // no map here: it holds on the last line
+const [ov] = await Promise.all([createOverture({ root, stage: null, settings: saved }), paper.ready]); // no map here: it holds on the last line
 window.__overture = ov; // for testing
 ov.play();
 await mountTune(ov, { docked: true, studio: true });

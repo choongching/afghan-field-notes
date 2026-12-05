@@ -30,7 +30,6 @@
 <link rel="preload" href="./fonts/hand/patrick-hand.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="modulepreload" href="./js/map/geo.js">
 <link rel="modulepreload" href="./js/map/paper.js">
-<link rel="modulepreload" href="./js/textures.js">
 <link rel="modulepreload" href="./js/engine.js">
 <link rel="modulepreload" href="./js/map/pencil.js">
 <link rel="modulepreload" href="./js/map/photos.js">
@@ -73,6 +72,8 @@
      buttons; stuck to the map, not the screen (js/map/paper.js; ?paper = tuning panel) */
   .paper-layer { position: fixed; inset: 0; pointer-events: none; z-index: 750; background-repeat: repeat; mix-blend-mode: soft-light; }
   .paper-off .paper-layer { display: none; }
+  /* while the preloader or the overture is up, the sheet lies over them too (the ink drop, the title, the journal) */
+  body:has(> #overture:not([hidden])) .paper-layer, body:has(> #preload:not([hidden], .out)) .paper-layer { z-index: 1001; }
   .paper::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 500; }
   .paper-tune { position: fixed; left: 16px; bottom: 16px; z-index: 850; width: 250px; padding: 10px 12px 12px; background: rgb(255 255 255 / .92);
     border: 1px solid rgb(0 0 0 / .12); border-radius: 10px; box-shadow: 0 6px 24px rgb(0 0 0 / .12); font: 12px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2d33; }
