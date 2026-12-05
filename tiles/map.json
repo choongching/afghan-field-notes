@@ -2369,8 +2369,8 @@
   },
   {
    "text": "Sarhad-e Broghil",
-   "x": 1456.5,
-   "y": 281.9,
+   "x": 1464.9,
+   "y": 281.1,
    "rot": 0,
    "cls": "w-place",
    "anchor": "start",
@@ -2494,9 +2494,9 @@
    "priority": 5
   },
   {
-   "text": "Wakhan River",
-   "x": 1510.1,
-   "y": 298.7,
+   "text": "Panj",
+   "x": 1367.3,
+   "y": 275.9,
    "rot": 0,
    "cls": "w-river",
    "anchor": "start",
@@ -2508,11 +2508,53 @@
    "priority": 5
   },
   {
-   "text": "Panj",
-   "x": 1367.3,
+   "text": "Qala-e Panja",
+   "x": 1408.9,
    "y": 275.9,
    "rot": 0,
-   "cls": "w-river",
+   "cls": "w-small",
+   "anchor": "start",
+   "layer": "wakhan",
+   "reveal": [
+    1.9,
+    2.3
+   ],
+   "priority": 5
+  },
+  {
+   "text": "Sargez",
+   "x": 1432.5,
+   "y": 297.9,
+   "rot": 0,
+   "cls": "w-small",
+   "anchor": "start",
+   "layer": "wakhan",
+   "reveal": [
+    1.9,
+    2.3
+   ],
+   "priority": 5
+  },
+  {
+   "text": "Purwakhsh",
+   "x": 1472.5,
+   "y": 310.3,
+   "rot": 0,
+   "cls": "w-small",
+   "anchor": "start",
+   "layer": "wakhan",
+   "reveal": [
+    1.9,
+    2.3
+   ],
+   "priority": 5
+  },
+  {
+   "text": "Kret",
+   "x": 1469.3,
+   "y": 292.3,
+   "rot": 0,
+   "cls": "w-small",
    "anchor": "start",
    "layer": "wakhan",
    "reveal": [
