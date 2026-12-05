@@ -53,7 +53,7 @@ export const PLACES = [
   { name: 'Qala-e Panja', village: true, at: [72.58, 37.0] },
   { name: 'Sargez', village: true, at: [72.909, 36.97] }, // سرگز, Wakhan District — 36°58′12″N 72°54′31″E, ~3,040 m (Wikipedia)
   { name: 'Purwakhsh', village: true, at: [73.25, 36.95] }, // پرر وخش (Pūrwakshan) — really ~73.19/36.99, set ~6 km SE so its name fits (precision is relaxed)
-  { name: 'Chihil Kand', village: true, at: [73.406, 37.012] }, // چهل کند (Chehel Kand), ~3,300 m, by Sarhad (GeoNames)
+  { name: 'Chihil Kand', village: true, at: [73.32, 36.98] }, // چهل کند (Chehel Kand), ~3,300 m, by Sarhad — really 73.406/37.012 (GeoNames); set ~8 km SW so its photo diamond reads apart from Sarhad-e Broghil's (4 km away: they overlapped at 3×) and Sarhad keeps its name (west/north of here it takes the name's room)
   { name: 'Kret', village: true, at: [72.964, 36.933] }, // کرت (Kharat, Khret) — really 36.948°N 72.964°E (GeoNames 1137041), ~5 km E of Sargez; set ~1.7 km S so its name fits beside Purwakhsh
   { name: 'Sarhad-e Broghil', at: [73.45, 36.983], note: 'road ends here!' }, // 36°59′N 73°27′E (Wikipedia; was 73.35, ~9 km west)
   { name: 'Bozai Gumbaz', at: [74.02, 37.12], small: true },

@@ -2368,9 +2368,23 @@
    "priority": 3
   },
   {
+   "text": "Sarhad-e Broghil",
+   "x": 1464.9,
+   "y": 281.1,
+   "rot": 0,
+   "cls": "w-place",
+   "anchor": "start",
+   "layer": "wakhan",
+   "reveal": [
+    1.9,
+    2.3
+   ],
+   "priority": 3
+  },
+  {
    "text": "Bozai Gumbaz",
-   "x": 1506.5,
-   "y": 276.7,
+   "x": 1533.3,
+   "y": 268.7,
    "rot": 0,
    "cls": "w-small",
    "anchor": "start",
@@ -2399,20 +2413,6 @@
    "text": "Zorkul",
    "x": 1516.1,
    "y": 233.5,
-   "rot": 0,
-   "cls": "w-small",
-   "anchor": "start",
-   "layer": "wakhan",
-   "reveal": [
-    1.9,
-    2.3
-   ],
-   "priority": 5
-  },
-  {
-   "text": "Chaqmaqtin",
-   "x": 1560.1,
-   "y": 263.5,
    "rot": 0,
    "cls": "w-small",
    "anchor": "start",
