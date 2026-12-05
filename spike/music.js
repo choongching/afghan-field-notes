@@ -83,7 +83,7 @@ function ramp(from, to, secs, set) {
 }
 
 const yt = {
-  player: null, ready: null, vol: 0, state: -1, timer: 0,
+  player: null, ready: null, vol: 0, state: -1, timer: 0, lastT: 0, lastMove: 0, recovering: false, tries: [],
   api() {
     if (window.YT?.Player) return Promise.resolve();
     return (this._api ??= new Promise((ok) => {
@@ -102,12 +102,16 @@ const yt = {
           onReady: () => { this.player.setVolume(0); ok(); },
           onStateChange: (e) => {
             this.state = e.data;
-            if (e.data === YT.PlayerState.ENDED) { this.player.seekTo(o.start, true); this.player.playVideo(); } // loop
+            if (e.data === YT.PlayerState.ENDED) { this.lastT = o.start; this.player.seekTo(o.start, true); this.player.playVideo(); } // loop
             // paused from YouTube's own controls → the switch follows
-            if (e.data === YT.PlayerState.PAUSED && isOn && !stopping) { isOn = false; paint(); }
+            if (e.data === YT.PlayerState.PAUSED && isOn && !stopping && !this.recovering) { isOn = false; paint(); }
             if (e.data === YT.PlayerState.PLAYING && !isOn) { isOn = true; paint(); }
           },
-          onError: (e) => console.warn('[music] YouTube error', e.data),
+          onError: (e) => {
+            console.warn('[music] YouTube error', e.data);
+            // 2 / 100 / 101 / 150 = bad id, gone, embedding refused: no point retrying. Anything else (5 = player hiccup) → recover
+            if (isOn && ![2, 100, 101, 150].includes(e.data)) this.recover(`error ${e.data}`);
+          },
         },
       });
     })));
@@ -115,9 +119,8 @@ const yt = {
   async play() {
     await this.prepare();
     clearInterval(this.timer);
-    this.timer = setInterval(() => { // loop one stretch of the album: start…end
-      if (o.end > o.start && this.player.getCurrentTime() >= o.end) this.player.seekTo(o.start, true);
-    }, 250);
+    this.lastMove = performance.now();
+    this.timer = setInterval(() => this.watch(), 250);
     const t = this.player.getCurrentTime();
     if (t < o.start || (o.end > o.start && t >= o.end)) this.player.seekTo(o.start, true);
     this.player.setVolume(0); this.player.playVideo();
@@ -129,10 +132,49 @@ const yt = {
       if (t > 12000 || (t > 3000 && st !== S.BUFFERING)) return false;
       await sleep(50);
     }
+    this.lastT = this.player.getCurrentTime(); this.lastMove = performance.now(); this.live = true; // the watchdog starts now
     return true;
   },
+  // every 250 ms while on: loop the start…end stretch, and notice a stall — time not moving for 6 s while it should be
+  // playing (stuck buffering, or dropped back to "unstarted" after an error) → recover
+  watch() {
+    const p = this.player; if (!p?.getCurrentTime || !this.live || !isOn || this.recovering || stopping) return;
+    const t = p.getCurrentTime(), now = performance.now();
+    if (o.end > o.start && t >= o.end) { p.seekTo(o.start, true); this.lastT = o.start; this.lastMove = now; return; }
+    if (t > this.lastT + 0.05) { this.lastT = t; this.lastMove = now; return; } // only forward counts: a dead player reads 0
+    if (now - this.lastMove > 6000) this.recover('stalled');
+  },
+  // a break becomes a short pause: reload the video where it was, then fade back in. First try reloads the video in the
+  // same player; if that doesn't play within 5 s, build a fresh player. At most 4 tries a minute, then give up quietly
+  // (the switch goes off and asks again).
+  async recover(why) {
+    if (this.recovering) return;
+    const now = performance.now();
+    this.tries = this.tries.filter((t) => now - t < 60000);
+    if (this.tries.length >= 4) { console.warn('[music] giving up after 4 tries:', why); isOn = false; paint(); music.classList.add('invite'); return; }
+    this.tries.push(now); this.recovering = true;
+    const at = Math.max(o.start, this.lastT || 0);
+    console.warn(`[music] ${why} at ${at.toFixed(1)} s → reloading`);
+    ++fade; this.setVol(0);
+    const playing = async (ms) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (this.player?.getPlayerState?.() === YT.PlayerState.PLAYING) return true; await sleep(100); } return false; };
+    let ok = false;
+    try {
+      this.player.loadVideoById({ videoId: o.video, startSeconds: at });
+      ok = await playing(5000); // usually back within a second
+      if (!ok) { // the player itself is broken: a new one
+        this.player.destroy(); this.player = null; this.ready = null;
+        music.querySelector('.pwrap').innerHTML = '<div id="yt"></div>';
+        await this.prepare(); this.player.seekTo(at, true); this.player.setVolume(0); this.player.playVideo();
+        ok = await playing(10000);
+      }
+    } catch (err) { console.warn('[music] recover failed', err); }
+    this.recovering = false; this.lastMove = performance.now();
+    if (!isOn) { this.pause(); return; } // switched off meanwhile
+    if (ok) ramp(0, o.vol, Math.min(2, o.fadeIn), (v) => this.setVol(v));
+    else this.recover('still stuck');
+  },
   setVol(v) { this.vol = v; this.player?.setVolume(Math.round(v)); },
-  pause() { clearInterval(this.timer); this.player?.pauseVideo(); },
+  pause() { clearInterval(this.timer); this.live = false; this.player?.pauseVideo(); },
   reset() { this.pause(); this.player?.destroy(); this.player = null; this.ready = null; this.vol = 0; music.querySelector('.pwrap').innerHTML = '<div id="yt"></div>'; },
   get visible() { return !o.ytHidden; },
 };
