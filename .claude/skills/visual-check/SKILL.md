@@ -39,9 +39,10 @@ Write screenshots to the session scratchpad rather than the repo.
 Wait **≥ 8 s**: the page has a preloader (fonts, tiles, weather). For a screenshot that must be complete (README,
 before/after), make the expression wait for every tile, and retry if the image is blank (min luminance ≥ 200):
 `(async () => { const t = [...document.querySelectorAll('.leaflet-tile')]; await Promise.all(t.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); await new Promise(r => setTimeout(r, 1500)); return 1; })()`
-At DPR 2 a capture is sometimes blank or missing one tile even though the page is fine — re-shoot before debugging. A capture with only country names, or an
-empty today note, means it was taken too early — re-run with a longer wait before debugging. Crop with PIL to
-inspect details (e.g. the today note ≈ `(900,540,1380,773)` at 1440×860).
+At DPR 2 a capture is sometimes blank or missing one tile even though the page is fine — re-shoot before debugging. A capture with only country names, or no
+Kabul time beside the sun seal, means it was taken too early — re-run with a longer wait before debugging. Crop with PIL to
+inspect details (e.g. the sun seal + Kabul time ≈ `(1220,0,1440,90)`, the lens seal ≈ `(1360,680,1440,773)` at 1440×773;
+the today slip opens with `document.querySelector('.fc-sealbox .fc-seal').click()`).
 
 ## End-to-end test (`scripts/e2e.mjs`)
 Real mouse/key input over DevTools; PASS/FAIL per check, exit 1 on any failure. **Strict**: every failed request fails
@@ -49,7 +50,7 @@ the run (only the check-in feed `latest.json` may 404) — blank map tiles are n
 ```bash
 E=.claude/skills/visual-check/scripts
 python3 $E/serve.py "$PWD" 5178 &                          # NOT python -m http.server (see below)
-BASE=http://127.0.0.1:5178/ node $E/e2e.mjs map            # 28 checks: opening, finished sheet, zoom area, zoom, photos, trip bar, lightbox row
+BASE=http://127.0.0.1:5178/ node $E/e2e.mjs map            # 28 checks: opening, finished sheet + frame controls, zoom area, zoom, photos, trip tablet, lightbox row
 BASE=http://127.0.0.1:5178/ node $E/e2e.mjs overture       # 28: intro, Skip appears, title rubbed out, Skip → hand-off, + map
 BASE=http://127.0.0.1:5178/ node $E/e2e.mjs full           # 15: whole story untouched (~85 s): hand-off on its own
 DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path; SHOTS=<scratchpad> saves screenshots
@@ -72,7 +73,7 @@ DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path;
 ```bash
 M=.claude/skills/visual-check/scripts/music-check.mjs
 node $M "http://localhost:5173/index.html" 1 20                          # real click on Skip → music fades in by itself
-CLICKMUSIC=1 node $M "http://localhost:5173/index.html?nooverture" 0 12  # nobody clicked → "Play music?" → press ♪
+CLICKMUSIC=1 node $M "http://localhost:5173/index.html?nooverture" 0 12  # nobody clicked → "play music?" → real click on the ♪ seal (.fc-music)
 ```
 Expect `yt: 1` (playing), `at` moving, `vol` rising to 35. Gotchas:
 - **YouTube error 150 in headless** = the headless user agent and/or a `127.0.0.1` origin, not the video: the script
@@ -90,7 +91,7 @@ Expect `yt: 1` (playing), `at` moving, `vol` rising to 35. Gotchas:
 - **Spike pages frame the live site** (`spike/trip-bar.html`, `spike/gallery-peek.html`): they need a server that allows
   same-origin frames. `tools/dev-server.mjs` (:5174) sends `X-Frame-Options: SAMEORIGIN` (was DENY → the frame stayed
   blank / `SecurityError` on `contentWindow.__map`); `serve.py` and `python -m http.server` send none. They drive the map
-  through `window.__map` / `window.__stacks` (site.js). A running dev server must be restarted to pick up a header change.
+  through `window.__map` / `window.__stacks` / `window.__controlDeps` (site.js; the view toggle = `__controlDeps.view()`). A running dev server must be restarted to pick up a header change.
 - A fresh worktree has no `local-r2/`, so real photos 404 there — e2e fails on those requests. When a merge/rebuild only
   re-orders commits, prove `git diff <tested> <new>` is empty instead of re-testing in the worktree.
 

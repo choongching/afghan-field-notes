@@ -1,6 +1,6 @@
 ---
 name: sketch-map
-description: How the hand-drawn Afghanistan sketch map is built and how to change it without breaking its look, its zoom tiers or its coordinate system. Use this whenever the user asks to add, remove, move or restyle anything on the map — places, labels, mountains, hills, rivers, landmarks, doodles, notes, the Wakhan, the route, zoom reveal behaviour, pins, the opening/preloader animation, the photo stacks, the "Afghanistan, today" note, the background music / ♪ switch — or mentions "the map", "sketch", "pencil", "tiers", "zoom in details", even if they just send a screenshot of the map with a comment.
+description: How the hand-drawn Afghanistan sketch map is built and how to change it without breaking its look, its zoom tiers or its coordinate system. Use this whenever the user asks to add, remove, move or restyle anything on the map — places, labels, mountains, hills, rivers, landmarks, doodles, notes, the Wakhan, the route, zoom reveal behaviour, pins, the opening/preloader animation, the photo stacks, the "Afghanistan, today" note, the background music, the frame controls (the seals: ♪, lens/zoom, sun/today; the trip tablet ‹ ◆ Place ▾ ›) — or mentions "the map", "sketch", "pencil", "tiers", "zoom in details", even if they just send a screenshot of the map with a comment.
 ---
 
 # Sketch map — architecture & conventions
@@ -43,7 +43,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - **Green = life along water**: layer `oases` (t0, plate `water`, drawn under the rivers) = soft broad green crayon ribbons
   (4 offset waxy passes) along the `OASES` stretches; the t2 oasis fields and poplars are green too. Don't spread green
   elsewhere — it's an accent, not a fill colour.
-- **Title block** (index.html, screen-fixed top-left like the today note; the green "2026 / a traveller's sketchbook"
+- **Title block** (index.html, screen-fixed top-left; the green "2026 / a traveller's sketchbook"
   line was removed at the user's request):  Amatic SC 700 kicker "FIELD NOTES FROM", "AFGHANISTAN" in Amatic SC 700 80px with a text-stroke, pencil
   rules from `brush()` (thin + heavy). Fades with `html.zoomed`; settles in at 1.7 s in the opening.
 - **Shading is pencil, never airbrush**: carbon tones render as the `#graphite` diagonal-hatch
@@ -78,12 +78,12 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 | `js/map/tiers.js` | `TIERS` (layers per zoom tier + reveal range + baked zooms), `labelRule()` |
 | `index.html` + `js/site.js` | **the whole site** (markup/CSS in index.html; all logic in js/site.js — no inline scripts, CSP): Leaflet `CRS.Simple`, tier fades, live labels, declutter, two-state zoom, `html.zoomed` class |
 | `js/map/photos.js` + `data/photos.json` | photo **stacks** per place (`stacks[].photos[]` = `{img, thumb?, caption}`; deckle-edged prints, map units, scale with zoom): messy pile → hover only loosens → **click** (pile or diamond) deals a tidy grid (zooms to 3× first at the overview) → click a print = held up close (a row of scalloped prints, neighbours peeking in; see **Lightbox** below) → Esc / map click gathers. At 3× opening a stack glides it to the middle (`glide()`). Placed via `geo.toMap`; `dx/dy` offset + pencil leader to the stop's turquoise diamond; `precision: hidden` skips a stack. All JSON input is sanitised (`esc`, `num`, `safeUrl`) |
-| `js/map/trip-strip.js` | the **trip bar** at 3×: compact frosted-ink pill ‹ ◆ Place ▾ ›, drop-down of every stop (×n); drives `layers[i].deal()`; listens to `map 'photostop'` (see *Stack to stack at 3×*) |
+| `js/map/frame-controls.js` | the **frame controls** (2026-12-05, user's pick B "Corner seals" on `spike/frame-controls.html`; see *The frame controls*): ♪ / view / today / trip built into the frame as engraved pieces. `mountControls(win, kind, opts, common, deps)`; defaults `CONTROLS` / `COMMON` / `OPTIONS.seals.o`; the other five options (crown, foot, tabs, band, rail) live here for the spike. Replaced `trip-strip.js` (dark pill), the ♪ paper note, the fixed today note and + − ⤢ |
 | `js/map/opening.js` | opening scene: reveals 4 baked **plates** (`tiles/intro/*.webp`) on a canvas through brush masks that follow real geometry (`tiles/intro.json` from `introGuides()` in sketch-map.js); `SCHEDULE` = timings |
 | `js/map/checkin-pin.js` | live **"I was here!" margin note** (user's choice over ring/pushpin/pulse/footprints): a bowed red pencil arrow from open paper (74 css px, 8 candidate directions, picks the one whose note covers fewest labels/stacks/diamonds) stopping short of the spot (gap grows with the stop's diamond at zoom), "I was here!" + "5 days ago" at the tail; zoomed adds place + “note”. Re-laid out on zoomend; arrow draws in (dashoffset). Polls `local-r2/public/checkin/latest.json` every 30 s (5 min while it's 404); text via textContent only. Rules: `js/checkin/core.js` |
 | `js/map/paper.js` | **the sheet**: one procedural paper layer (lit tooth + fibres, broad mottle, soft-light) over map, lettering and notes (z 750, under buttons). Stuck to the map with a two-octave "dynamic canvas" so grain stays the same size at 1× and 3× (no shower-door). Knobs `PAPER_DEFAULTS`; `index.html?paper` = sliders (localStorage, ?paper only) + "Copy settings". Why: `research/paper-texture.md` |
-| `js/music.js` + `css/music.css` | **background music** (2026-12-05, from `spike/music.html`): one looping YouTube track (`MUSIC_DEFAULTS`: rubab gsXmKcNalW4 from 0:00, vol 35, fade-in 4 s / out 1.5 s, `ytHidden: true`), a ♪ paper-note switch bottom left (z 800, `#music` in index.html). `mountMusic(root)` → `prepare()` (site.js: 8 s into the overture, idle; not with Data Saver) + `cue()` (when `op-play` is added — the map starts drawing; without the opening, once the map is shown). Sound needs a prior click (Skip counts): clicked → fades in, else the switch invites "Play music?". Off = remembered (`localStorage fieldnotes-music-off`). Stall/error → reload where it was, fade back (≤ 4 tries/min). None with `?still`, `?t=`, `?nomusic`. `window.__music` for tests |
-| `js/map/almanac.js` | "Afghanistan, today" (shown at `scale(.98)` — 2× was "too big", then 1.4 → 30% smaller on 2026-12-05; the hint sits left of centre to clear it): Kabul time (`Asia/Kabul`), date (`Intl`), temperature °C + humidity from Open-Meteo (no key; Kabul coords only). Fixed bottom-right |
+| `js/music.js` + `css/music.css` | **background music** (2026-12-05, from `spike/music.html`): one looping YouTube track (`MUSIC_DEFAULTS`: rubab gsXmKcNalW4 from 0:00, vol 35, fade-in 4 s / out 1.5 s, `ytHidden: true`); `#music` in index.html holds only the player — the switch is the ♪ seal of the frame controls (`api.toggle()`; the seal reads `#music.on` / `.invite`). `mountMusic(root)` → `prepare()` (site.js: 8 s into the overture, idle; not with Data Saver) + `cue()` (when `op-play` is added — the map starts drawing; without the opening, once the map is shown). Sound needs a prior click (Skip counts): clicked → fades in, else `#music` gets `.invite` and the ♪ seal whispers "play music?". Off = remembered (`localStorage fieldnotes-music-off`). Stall/error → reload where it was, fade back (≤ 4 tries/min). None with `?still`, `?t=`, `?nomusic`. `window.__music` for tests |
+| `js/map/almanac.js` | "Afghanistan, today": Kabul time (`Asia/Kabul`), date (`Intl`), temperature °C + humidity from Open-Meteo (no key; Kabul coords only). `mountAlmanac(host)` → `{ stop() }`; since 2026-12-05 mounted by the frame controls into the sun seal's slip (no longer fixed bottom-right; the hint is centred again); its time is copied to "Kabul 5:35 pm" beside the seal |
 
 ## Rules that keep it working
 1. **Everything positions through `geo.toMap` (`P` inside `drawMap`).** Never project on your own —
@@ -107,24 +107,41 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 10. Use `pointInRings(lon, lat, data.afghanistan)` to keep marks inside the country.
 
 ## Page UI conventions (index.html = markup/CSS · js/site.js = logic)
-- **Overlays are lettered, not boxed**: UI on the paper (the today note) follows the hand-drawn map-legend
-  reference — caps label, dotted leader, handwritten value; no card, frame or shadow.
+- **Overlays are lettered, not boxed**: notes on the paper follow the hand-drawn map-legend reference — caps label,
+  dotted leader, handwritten value; no card, frame or shadow. Controls are the exception: they are **pieces of the frame**
+  (engraved seals/tablets, green wash + hatching), never floating web buttons.
 - **General details step aside when zoomed in**: `html.zoomed` is toggled on `zoomanim` (so fades run *with*
-  the camera) and on `zoomend`; overlays like `.almanac` / `.hint` fade out under it. New screen-fixed UI
-  should do the same, or it will cover stacks and labels at 3×. (Exception: the ♪ music switch stays, small, bottom left.)
+  the camera) and on `zoomend`; overlays like `.hint` / `.title-block` fade out under it. New screen-fixed UI
+  should do the same, or it will cover stacks and labels at 3× — or live in the frame (the controls stay, in the corners).
 - **The frame** (`js/map/deco-frame.js`, 2026-12-05, user's pick on `spike/frame.html`): one SVG border round the screen (z 790:
   over the prints 760 and soft focus 770, under `.ui` 800 and the lightbox 900), masked to the band's shape, with its own copy of
-  the paper tiles fixed to the screen. `mountFrame(document)` in site.js adds `html.df-frame`, which moves title block, today note,
-  zoom buttons, hint, ♪ and the trip bar inside it (`--df-i`, `--df-t` under the tablet) and insets the soft-focus layers. Hidden
+  the paper tiles fixed to the screen. `mountFrame(document)` in site.js adds `html.df-frame`, which moves title block, hint and back note
+  inside it (`--df-i`, `--df-t` under the tablet; the controls place themselves on `frameGeometry()`) and insets the soft-focus layers. Hidden
   until `op-play` (closes in with the drawing) or `show()` without an opening. Recipes = rings (rule/hatch/solid/beads/…) +
   furniture (corner pieces, tablet, mid-side cartouches); tune on the spike (it loads the site with `?noframe`). `?noframe` = none.
+- **The frame controls** (`js/map/frame-controls.js`, 2026-12-05, option B "Corner seals"): music, the view, today and the
+  trip are built INTO the frame (z 795: over the frame 790, under `.ui` 800). Three seals (R 25, rosette petals, `inset` .4
+  into the band): **sun** top right (Kabul time lettered beside it; click unrolls the today slip with `almanac.js`), **lens**
+  bottom right (one view toggle: lean in ↔ whole map — + − ⤢ are gone, `0` still = whole map), **♪** bottom left (petals
+  turn while it plays). The stock tablet is switched off (`frame.options.tablet = 0`) and replaced by the controls' own top
+  tablet (blank → the trip at 3×). Disclosure in steps: rest → hover a pencilled Reenie Beanie name → click acts/opens; one
+  slip open at a time, Escape / click outside closes. site.js mounts it with deps (`map, stacks, frame, music{el,toggle},
+  view, almanac`) at `op-play` (seals settle in at 4.3 s, the tablet at 1.3 s) or at once without the opening;
+  `window.__controls` / `__controlDeps` (the spike remounts other options with them). Engraving: SVG per piece (wash .28,
+  hatch 6.2, ring 7.5, paper tooth .42, shadow .35), redrawn on resize. New controls: design them on the spike first.
+- **Home view** (`js/map/home-view.js`, 2026-12-05, user's pick on `spike/map-view.html`): the page no longer settles on the
+  whole sheet — home leans in on the north where the photos are (`VIEW_DEFAULTS` zoom 1.36 × the fitted sheet, centre map px
+  (1066, 461), close-up 2.55×). minZoom = home, maxZoom = close-up; every step back (dblclick, Esc, lens seal, `0`, wheel)
+  goes to `goHome()`. `f()` is remapped so tiers/labels read home as 1 and the close-up as 3 (as whole map / 3× did) —
+  `?f=3` still means the close-up. `?view=zoom,x,y,close` overrides; `window.__view` (`get/set/home/closeUp/center`) drives
+  the spike. Labels under the bottom `#hint` are decluttered away until the first zoom (Kandahar sat under it).
 - **Layer order**: map panes labels 450 · lens 455; the **paper texture** (`.paper-layer`, body, z 750) covers all of that;
   the **photo stacks live ABOVE the paper** in their own body-level layer (`.photo-overlay`, z 760; under `.ui` 800 and the
   lightbox 900) — the user wants prints untouched by the sheet's tooth. Leaflet keeps every pane inside one transformed
   map pane, so `photos.js` creates the 'photos' pane inside `.photo-overlay` and mirrors the map pane's pan offset
   (`move/zoom/viewreset`), Leaflet's zoom-anim class (`.zoom-anim`) and the overture's fly-in transform on `#map`
   (MutationObserver). Measured drift vs `latLngToContainerPoint`: 0 px after pans/zooms. Side effect: stacks sit above the
-  title block and today note (700).
+  title block (700).
 - **Photo stacks layering**: `.ps-pile` z 3 over its `.ps-stop` diamond z 2 over its `.pp-lead` z 0 (a dealt-out spread used to sit
   under its own diamond — user: "the pin layer is on top of the photo stacks"); an open pile hides its leader path.
   `.pp-paper` has `isolation: isolate`. Clicked prints: no focus ring (`:focus-visible` only).
@@ -164,7 +181,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   outline (`area` in map.json = the intro border guide; `inArea()` in site.js); outside it the cursor is `default`
   (`#map.out-of-area`). The user drew this as a loop around the country, Wakhan included.
   A big dashed preview frame of the 3× view was tried and rejected (reads as a software selection box, covers a third of
-  the sheet). Zoomed: `grab` cursor, a lettered "double-tap for the whole map →" by the buttons; **double tap / double click** (map `dblclick`) steps back
+  the sheet). Zoomed: `grab` cursor, a lettered "double-tap for the whole map →" pointing at the lens seal; **double tap / double click** (map `dblclick`) steps back
   — ignored within 700 ms of a click-to-lean-in, so a double click at the overview doesn't zoom in and straight out; Esc steps back (after closing an open
   pile/print). `doubleClickZoom` is off (keep it out of the opening's re-enable list). Coordinate readout only with `?debug`.
 - **Soft focus when zoomed in** (`js/map/soft-focus.js`, 2026-12-05; user: "like looking through a camera viewfinder"): at 3× the
@@ -176,11 +193,12 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   `visibility:hidden` at rest so the whole map pays nothing. Off while a pile is open (`html.zoomed:not(:has(.ps.open))`).
   Not a WebGL shader: the map is DOM, not a texture. `?focus` panel: sliders, presets, hold B = before, outlines, Copy settings
   → `FOCUS_DEFAULTS`. Cost measured with GPU: 61 vs 60 fps panning at DPR 1, 55 vs 60 at DPR 2 (fewer `layers` if needed).
-- **Stack to stack at 3×** (2026-12-05, `research/photo-wayfinding.md`): the **trip bar** (`js/map/trip-strip.js`, `nav.trip`, z 800,
-  only `html.zoomed`) — user's pick on `spike/trip-bar.html` ("compact"): a frosted-ink pill top-centre (ink .74 + blur 24, h 47,
-  r 40, no shadow), ‹ ◆ Place ▾ ›, the drop-down lists every stop in photos.json order with "×n" (not "n photos": "taking up
-  space"). **Title case, not all caps**; current stop = soft background (never an underline: "not polished"). A rejected first
-  try lettered the stops across the sheet. Click / ←→ (pile open) → `layers[i].deal()`; Esc closes the menu first.
+- **Stack to stack at 3×** (2026-12-05, `research/photo-wayfinding.md`): the **trip** is the frame's top tablet (frame controls):
+  blank at the whole map, at 3× it changes face to ‹ ◆ Place ▾ › (it was a dark frosted pill, `trip-strip.js`, picked on
+  `spike/trip-bar.html` — its rules still hold). ▾ unrolls an engraved slip listing every stop in photos.json order with "×n"
+  (not "n photos": "taking up space"). **Title case, not all caps**; current stop = soft background (never an underline: "not
+  polished"). A rejected first try lettered the stops across the sheet. Click / ‹ › / ←→ (pile open, no print held up) →
+  `layers[i].deal()`; Esc closes the list first (`.fc-slip-w.list.open`), then gathers the pile, then steps back.
   Opening a pile at 3× **glides** (`glide()` in photos.js: same zoom, ease-in-out, 0.5–1.3 s by distance, clamped to
   maxBounds, drag/zoom cancels; never `flyTo` — it dips the zoom) its spread to the middle, 18 px low. photos.js fires
   `map 'photostop'` {layer|null} on open/gather. `.ps-pile` z 3 > `.ps-stop` z 2: a spread never sits under its own diamond.
@@ -254,7 +272,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - Preloader `#preload`: hand-lettered title + a pencil line = load progress (`track()` in js/site.js). Min 0.9 s; never
   use `img.decode()` (hangs in background tabs); if the tab is hidden, wait for `visibilitychange` before playing.
 - Order (s): border traced from the west 0–1.55 → rivers 1.15 → ridges/hills/deserts hatched 1.6 → names written
-  letter-by-letter (neighbours 1.85, regions 2.3, cities 2.85–3, rest 3.45) → marks 2.9 → today note/controls 4.3–4.7 →
+  letter-by-letter (neighbours 1.85, regions 2.3, cities 2.85–3, rest 3.45) → marks 2.9 → the frame's seals 4.3 (the top tablet 1.3) →
   **photos last**: a pause, then one stack every 0.26 s from 5.4 s in **trip order (photos.json order)**, leader + diamond first, pile drops.
 - Plates = t0 split by layer (`PLATES` in build-tiles.mjs, same order) so they stack to exactly the t0 drawing. When
   the drawing ends, swap canvas→tiles in the **same frame** (a crossfade doubles every line). Tiles are hidden by
