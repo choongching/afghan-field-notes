@@ -67,6 +67,34 @@
      "w": 5807,
      "h": 7742,
      "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/fa6f5888bef0-1600.webp",
+     "thumb": "./local-r2/public/p/fa6f5888bef0-480.webp",
+     "w": 1200,
+     "h": 1600,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/378225f9f6b3-1600.webp",
+     "thumb": "./local-r2/public/p/378225f9f6b3-480.webp",
+     "w": 1200,
+     "h": 1600,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/bbb6c3e2a23a-1600.webp",
+     "thumb": "./local-r2/public/p/bbb6c3e2a23a-480.webp",
+     "w": 1600,
+     "h": 1200,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/6cd3ccaff022-1600.webp",
+     "thumb": "./local-r2/public/p/6cd3ccaff022-480.webp",
+     "w": 1200,
+     "h": 1600,
+     "caption": ""
     }
    ]
   },
@@ -477,8 +505,8 @@
    "place": "Chihil Kand",
    "lon": 73.32,
    "lat": 36.98,
-   "dx": 23,
-   "dy": -54,
+   "dx": 39,
+   "dy": -93,
    "rot": 2,
    "precision": "approx",
    "photos": [
