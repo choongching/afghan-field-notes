@@ -56,7 +56,7 @@ const GROUPS = [
     ['eraseSeconds', 'Rubs the page out in', 0.15, 3, 0.05, 's'], ['afterErase', 'Pause before the map', 0, 3, 0.05, 's'],
   ]],
   ['Camera & paper', [
-    ['drift', 'Camera drift', 0, 3, 0.1], ['push', 'Lean-in', 1, 1.2, 0.005, '×'], ['vignette', 'Vignette', 0, 0.6, 0.01],
+    ['camera', 'Journal camera (tuned on spike/journal-camera.html)', 'check'], ['drift', 'Camera drift (title; the page too when the journal camera is off)', 0, 3, 0.1], ['push', 'Lean-in (journal camera off)', 1, 1.2, 0.005, '×'], ['vignette', 'Vignette', 0, 0.6, 0.01],
   ]],
   ['The map arriving', [
     ['flyFrom', 'Starts at size', 0.1, 1, 0.01, '×'], ['flyTilt', 'Tilt', 0, 50, 1, '°'], ['flySeconds', 'Fly-in time', 0.6, 8, 0.1, 's']

@@ -13,10 +13,8 @@
   /* the journal plays in the space left of the panel; the title and the ink drop are not part of this spike */
   .ov { right: var(--jc-w); }
   .ov-title, .ov-drop, .ov-skip { display: none !important; }
-  .ov-cam { transform-origin: 0 0; will-change: transform; }
+  .ov-cam { will-change: transform; }
   .paper-layer { position: fixed; inset: 0; right: var(--jc-w); pointer-events: none; z-index: 1001; background-repeat: repeat; mix-blend-mode: soft-light; }
-  /* depth of field: the edges of the shot go soft, the line being written stays sharp */
-  .jc-dof { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
   /* guides */
   .jc-guide { position: absolute; z-index: 5; pointer-events: none; display: none; }
   .jc-guides .jc-guide { display: block; }

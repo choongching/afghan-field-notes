@@ -27,6 +27,7 @@ import { TegakiEngine, variationPlugin, taperPlugin, boilPlugin, glowPlugin } fr
 import { createInkDrop } from './ink-drop.js';
 import { buildScribble, measureLine } from './scribble.js';
 import { createPeek } from './overture-peek.js';
+import { createJournalCamera, inkFor } from './journal-camera.js';
 
 export const OVERTURE_DEFAULTS = { // tuned by the user in the writing studio (2026-12-04)
   // the ink drop (js/ink-drop.js): ink covers the screen, a blot of paper opens and spreads, then the title is written.
@@ -62,9 +63,12 @@ export const OVERTURE_DEFAULTS = { // tuned by the user in the writing studio (2
   overlap: 0, // 0 = one letter after another; up to 0.7 = the next letter starts before the last is finished (fluent, quick hand)
   // camera & paper
   drift: 0.2, push: 1.065, vignette: 0.2, // (the paper's grain is the map's sheet, js/map/paper.js)
+  // the journal camera (js/journal-camera.js, picked on spike/journal-camera.html 2026-12-05): close on the entry, moving
+  // down it paragraph by paragraph. On, it replaces the page's drift, pen-follow and lean-in (drift still sways the title).
+  camera: true,
   // the eraser: once the last line has held, the whole page is rubbed out — very fast — and only then the map starts
   eraseSeconds: 0.7, afterErase: 0.8,
-  inkRes: 1, // × the screen's resolution for the writing's canvases (a camera close-up needs more: spike/journal-camera.html)
+  inkRes: 0, // × the screen's resolution for the writing's canvases; 0 = as sharp as the camera's close-up needs
   // the map arriving
   flyFrom: 0.4, flyTilt: 0, flySeconds: 2.8,
 };
@@ -155,6 +159,7 @@ export async function createOverture({ root, stage, settings = {} }) {
   let hand = null; // { piece (buildScribble), M, w, h, dpr, last }
   const drop = createInkDrop(root);
   const peek = createPeek(pageEl, new URL('../img/snow-leopard.webp', import.meta.url).href);
+  const camera = createJournalCamera({ root, cam, pageEl, engines: () => engines, settings: () => S, schedule: () => sched });
   drop.draw(0, 0, S); // covered from the first frame, before the fonts are in
   if (!S.inkDrop) drop.draw(1, 0, S);
 
@@ -183,7 +188,7 @@ export async function createOverture({ root, stage, settings = {} }) {
       const host = el;
       el.textContent = '';
       const engine = new TegakiEngine(host, { text: words.get(el), font, time: 0, pressure: S.pressure, plugins, seed,
-        timing, quality: { smoothing: true, pixelRatio: S.inkRes ?? 1 }, shaper: !!shaper, onChangeTimeline });
+        timing, quality: { smoothing: true, pixelRatio: S.inkRes || (S.camera ? inkFor(camera.options.zoom) : 1) }, shaper: !!shaper, onChangeTimeline });
       return { el: host, engine, dur: engine.duration, last: -1, text: words.get(el) };
     };
     engines = paras.map((p, i) => mk(p, bodyFont, 20 + i));
@@ -258,12 +263,12 @@ export async function createOverture({ root, stage, settings = {} }) {
   function snapshot(host = pageEl, canvases = 'p canvas', lh = S.bodySize * S.lineHeight, target = eraseCanvas, M = 40) {
     const dpr = Math.min(2, devicePixelRatio || 1); // a margin: strokes overhang their boxes
     const prev = host.style.transform; host.style.transform = 'none'; // measure in the box's own (unscaled) space
-    const pr = host.getBoundingClientRect(), W = host.offsetWidth, H = host.offsetHeight;
+    const pr = host.getBoundingClientRect(), W = host.offsetWidth, H = host.offsetHeight, k = pr.width / W || 1; // k: the camera's zoom
     const c = Object.assign(document.createElement('canvas'), { width: Math.ceil((W + 2 * M) * dpr), height: Math.ceil((H + 2 * M) * dpr) });
     const g = c.getContext('2d');
     for (const cv of host.querySelectorAll(canvases)) {
       const r = cv.getBoundingClientRect();
-      if (r.width && r.height) g.drawImage(cv, (r.left - pr.left + M) * dpr, (r.top - pr.top + M) * dpr, r.width * dpr, r.height * dpr);
+      if (r.width && r.height) g.drawImage(cv, ((r.left - pr.left) / k + M) * dpr, ((r.top - pr.top) / k + M) * dpr, (r.width / k) * dpr, (r.height / k) * dpr);
     }
     host.style.transform = prev;
     Object.assign(target, { width: c.width, height: c.height });
@@ -361,10 +366,12 @@ export async function createOverture({ root, stage, settings = {} }) {
     if (inPage) {
       const k = clamp((t - s.pageAt) / (s.handoff - s.pageAt));
       // the pen's height, averaged over the last ~1.5 s: a camera operator following, not a tracker
-      let avg = 0; for (let i = 0; i < 6; i++) avg += penY(t - i * 0.3); avg /= 6;
-      const follow = (pageGeo.h / 2 - avg) * 0.1 * S.drift * pageGeo.fit;
-      const scale = pageGeo.fit * (1 + (S.push - 1) * easeInOut(k));
-      const dx = Math.sin(t * 0.11) * 5 * S.drift, rot = -0.6 + 0.35 * Math.sin(t * 0.05) * S.drift;
+      // (with the journal camera on, the camera does all of this: the page itself only settles)
+      const drift = S.camera ? 0 : S.drift;
+      let avg = 0; if (drift) { for (let i = 0; i < 6; i++) avg += penY(t - i * 0.3); avg /= 6; }
+      const follow = drift ? (pageGeo.h / 2 - avg) * 0.1 * drift * pageGeo.fit : 0;
+      const scale = pageGeo.fit * (1 + (S.camera ? 0 : S.push - 1) * easeInOut(k));
+      const dx = Math.sin(t * 0.11) * 5 * drift, rot = -0.6 + 0.35 * Math.sin(t * 0.05) * drift;
       const settle = easeOut(clamp((t - s.pageAt + 0.2) / 1.2)); // the page eases into place as the first words go down
       pageEl.style.transform = `translate(${dx.toFixed(2)}px, ${(follow + (1 - settle) * 10).toFixed(2)}px) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(3)}deg)`;
       // the eraser: the whole page rubbed out, fast — the map waits for a clean sheet
@@ -373,6 +380,7 @@ export async function createOverture({ root, stage, settings = {} }) {
       pageEl.classList.toggle('erasing', erasing);
       if (erasing) drawErase(clamp((t - s.eraseAt) / s.eraseDur));
     }
+    if (S.camera && inPage) camera.shoot(t); else camera.reset();
     // paper and vignette lift away so the map's own sheet takes over
     const h = clamp((t - s.handoff) / 0.7);
     root.style.setProperty('--ov-bg', (1 - easeInOut(h)).toFixed(3));
@@ -439,6 +447,7 @@ export async function createOverture({ root, stage, settings = {} }) {
     get t() { return clock.t; }, get schedule() { return sched; }, get playing() { return clock.playing; }, get released() { return released; },
     get settings() { return S; },
     get rate() { return clock.rate; }, set rate(v) { clock.rate = v; },
+    camera, // the journal camera (spike/journal-camera.html sets it live)
     get engines() { return engines; }, // each paragraph's writing engine + when it runs (at, speed, holds) — spike/journal-camera.html
     get paragraphs() { return paras.map((p) => words.get(p)); },
     // pace readouts for the panels: letters written per second
