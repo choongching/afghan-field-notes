@@ -5,6 +5,7 @@ import { createGeo } from './map/geo.js';
 import { rng } from './engine.js';
 import { brush } from './map/pencil.js';
 import { addPhotoPrints } from './map/photos.js';
+import { mountTripStrip } from './map/trip-strip.js';
 import { mountAlmanac } from './map/almanac.js';
 import { createOpening } from './map/opening.js';
 import { createOverture } from './overture.js';
@@ -374,6 +375,7 @@ requestAnimationFrame(declutter);
 // photo prints pinned to their places (placeholders until the real trip photos)
 const { stacks } = await stacksReq;
 const stackLayers = addPhotoPrints({ map, geo, stacks, toLatLng: ll, reduced });
+mountTripStrip({ map, layers: stackLayers, el: document.getElementById('trip') }); // zoomed in: stop to stop without stepping back
 
 mountAlmanac(document.getElementById('almanac'));
 { // the title block's rules, pencil-drawn: a light one under the kicker, a heavy pressed one under the title

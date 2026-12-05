@@ -34,6 +34,7 @@
 <link rel="modulepreload" href="./js/engine.js">
 <link rel="modulepreload" href="./js/map/pencil.js">
 <link rel="modulepreload" href="./js/map/photos.js">
+<link rel="modulepreload" href="./js/map/trip-strip.js">
 <link rel="modulepreload" href="./js/map/almanac.js">
 <link rel="modulepreload" href="./js/map/opening.js">
 <link rel="preload" href="./tiles/map.json" as="fetch" crossorigin>
@@ -183,7 +184,12 @@
   .ps { transition: opacity .3s; }
   /* held up close */
   .pp-lightbox { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgb(30 26 20 / 0); transition: background .28s ease; cursor: zoom-out; }
-  .pp-lightbox.on { background: rgb(30 26 20 / .45); }
+  .pp-lightbox.on { background: rgb(30 26 20 / .32); }
+  /* the sheet behind a held print goes slightly out of focus (and greyer), so the eye stays on the photo. The blur is
+     fixed and only its layer fades in: animating the blur radius itself would re-blur the whole screen every frame. */
+  .pp-lightbox::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .32s ease;
+    -webkit-backdrop-filter: blur(5px) saturate(.7); backdrop-filter: blur(5px) saturate(.7); }
+  .pp-lightbox.on::before { opacity: 1; }
   .pp-lightbox[hidden] { display: none; } /* display:grid above would otherwise override [hidden] */
   .pp-held { position: relative; margin: 0; width: min(78vw, 820px); max-width: calc(100vw - 120px); padding: 18px 18px 0; background: #f7f5ef;
     transform: translateY(24px) rotate(var(--r)) scale(.92); opacity: 0; transition: transform .32s cubic-bezier(.2,.7,.2,1), opacity .25s ease;
@@ -297,6 +303,34 @@
     transform: rotate(-2deg); transition: opacity .4s ease .2s, translate .4s ease .2s; white-space: nowrap; }
   html.zoomed .back-note { opacity: .75; translate: 0 0; }
   @media (max-width: 600px) { .back-note { bottom: 22px; font-size: 19px; } }
+  /* zoomed in: the trip, lettered across the head of the sheet (js/map/trip-strip.js) — no bar, no box; a paper halo
+     keeps the names legible over the drawing. Click a stop → the camera glides there and the pile opens. */
+  .trip { position: fixed; z-index: 800; top: 14px; left: 50%; display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 32px);
+    transform: translateX(-50%); opacity: 0; translate: 0 -8px; pointer-events: none; transition: opacity .4s ease, translate .4s ease; }
+  html.zoomed:not(.opening) .trip { opacity: 1; translate: 0 0; pointer-events: auto; transition-delay: .2s; }
+  .trip button { font: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
+  .trip button:focus { outline: none; }
+  .trip button:focus-visible { outline: 1px dashed var(--ink); outline-offset: 3px; }
+  .trip-stops { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+  .trip-stops li { display: flex; align-items: center; }
+  .trip-stops button { position: relative; display: flex; align-items: center; gap: 5px; padding: 4px 1px;
+    font: 12.5px "Architects Daughter", cursive; letter-spacing: .12em; text-transform: uppercase; opacity: .55; transition: opacity .2s;
+    text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
+  .trip-stops button:hover { opacity: .9; }
+  .trip-dia path { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+  .trip-ul { position: absolute; left: 16px; right: 0; bottom: -1px; width: calc(100% - 16px); height: 5px; opacity: 0; transition: opacity .25s; }
+  .here button { opacity: 1; -webkit-text-stroke: .03em currentColor; }
+  .here .trip-dia path { fill: var(--tile); stroke-opacity: .85; }
+  .here .trip-ul { opacity: 1; }
+  .trip-step { display: grid; place-items: center; width: 30px; height: 26px; opacity: .7; transition: opacity .2s, translate .2s; }
+  .trip-step:hover { opacity: 1; }
+  .trip-step.prev:hover { translate: -2px 0; } .trip-step.next:hover { translate: 2px 0; }
+  .trip-step:disabled { opacity: .18; cursor: default; translate: 0 0; }
+  .trip-step svg { overflow: visible; }
+  .trip-stops li[hidden] { display: none; } /* display:flex above would otherwise override [hidden] */
+  .trip-stops li:not([hidden]) ~ li:not([hidden])::before, .trip-stops.more-l::before, .trip-stops.more-r::after {
+    content: ''; width: 16px; margin: 0 7px; border-top: 1.6px dotted var(--ink); opacity: .4; } /* the road between (and on, past the edge) */
+  @media (max-width: 760px) { .trip-stops button { font-size: 11px; letter-spacing: .08em; } }
   @media (max-width: 600px) { .hint { font-size: 20px; bottom: 70px; } }
 
   #map { transform-origin: 50% 50%; }
@@ -333,6 +367,7 @@
 <div id="map" aria-label="Hand-drawn map of Afghanistan. Scroll or pinch to zoom, drag to move." role="application"></div>
 <div class="ui zoom"><button type="button" id="zin" aria-label="Zoom in" title="Lean in">+</button><button type="button" id="zout" aria-label="Zoom out" title="Step back">−</button><button type="button" id="zfit" aria-label="Show whole map" title="Whole map" style="font-size:13px">⤢</button></div>
 <div class="ui hint" id="hint">click, scroll or pinch to lean in — the map reveals more</div>
+<nav class="trip" id="trip" aria-label="Photo stops, in trip order"></nav>
 <div class="ui back-note" aria-hidden="true">double-tap for the whole map →</div>
 <div class="lens" id="lens" aria-hidden="true"><svg width="80" height="80" viewBox="-40 -40 80 80"></svg><span class="lens-tip">click to look closer</span></div>
 <div class="ui readout" id="readout" aria-live="polite"></div>

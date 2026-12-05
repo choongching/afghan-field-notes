@@ -159,6 +159,14 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   `visibility:hidden` at rest so the whole map pays nothing. Off while a pile is open (`html.zoomed:not(:has(.ps.open))`).
   Not a WebGL shader: the map is DOM, not a texture. `?focus` panel: sliders, presets, hold B = before, outlines, Copy settings
   → `FOCUS_DEFAULTS`. Cost measured with GPU: 61 vs 60 fps panning at DPR 1, 55 vs 60 at DPR 2 (fewer `layers` if needed).
+- **Stack to stack at 3×** (2026-12-05, `research/photo-wayfinding.md`): the **trip strip** (`js/map/trip-strip.js`, `nav.trip`,
+  z 800, only `html.zoomed`) letters the stops across the top in photos.json order — no bar/box, paper-halo text-shadow,
+  current = turquoise diamond + brush underline, brush ← →; drops the furthest stops to fit (dotted lead-out). Click / ←→
+  (pile open) → `layers[i].deal()`. Opening a pile at 3× **glides** (`glide()` in photos.js: same zoom, ease-in-out,
+  0.5–1.3 s by distance, clamped to maxBounds, drag/zoom cancels; never `flyTo` — it dips the zoom) its spread to the
+  middle, 18 px low. photos.js fires `map 'photostop'` {layer|null} on open/gather.
+- **Lightbox**: the held print's frame width is the *content* width (18 px padding all round — it was double-counted);
+  the backdrop goes slightly out of focus (`::before` with a fixed `blur(5px) saturate(.7)` fading in by opacity; tint .32).
 - **Click over hover** for revealing content (user rolled back a hover-to-arrange experiment).
 - **Map-unit DOM objects** (things that live on the paper and scale with zoom, like the stacks): a small
   `L.Layer` that sets `L.DomUtil.setTransform(el, latLngToLayerPoint(ll), 2 ** zoom)` on `zoom/viewreset`

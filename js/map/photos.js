@@ -50,6 +50,39 @@ export const safeUrl = (u) => { const t = String(u ?? '').trim(); return /^https
 // near the pile or open it. Real photos can set `thumb` in photos.json; picsum placeholders are resized by URL.
 const thumbOf = (p) => safeUrl(p.thumb) || p.img.replace(/\/(\d+)\/(\d+)(\.jpg)?$/, '/160/120$3');
 
+// Glide the camera sideways, zoom unchanged, until `target` sits at the middle of the screen (+ `offset` css px).
+// Ease-in-out, a little longer for longer trips; clamped to the map's bounds first, so it never bounces back
+// at the edge. Any drag or zoom takes the camera back from it. Reduced motion: a plain jump.
+let glideRaf = 0;
+export function glide(map, target, { reduced = false, offset = [0, 0] } = {}) {
+  cancelAnimationFrame(glideRaf);
+  map.stop();
+  const z = map.getZoom();
+  let c = map.unproject(map.project(target, z).subtract(L.point(offset)), z);
+  if (map.options.maxBounds) c = map._limitCenter(c, z, map.options.maxBounds);
+  const total = map.project(c, z).subtract(map.project(map.getCenter(), z));
+  const dist = Math.hypot(total.x, total.y);
+  if (dist < 2) return Promise.resolve();
+  if (reduced) { map.panTo(c, { animate: false }); return Promise.resolve(); }
+  const dur = Math.min(1300, Math.max(500, 450 + dist * 0.55)); // ms: a neighbour ≈ .6 s, across the sheet ≈ 1.3 s
+  const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2); // ease in, ease out
+  let done = L.point(0, 0), t0 = 0;
+  return new Promise((res) => {
+    const end = () => { map.off('dragstart zoomstart', stop); map.fire('moveend'); res(); };
+    const stop = () => { cancelAnimationFrame(glideRaf); end(); };
+    map.on('dragstart zoomstart', stop);
+    map.fire('movestart');
+    const frame = (now) => {
+      t0 ||= now;
+      const k = ease(Math.min(1, (now - t0) / dur)), want = total.multiplyBy(k).round();
+      map._rawPanBy(want.subtract(done)); done = want;
+      map.fire('move');
+      if (k < 1) glideRaf = requestAnimationFrame(frame); else end();
+    };
+    glideRaf = requestAnimationFrame(frame);
+  });
+}
+
 function spread(sizes, r) {
   const n = sizes.length, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols);
   const cell = [Math.max(...sizes.map((z) => z.w)) + 8, Math.max(...sizes.map((z) => z.h)) + 8]; // room for the biggest print
@@ -153,15 +186,18 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) 
       if (open) open.gather();
       const m = this._map;
       // an opened pile sits above everything on the sheet, the check-in pin included
-      const go = () => { open = this; this._el.classList.add('open'); pane.classList.add('focusing'); pane.style.zIndex = 480; };
-      // at the overview, walk up to the place first
+      const go = () => { open = this; this._el.classList.add('open'); pane.classList.add('focusing'); pane.style.zIndex = 480; m.fire('photostop', { layer: this }); };
+      // at the overview, walk up to the place first; up close, the camera glides over so the spread lands in the
+      // middle (a little below it: the trip strip runs along the top)
       if (m.getZoom() < m.getMaxZoom() - 0.02) {
-        const [x, y] = geo.toMap([this.s.lon, this.s.lat]);
+        const z = m.getMaxZoom();
         m.once('zoomend', go);
-        m.setView(toLatLng(x + this.s.dx * 0.6, y + this.s.dy * 0.6), m.getMaxZoom(), { animate: !reduced });
-      } else go();
+        m.setView(m.unproject(m.project(this.centre(), z).subtract([0, 18]), z), z, { animate: !reduced });
+      } else { go(); glide(m, this.centre(), { reduced, offset: [0, 18] }); }
     },
-    gather() { this._el.classList.remove('open'); if (open === this) { open = null; pane.classList.remove('focusing'); pane.style.zIndex = 460; } },
+    // the middle of the dealt-out spread (the pile's own spot): where the eye goes when it opens
+    centre() { const [x, y] = geo.toMap([this.s.lon, this.s.lat]); return toLatLng(x + this.s.dx, y + this.s.dy); },
+    gather() { this._el.classList.remove('open'); if (open === this) { open = null; pane.classList.remove('focusing'); pane.style.zIndex = 460; this._map.fire('photostop', { layer: null }); } },
   });
 
   const layers = shown.map((s) => new Stack(s).addTo(map));
@@ -205,9 +241,9 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) 
   // the whole photo, as large as the screen allows: portrait stays portrait (no crop)
   function fit(p, img) {
     const a = p.w > 0 && p.h > 0 ? p.w / p.h : 4 / 3;
-    const w = Math.min(innerWidth * 0.78, 820, (innerHeight - 190) * a); // landscape: as wide as before · portrait: as tall as fits
-    img.style.width = `${Math.round(w)}px`; img.style.height = `${Math.round(w / a)}px`;
-    box.querySelector('.pp-held').style.width = `${Math.round(w) + 36}px`;
+    const w = Math.round(Math.min(innerWidth * 0.78, innerWidth - 156, 820, (innerHeight - 190) * a)); // landscape: as wide as before · portrait: as tall as fits
+    img.style.width = `${w}px`; img.style.height = `${Math.round(w / a)}px`;
+    box.querySelector('.pp-held').style.width = `${w}px`; // the content width: the 18 px border is the box's padding, the same on every side
   }
   addEventListener('resize', () => { if (!box.hidden && cur) fit(cur.photos[idx], box.querySelector('img')); });
   const step = (d) => { idx = (idx + d + cur.photos.length) % cur.photos.length; show(); };
