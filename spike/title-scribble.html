@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Title spike — a scribbling hand</title>
+<link rel="stylesheet" href="../css/overture.css">
+<style>
+  :root { --paper: #ebe7dd; --ink: #37332e; --w: 340px; }
+  html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; font: 13px/1.35 system-ui, sans-serif; color: #2b2824; }
+  .stage { position: fixed; left: 0; top: 0; bottom: 0; right: var(--w); overflow: hidden; }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--tex-paper) 0 0 / 240px; mix-blend-mode: soft-light; opacity: .18; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the site's Tegaki title, for comparison (same classes as the overture) */
+  .stage .ov-title { color: var(--ink); transform: rotate(-1.2deg); }
+  .stage .ov-title > div { width: max-content; }
+  .panel { position: fixed; right: 0; top: 0; bottom: 0; width: var(--w); overflow-y: auto; box-sizing: border-box; padding: 14px 16px 40px;
+    background: #f6f3ec; border-left: 1px solid #d8d1c2; }
+  .panel h1 { font-size: 15px; margin: 0 0 2px; }
+  .panel p.note { margin: 0 0 12px; color: #6b6358; }
+  .panel h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a8072; margin: 16px 0 6px; }
+  .row { display: grid; grid-template-columns: 112px 1fr 44px; gap: 8px; align-items: center; margin: 3px 0; }
+  .row input[type=range] { width: 100%; }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; color: #6b6358; }
+  .row.chk { grid-template-columns: 112px 1fr; }
+  select, button { font: inherit; }
+  select { width: 100%; padding: 3px; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .btns button { padding: 5px 10px; border: 1px solid #cfc6b5; background: #fff; border-radius: 4px; cursor: pointer; }
+  .btns button.on { background: #37332e; color: #f6f3ec; border-color: #37332e; }
+  .time { display: grid; grid-template-columns: 1fr 64px; gap: 8px; align-items: center; }
+  .time input { width: 100%; }
+  .help { color: #8a8072; font-size: 11.5px; margin: 2px 0 0 0; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><canvas id="ink"></canvas></div>
+<aside class="panel" id="panel">
+  <h1>Title: a scribbling hand</h1>
+  <p class="note">Spike. The same Kalam pen strokes, written by one fast hand, compared with the site today. Space = replay.</p>
+  <div class="btns" id="presets"></div>
+  <div class="btns">
+    <button id="replay">Replay</button>
+    <button id="slow">Slow motion ¼×</button>
+    <button id="loop">Loop</button>
+    <button id="copy">Copy settings</button>
+  </div>
+  <div class="time"><input type="range" id="scrub" min="0" max="1000" value="0"><output id="clock">0.00 s</output></div>
+  <div id="controls"></div>
+</aside>
+<script type="module" src="../js/title-scribble-spike.js"></script>
+</body>
+</html>
