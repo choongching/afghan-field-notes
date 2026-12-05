@@ -68,6 +68,20 @@ DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path;
   on both servers, then PIL `ImageChops.difference` and look at the crops; the "I was here!" note (and the label it
   covers) is the only expected difference between a worktree and the main folder.
 
+## Background music (`scripts/music-check.mjs`)
+```bash
+M=.claude/skills/visual-check/scripts/music-check.mjs
+node $M "http://localhost:5173/index.html" 1 20                          # real click on Skip → music fades in by itself
+CLICKMUSIC=1 node $M "http://localhost:5173/index.html?nooverture" 0 12  # nobody clicked → "Play music?" → press ♪
+```
+Expect `yt: 1` (playing), `at` moving, `vol` rising to 35. Gotchas:
+- **YouTube error 150 in headless** = the headless user agent and/or a `127.0.0.1` origin, not the video: the script
+  sends a normal Chrome UA; use `localhost`. e2e.mjs (default UA, 127.0.0.1) therefore logs `[music] YouTube error 150`
+  — expected, not a failure; e2e never hears the music, so check it with music-check.mjs.
+- Sound needs **real input** (`Input.dispatchMouseEvent`); a JS `.click()` is not user activation.
+- e2e/perf now also load YouTube's API + player 8 s into the overture (external hosts). If a run is flaky on those
+  requests, add `?nomusic` to compare. Measured 2026-12-05: journal frame pacing identical with and without the music.
+
 ## Gotchas met on 2026-12-05
 - **`still=1` = reduced motion** (`reduced` in site.js): glides, the lightbox slide and the zoom are instant. To see or time
   motion, load `?nooverture` (the opening plays, wait ~11 s) or `?nooverture&f=3` (deep link: no opening) — without `still`.

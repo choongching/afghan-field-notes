@@ -1,6 +1,6 @@
 ---
 name: sketch-map
-description: How the hand-drawn Afghanistan sketch map is built and how to change it without breaking its look, its zoom tiers or its coordinate system. Use this whenever the user asks to add, remove, move or restyle anything on the map — places, labels, mountains, hills, rivers, landmarks, doodles, notes, the Wakhan, the route, zoom reveal behaviour, pins, the opening/preloader animation, the photo stacks, the "Afghanistan, today" note — or mentions "the map", "sketch", "pencil", "tiers", "zoom in details", even if they just send a screenshot of the map with a comment.
+description: How the hand-drawn Afghanistan sketch map is built and how to change it without breaking its look, its zoom tiers or its coordinate system. Use this whenever the user asks to add, remove, move or restyle anything on the map — places, labels, mountains, hills, rivers, landmarks, doodles, notes, the Wakhan, the route, zoom reveal behaviour, pins, the opening/preloader animation, the photo stacks, the "Afghanistan, today" note, the background music / ♪ switch — or mentions "the map", "sketch", "pencil", "tiers", "zoom in details", even if they just send a screenshot of the map with a comment.
 ---
 
 # Sketch map — architecture & conventions
@@ -82,6 +82,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 | `js/map/opening.js` | opening scene: reveals 4 baked **plates** (`tiles/intro/*.webp`) on a canvas through brush masks that follow real geometry (`tiles/intro.json` from `introGuides()` in sketch-map.js); `SCHEDULE` = timings |
 | `js/map/checkin-pin.js` | live **"I was here!" margin note** (user's choice over ring/pushpin/pulse/footprints): a bowed red pencil arrow from open paper (74 css px, 8 candidate directions, picks the one whose note covers fewest labels/stacks/diamonds) stopping short of the spot (gap grows with the stop's diamond at zoom), "I was here!" + "5 days ago" at the tail; zoomed adds place + “note”. Re-laid out on zoomend; arrow draws in (dashoffset). Polls `local-r2/public/checkin/latest.json` every 30 s (5 min while it's 404); text via textContent only. Rules: `js/checkin/core.js` |
 | `js/map/paper.js` | **the sheet**: one procedural paper layer (lit tooth + fibres, broad mottle, soft-light) over map, lettering and notes (z 750, under buttons). Stuck to the map with a two-octave "dynamic canvas" so grain stays the same size at 1× and 3× (no shower-door). Knobs `PAPER_DEFAULTS`; `index.html?paper` = sliders (localStorage, ?paper only) + "Copy settings". Why: `research/paper-texture.md` |
+| `js/music.js` + `css/music.css` | **background music** (2026-12-05, from `spike/music.html`): one looping YouTube track (`MUSIC_DEFAULTS`: rubab gsXmKcNalW4 from 0:00, vol 35, fade-in 4 s / out 1.5 s, `ytHidden: true`), a ♪ paper-note switch bottom left (z 800, `#music` in index.html). `mountMusic(root)` → `prepare()` (site.js: 8 s into the overture, idle; not with Data Saver) + `cue()` (when `op-play` is added — the map starts drawing; without the opening, once the map is shown). Sound needs a prior click (Skip counts): clicked → fades in, else the switch invites "Play music?". Off = remembered (`localStorage fieldnotes-music-off`). Stall/error → reload where it was, fade back (≤ 4 tries/min). None with `?still`, `?t=`, `?nomusic`. `window.__music` for tests |
 | `js/map/almanac.js` | "Afghanistan, today" (shown at `scale(.98)` — 2× was "too big", then 1.4 → 30% smaller on 2026-12-05; the hint sits left of centre to clear it): Kabul time (`Asia/Kabul`), date (`Intl`), temperature °C + humidity from Open-Meteo (no key; Kabul coords only). Fixed bottom-right |
 
 ## Rules that keep it working
@@ -110,7 +111,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   reference — caps label, dotted leader, handwritten value; no card, frame or shadow.
 - **General details step aside when zoomed in**: `html.zoomed` is toggled on `zoomanim` (so fades run *with*
   the camera) and on `zoomend`; overlays like `.almanac` / `.hint` fade out under it. New screen-fixed UI
-  should do the same, or it will cover stacks and labels at 3×.
+  should do the same, or it will cover stacks and labels at 3×. (Exception: the ♪ music switch stays, small, bottom left.)
 - **Layer order**: map panes labels 450 · lens 455; the **paper texture** (`.paper-layer`, body, z 750) covers all of that;
   the **photo stacks live ABOVE the paper** in their own body-level layer (`.photo-overlay`, z 760; under `.ui` 800 and the
   lightbox 900) — the user wants prints untouched by the sheet's tooth. Leaflet keeps every pane inside one transformed
@@ -266,7 +267,9 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - **No inline scripts**: both pages have a CSP meta tag (`script-src 'self'`). Page logic lives in `js/site.js` and
   `checkin/checkin.js`. A new external host (e.g. the R2 photo domain) must be added to the CSP `img-src`/`connect-src`,
   or it is silently blocked — check the page still loads fonts/photos/weather after any CSP change.
-- Vendor code is self-hosted with SRI; never add a script from a CDN.
+- Vendor code is self-hosted with SRI; never add a script from a CDN. **One exception** (2026-12-05, the music): YouTube's
+  IFrame API — `script-src https://www.youtube.com` (it loads `iframe_api` + `www-widgetapi.js`, both from there) and
+  `frame-src https://www.youtube-nocookie.com` (the player). It can't be self-hosted (YouTube's terms). Nothing else.
 - Never commit `~/.field-notes`, `local-r2/`, `data/raw/`, `tiles/raw/`; scan staged files for keys before pushing.
 
 ## Typical change → steps
