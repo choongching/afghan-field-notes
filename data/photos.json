@@ -25,6 +25,27 @@
      "w": 5630,
      "h": 7507,
      "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/6660451c787c-1600.webp",
+     "thumb": "./local-r2/public/p/6660451c787c-480.webp",
+     "w": 7679,
+     "h": 5759,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/ccad87f6b016-1600.webp",
+     "thumb": "./local-r2/public/p/ccad87f6b016-480.webp",
+     "w": 1600,
+     "h": 1200,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/f5b152e0d9b4-1600.webp",
+     "thumb": "./local-r2/public/p/f5b152e0d9b4-480.webp",
+     "w": 1600,
+     "h": 1200,
+     "caption": ""
     }
    ]
   },
@@ -71,8 +92,8 @@
   },
   {
    "id": "bamyan",
-   "title": "Bamyan",
-   "place": "Bamyan",
+   "title": "Bamiyan",
+   "place": "Bamiyan",
    "lon": 67.83,
    "lat": 34.82,
    "dx": 0,
@@ -120,6 +141,13 @@
      "thumb": "./local-r2/public/p/4bdf8a041649-480.webp",
      "w": 7621,
      "h": 5716,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/b5db6110fa4f-1600.webp",
+     "thumb": "./local-r2/public/p/b5db6110fa4f-480.webp",
+     "w": 1600,
+     "h": 1200,
      "caption": ""
     }
    ]
@@ -315,40 +343,6 @@
    ]
   },
   {
-   "id": "kabul",
-   "title": "Kabul",
-   "place": "Kabul",
-   "lon": 69.18,
-   "lat": 34.53,
-   "dx": 94,
-   "dy": 39,
-   "rot": 3,
-   "precision": "approx",
-   "photos": [
-    {
-     "img": "./local-r2/public/p/6660451c787c-1600.webp",
-     "thumb": "./local-r2/public/p/6660451c787c-480.webp",
-     "w": 7679,
-     "h": 5759,
-     "caption": ""
-    },
-    {
-     "img": "./local-r2/public/p/ccad87f6b016-1600.webp",
-     "thumb": "./local-r2/public/p/ccad87f6b016-480.webp",
-     "w": 1600,
-     "h": 1200,
-     "caption": ""
-    },
-    {
-     "img": "./local-r2/public/p/f5b152e0d9b4-1600.webp",
-     "thumb": "./local-r2/public/p/f5b152e0d9b4-480.webp",
-     "w": 1600,
-     "h": 1200,
-     "caption": ""
-    }
-   ]
-  },
-  {
    "id": "uch-drag",
    "title": "Uch Drag",
    "place": "Uch Drag",
@@ -371,26 +365,6 @@
      "thumb": "./local-r2/public/p/acdb0ead4330-480.webp",
      "w": 1200,
      "h": 1600,
-     "caption": ""
-    }
-   ]
-  },
-  {
-   "id": "bamiyan",
-   "title": "Bamiyan",
-   "place": "Bamiyan",
-   "lon": 67.83,
-   "lat": 34.82,
-   "dx": -66,
-   "dy": 27,
-   "rot": -3,
-   "precision": "approx",
-   "photos": [
-    {
-     "img": "./local-r2/public/p/b5db6110fa4f-1600.webp",
-     "thumb": "./local-r2/public/p/b5db6110fa4f-480.webp",
-     "w": 1600,
-     "h": 1200,
      "caption": ""
     }
    ]
