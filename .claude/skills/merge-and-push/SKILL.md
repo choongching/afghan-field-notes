@@ -1,6 +1,6 @@
 ---
 name: merge-and-push
-description: Commit, combine branches into main, and push this PUBLIC repo without losing work or leaking anything. Use when the user asks to commit "all these changes", merge or combine branches/worktrees (e.g. the map branch and the overture worktree), asks "any branches not in main?", or says push / ship / "push to main" — especially with "carefully" or "with caution". Covers sorting a dirty tree into commits, backup tags, merging in a separate worktree, verifying the merge line by line, testing the merged result, fast-forwarding main, and the pre-push scan (secrets, forbidden paths, photo metadata).
+description: Commit, combine branches into main, and push this PUBLIC repo without losing work or leaking anything. Use when the user asks to commit "all these changes", merge or combine branches/worktrees (e.g. the map branch and the overture worktree), asks "any branches not in main?" or whether all the pages / spikes / experiments are still kept and saved, or says push / ship / "push to main" — especially with "carefully" or "with caution". Covers sorting a dirty tree into commits, backup tags, merging in a separate worktree, verifying the merge line by line, testing the merged result, fast-forwarding main, and the pre-push scan (secrets, forbidden paths, photo metadata).
 ---
 
 # Merge and push (carefully)
@@ -14,6 +14,20 @@ The repo is public (github.com/choongching/afghan-field-notes). Pushing publishe
   earlier "yes, push" does not cover a later fix. Never `--force`, never rewrite pushed history.
 - Deleting untracked files: first prove they're recoverable (`git hash-object` each and find the blob in
   `git rev-list --all --objects`), or ask.
+
+## "Is everything saved?" (the experiments, the pages, the branches)
+Read-only; answer before offering to do anything:
+```bash
+git ls-files '*.html' | grep -v '^vendor/'              # every page: site, spike/*, story/*, upload/, checkin/
+git ls-files --others --exclude-standard                 # anything never committed
+git fetch -q origin && git status -sb | head -1          # main...origin/main with no [ahead n] = on GitHub
+git branch --no-merged main                              # then for each: on GitHub? what does it hold that main lacks?
+git rev-parse -q --verify origin/<b> || echo local-only; git diff --stat main...<b>; git diff --stat main <b> -- spike/
+```
+Also check the pages' local `src`/`href` still resolve (loops over the html, `[ -e ]` each path) — code moves.
+State on 2026-12-05: 26 pages, all on main and pushed; `feat/photo-wayfinding` = older draft, its spikes on main;
+**`feature/videos` (paused video plan + `tools/video.mjs`) exists only on this laptop** — pushing it would make it
+public, so ask (and run the pre-push scan) before backing it up.
 
 ## 1. Commit a dirty tree (sort, don't dump)
 - `git status --short` + `git diff --stat`; find what's yours vs older uncommitted work. Group by topic into a few

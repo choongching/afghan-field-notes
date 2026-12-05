@@ -229,12 +229,20 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   1× load + one zoom, ~620 on retina — and Cloudflare Pages without a 404.html would answer each with index.html.
 - Photos load eagerly (no `loading="lazy"`): lazy images inside CSS-scaled Leaflet layers never "enter" the viewport.
 
-## Load performance (measured 2026-10-06: slow 4G map-start 13.6 s → 3.8 s; 2.4 MB → ~1 MB)
+## Load performance (measured 2026-10-06: slow 4G map-start 13.6 s → 3.8 s; 2.4 MB → ~1 MB; reworked 2026-12-05 for home + 60 photos)
 - The preloader waits only for map.json, fonts, intro.json, **the outline plate** and the first t0 tiles. The other
   plates start downloading *after* the outline lands and stream in during the opening (opening.js skips a plate until
   its image is complete). If the outline isn't in within `OPENING_BUDGET` (6 s) — or Data Saver is on — no opening: map.
-- Photo prints load **160×120 thumbnails** (`thumbOf`: `thumb` in photos.json, or picsum resized by URL) and only after
-  the preloader (`loadThumbs()`); piles on screen at 3× (or opened) `sharpen()` to the full print (swap on load).
+- **Base tiles wait for the outline plate** (2026-12-05, `holdT0` / `releaseT0()` in site.js): home leans in, so t0 asks
+  for 25 sharper tiles (~250 KB) and they took the outline's bandwidth. They load during the drawing (hidden by
+  `op-drawing`); the canvas→tiles swap at its end waits for them (8 s cap). Released on outline load/error or 6 s.
+- Photo prints load **thumbnails** (`thumbOf`: `thumb` in photos.json = the 480 px WebP for real photos; picsum resized
+  to 160×120 by URL) only after the preloader, in two waves: `loadThumbs(true)` = the top print of each pile (`.pp-top`),
+  then `loadThumbs()` = the ones underneath once the drawing's other plates are in (6 s cap) — all 60 at once (~1.2 MB)
+  slowed the last plates. Piles on screen at 3× (or opened) `sharpen()` to the full print (swap on load).
+- **Reduced motion downloads no story**: the overture's modules, Tegaki, the hand fonts and the outline plate are preloaded
+  with `media="(prefers-reduced-motion: no-preference)"`, and site.js `await import('./overture.js')` only when it plays
+  (slow 4G, reduced motion: 6.70 → 3.98 s, 2.8 → 2.0 MB). A new overture-only module → modulepreload with that `media`.
 - WebP: `alpha_quality=70, method=6` for tiles and plates (alpha was half of every file; visually identical).
 - index.html head: Leaflet **self-hosted** in `vendor/leaflet-1.9.4/` (SRI kept), `modulepreload` for site.js + its
   imports, `preload` for map.json / photos.json / outline plate. New module imported by site.js → add a modulepreload.
