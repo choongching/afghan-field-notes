@@ -113,7 +113,8 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - **General details step aside when zoomed in**: `html.zoomed` is toggled on `zoomanim` (so fades run *with*
   the camera) and on `zoomend`; overlays like `.hint` / `.title-block` fade out under it. New screen-fixed UI
   should do the same, or it will cover stacks and labels at 3× — or live in the frame (the controls stay, in the corners).
-- **The frame** (`js/map/deco-frame.js`, 2026-12-05, user's pick on `spike/frame.html`): one SVG border round the screen (z 790:
+- **The frame** (`js/map/deco-frame.js`, 2026-12-05, user's pick on `spike/frame.html`: option A "Bank note, 1939", tuned thin —
+  13 px band, green wash, rosette blocks, stepped notches, small blank tablet = `FRAME_DEFAULTS`): one SVG border round the screen (z 790:
   over the prints 760 and soft focus 770, under `.ui` 800 and the lightbox 900), masked to the band's shape, with its own copy of
   the paper tiles fixed to the screen. `mountFrame(document)` in site.js adds `html.df-frame`, which moves title block, hint and back note
   inside it (`--df-i`, `--df-t` under the tablet; the controls place themselves on `frameGeometry()`) and insets the soft-focus layers. Hidden
@@ -318,4 +319,5 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 `spike/map-lab.html` renders `drawMap` live (no tiles) with layer toggles, ink colours, "traveller
 flaws" on/off and a seed re-roll — quickest way to judge stroke-level changes at 1×.
 
-More detail (layer list, tiers, label classes): see `references/layers.md`.
+More detail (layer list, tiers, label classes): see `references/layers.md`. Every file's role, tuning flag and spike
+page (the full map that used to sit in CLAUDE.md): `references/files.md`.
