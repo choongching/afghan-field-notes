@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- YouTube: the IFrame API script comes from www.youtube.com (it loads one more script from there), the player itself
+     from youtube-nocookie.com (privacy-enhanced mode). research/background-music.md §6 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Background music — design options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<style>
+  /* Spike: one looping YouTube track behind the map. The real site runs in the frame (overture + opening); the music
+     note is drawn over it here. YouTube's rules (research/background-music.md): the player must be VISIBLE while it
+     plays, at least 200 px tall (16:9 → 356×200), nothing on top of it, never audio-only. So: off = paused + tucked
+     away (only the ♪ switch shows); on = the note with the player opens, then the sound fades in. */
+  :root { --paper: #ebe7dd; --ink: #37332e; --tile: #1aa0b4; --w: 340px; --pw: 356px; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #d9d3c6; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2824; }
+  .stage { position: fixed; left: 0; top: 0; bottom: 0; right: var(--w); display: grid; place-items: center; overflow: hidden; }
+  body.nopanel .stage { right: 0; }
+  .vp { position: relative; width: min(100%, var(--vpw, 100%)); height: 100%; overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); background: var(--paper); }
+  .vp iframe#site { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+  /* ---------------- the music note ---------------- */
+  .music { position: absolute; z-index: 5; left: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+    opacity: 0; translate: 0 10px; pointer-events: none; transition: opacity .8s ease, translate .8s cubic-bezier(.2,.7,.2,1); }
+  .music.shown { opacity: 1; translate: 0 0; pointer-events: auto; }
+  .mcard { position: relative; box-sizing: border-box; transform-origin: 0 100%;
+    transition: opacity .55s ease, translate .55s cubic-bezier(.2,.7,.2,1), scale .55s cubic-bezier(.2,.7,.2,1), visibility 0s linear .55s; }
+  .music:not(.open) .mcard { opacity: 0; visibility: hidden; translate: 0 14px; scale: .94; pointer-events: none; }
+  .music.open .mcard { transition-delay: 0s; }
+  /* hidden player (user's call, 2026-12-05 — against YouTube's developer policies §III.I.9 / required minimum size):
+     the player keeps its full size and keeps playing, but is fully transparent and lets clicks through */
+  .music.ghost .mcard { position: absolute; left: 0; bottom: 0; opacity: 0 !important; visibility: visible !important; pointer-events: none !important; }
+  .pwrap { width: var(--pw); aspect-ratio: 16 / 9; min-height: 200px; background: #1b1a18; overflow: hidden; }
+  .pwrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .cap { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .cap a { color: inherit; opacity: .65; font: 11px system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+  .cap a:hover { opacity: 1; text-decoration: underline; }
+
+  .mtoggle { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 14px 0 12px; border: 0; cursor: pointer; font: inherit; color: var(--ink); }
+  .mtoggle:focus { outline: none; } .mtoggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .mtoggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sw { position: relative; width: 30px; height: 16px; border-radius: 9px; border: 1.4px solid currentColor; box-sizing: border-box; opacity: .75; transition: background .3s; }
+  .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: 50%; background: currentColor; transition: translate .3s cubic-bezier(.3,.7,.3,1); }
+  .music.on .sw { background: var(--tile); border-color: var(--tile); opacity: 1; }
+  .music.on .sw::after { translate: 14px 0; background: #fff; }
+  .ask { display: none; }
+  .music.invite .lbl { display: none; }
+  .music.invite .ask { display: inline; animation: ask 2.6s ease-in-out infinite; }
+  @keyframes ask { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  .music.invite .mtoggle svg { animation: wob 2.6s ease-in-out infinite; }
+  @keyframes wob { 0%, 100% { rotate: 0deg; } 40% { rotate: -10deg; } 60% { rotate: 6deg; } }
+
+  /* A — paper note, taped, pencil caption */
+  .opt-note .mcard { background: #f6f3ea; padding: 10px 10px 8px; rotate: -1.2deg; box-shadow: 0 1px 2px rgb(40 34 26 / .25), 0 10px 26px rgb(40 34 26 / .22); color: var(--ink); }
+  .opt-note .mcard::before { content: ''; position: absolute; left: 50%; top: -10px; width: 86px; height: 20px; margin-left: -43px; rotate: 3deg; background: rgb(214 226 150 / .75);
+    clip-path: polygon(0 12%, 4% 0, 96% 6%, 100% 20%, 97% 50%, 100% 85%, 94% 100%, 5% 94%, 0 70%, 3% 45%); mix-blend-mode: multiply; }
+  .opt-note .cap { margin-top: 5px; } .opt-note .cap b { font: 400 23px/1 "Reenie Beanie", cursive; }
+  .opt-note .mtoggle, .opt-print .mtoggle { background: #f6f3ea; border-radius: 4px; rotate: -1deg; box-shadow: 0 1px 2px rgb(40 34 26 / .25), 0 6px 16px rgb(40 34 26 / .18);
+    font: 15px "Architects Daughter", cursive; }
+  /* B — a photo print like the stacks: white border, caption in the deep bottom margin */
+  .opt-print .mcard { background: #fcfbf7; padding: 9px 9px 0; rotate: 1.4deg; box-shadow: 0 1px 2px rgb(40 34 26 / .3), 0 14px 30px rgb(40 34 26 / .28); color: var(--ink); }
+  .opt-print .cap { height: 36px; align-items: center; } .opt-print .cap b { font: 400 14px "Architects Daughter", cursive; }
+  .opt-print .mtoggle { rotate: .6deg; }
+  /* C — frosted ink, like the trip bar */
+  .opt-pill .mcard { background: rgb(55 51 46 / .84); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #f3efe6; padding: 10px; border-radius: 18px;
+    box-shadow: 0 1px 2px rgb(30 26 20 / .3), 0 12px 30px rgb(30 26 20 / .3); }
+  .opt-pill .pwrap { border-radius: 9px; }
+  .opt-pill .cap { margin: 8px 4px 0; } .opt-pill .cap b { font: 500 13px system-ui, sans-serif; }
+  .opt-pill .mtoggle { height: 44px; border-radius: 22px; padding: 0 16px 0 14px; color: #f3efe6; background: rgb(55 51 46 / .84);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 2px rgb(30 26 20 / .3), 0 10px 24px rgb(30 26 20 / .3); font: 500 13.5px system-ui, sans-serif; }
+
+  /* ---------------- tuning panel ---------------- */
+  .panel { position: fixed; right: 0; top: 0; bottom: 0; width: var(--w); overflow-y: auto; box-sizing: border-box; padding: 14px 16px 40px; background: #f6f3ec; border-left: 1px solid #d8d1c2; }
+  body.nopanel .panel { display: none; }
+  .panel h1 { font-size: 15px; margin: 0 0 2px; }
+  .panel p.note { margin: 0 0 10px; color: #6b6358; }
+  .panel h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a8072; margin: 16px 0 6px; }
+  .row { display: grid; grid-template-columns: 104px 1fr 48px; gap: 8px; align-items: center; margin: 4px 0; }
+  .row.two { grid-template-columns: 104px 1fr; }
+  .row input[type=range] { width: 100%; } .row input[type=text] { width: 100%; box-sizing: border-box; padding: 3px 5px; font: inherit; }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; color: #6b6358; }
+  .seg { display: flex; border: 1px solid #d8d1c2; border-radius: 7px; overflow: hidden; }
+  .seg button { flex: 1; padding: 5px 4px; border: 0; background: #fff; cursor: pointer; font: inherit; font-size: 12px; }
+  .seg button + button { border-left: 1px solid #d8d1c2; }
+  .seg button.on { background: #2b2824; color: #fff; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .btns button { padding: 6px 10px; border: 1px solid #c9c0ae; background: #fff; border-radius: 7px; cursor: pointer; font: inherit; }
+  .btns button.primary { background: #2b2824; color: #fff; border-color: #2b2824; }
+  label.chk { display: flex; gap: 7px; align-items: flex-start; margin: 6px 0; }
+  .status { font: 11.5px/1.6 ui-monospace, Menlo, monospace; background: #fff; border: 1px solid #e2dccf; border-radius: 7px; padding: 6px 8px; }
+  .status b { font-weight: 600; }
+  textarea { width: 100%; height: 110px; box-sizing: border-box; font: 11px ui-monospace, Menlo, monospace; }
+  .hidebtn { position: fixed; z-index: 20; right: calc(var(--w) + 10px); bottom: 12px; padding: 6px 10px; border-radius: 7px; border: 1px solid #c9c0ae; background: #fff; cursor: pointer; font: inherit; }
+  body.nopanel .hidebtn { right: 12px; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="vp" id="vp">
+  <iframe id="site" title="The live map"></iframe>
+  <div class="music" id="music">
+    <div class="mcard">
+      <div class="pwrap"><div id="yt"></div></div>
+      <div class="cap"><b>Rubab from Afghanistan · Suleiman Gharanai</b><a id="ytlink" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>
+    </div>
+    <button class="mtoggle" id="mtoggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 14.2V3.6l8-1.6v10.2"/><circle cx="4.6" cy="14.2" r="1.9"/><circle cx="12.6" cy="12.2" r="1.9"/></svg>
+      <span class="lbl">Music</span><span class="ask">Play music?</span><span class="sw"></span>
+    </button>
+  </div>
+</div></div>
+<aside class="panel" id="panel"></aside>
+<button class="hidebtn" id="hidePanel" type="button">Hide panel</button>
+<script type="module" src="./music.js"></script>
+</body>
+</html>
