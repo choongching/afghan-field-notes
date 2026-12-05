@@ -192,9 +192,10 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) 
     _reset() { const k = 2 ** this._map.getZoom(); L.DomUtil.setTransform(this._el, this._map.latLngToLayerPoint(this._ll), k); this._el.style.setProperty('--s', k); },
     _animate(e) { const k = 2 ** e.zoom; L.DomUtil.setTransform(this._el, this._map._latLngToNewLayerPoint(this._ll, e.zoom, e.center), k); this._el.style.setProperty('--s', k); },
 
-    // thumbnails are fetched on request (the page asks once the opening's own images are in)
-    loadThumbs() {
-      for (const im of this._el.querySelectorAll('.pp img[data-thumb]')) if (!im.getAttribute('src')) im.src = im.dataset.thumb;
+    // thumbnails are fetched on request (the page asks once the opening's own images are in): the top print of every
+    // pile first (topOnly), the ones underneath once the drawing's plates are in — they only peek out at the edges
+    loadThumbs(topOnly = false) {
+      for (const im of this._el.querySelectorAll(`.pp${topOnly ? '.pp-top' : ''} img[data-thumb]`)) if (!im.getAttribute('src')) im.src = im.dataset.thumb;
     },
     // swap the thumbnails for the full prints (once)
     sharpen() {

@@ -457,7 +457,12 @@ if (!overture) {
   preload.classList.add('out');
   setTimeout(() => { preload.hidden = true; }, 600);
 }
-for (const ly of stackLayers) ly.loadThumbs(); // the prints only appear late in the opening: they waited for the sheet
+// the prints only appear late in the opening: they waited for the sheet. The top print of each pile now; the ones
+// underneath (~40 of 60, ~0.8 MB) once the drawing's last plates are in — they used to share the line with them
+for (const ly of stackLayers) ly.loadThumbs(true);
+const plateIn = (im) => new Promise((ok) => { if (im.complete && im.naturalWidth) ok(); else { im.addEventListener('load', ok, { once: true }); im.addEventListener('error', ok, { once: true }); } });
+const platesIn = withOpening ? Promise.race([Promise.all(PLATES.slice(1).map((n) => plateIn(plateImgs[n]))), sleep(6000)]) : Promise.resolve();
+platesIn.then(() => { for (const ly of stackLayers) ly.loadThumbs(); });
 // The "I was here!" check-in note — switched OFF (2026-12-04, the user: "no added value"). The feature is kept, not deleted:
 // checkin/ (private page), js/checkin/core.js, the receiver in tools/dev-server.mjs and js/map/checkin-pin.js all still work.
 // Set SHOW_CHECKIN = true to put the note back on the map (it then polls CHECKIN_URL every 30 s).
