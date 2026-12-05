@@ -1674,6 +1674,20 @@
    "priority": 1
   },
   {
+   "text": "KUNDUZ",
+   "x": 1087.7,
+   "y": 331,
+   "rot": 0.7,
+   "cls": "t-place",
+   "anchor": "middle",
+   "layer": "labels",
+   "reveal": [
+    0,
+    0
+   ],
+   "priority": 1
+  },
+  {
    "text": "HINDU KUSH",
    "x": 1032,
    "y": 508,
@@ -1713,7 +1727,7 @@
    "text": "Registan desert",
    "x": 683.2,
    "y": 1067.6,
-   "rot": 0.7,
+   "rot": 1.9,
    "cls": "t-region t-region--soft",
    "anchor": "start",
    "layer": "labels",
@@ -1783,7 +1797,7 @@
    "text": "IRAN",
    "x": 300,
    "y": 836,
-   "rot": -77.1,
+   "rot": -77.5,
    "cls": "t-country",
    "anchor": "middle",
    "layer": "labels",
@@ -1797,7 +1811,7 @@
    "text": "TURKMENISTAN",
    "x": 500,
    "y": 303,
-   "rot": -11.5,
+   "rot": -12.1,
    "cls": "t-country",
    "anchor": "middle",
    "layer": "labels",
@@ -1811,7 +1825,7 @@
    "text": "UZBEKISTAN",
    "x": 865,
    "y": 204,
-   "rot": -0.1,
+   "rot": -0.3,
    "cls": "t-country",
    "anchor": "middle",
    "layer": "labels",
@@ -1825,7 +1839,7 @@
    "text": "TAJIKISTAN",
    "x": 1155,
    "y": 166,
-   "rot": -0.3,
+   "rot": 0.1,
    "cls": "t-country",
    "anchor": "middle",
    "layer": "labels",
@@ -1853,7 +1867,7 @@
    "text": "PAKISTAN",
    "x": 1125,
    "y": 997,
-   "rot": -37.9,
+   "rot": -37.2,
    "cls": "t-country",
    "anchor": "middle",
    "layer": "labels",
@@ -2580,7 +2594,7 @@
   "t2/2": {
    "nx": 26,
    "ny": 16,
-   "bits": "AAAAAABgAADAMQDA/wCo/wPg3w9AUgDAgAAAAR0AJ3wAGDAAAAAAgBABAHABAMgBACABAA=="
+   "bits": "AAAAAABgAADAMQDA/wCo9wPg3w9AUgDAgAAAAR0AJ3gAGDAAAAAAgBABAHABAMgBACABAA=="
   }
  }
 }
