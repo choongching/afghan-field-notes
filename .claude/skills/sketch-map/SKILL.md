@@ -77,7 +77,8 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 | `js/map/wakhan.js` | Wakhan detail (tier 2): valley line, peaks, passes, lakes, doodles, label placer |
 | `js/map/tiers.js` | `TIERS` (layers per zoom tier + reveal range + baked zooms), `labelRule()` |
 | `index.html` + `js/site.js` | **the whole site** (markup/CSS in index.html; all logic in js/site.js — no inline scripts, CSP): Leaflet `CRS.Simple`, tier fades, live labels, declutter, two-state zoom, `html.zoomed` class |
-| `js/map/photos.js` + `data/photos.json` | photo **stacks** per place (`stacks[].photos[]` = `{img, thumb?, caption}`; deckle-edged prints, map units, scale with zoom): messy pile → hover only loosens → **click** (pile or diamond) deals a tidy grid (zooms to 3× first at the overview) → click a print = lightbox with ←/→ → Esc / map click gathers. Placed via `geo.toMap`; `dx/dy` offset + pencil leader to the stop's turquoise diamond; `precision: hidden` skips a stack. All JSON input is sanitised (`esc`, `num`, `safeUrl`) |
+| `js/map/photos.js` + `data/photos.json` | photo **stacks** per place (`stacks[].photos[]` = `{img, thumb?, caption}`; deckle-edged prints, map units, scale with zoom): messy pile → hover only loosens → **click** (pile or diamond) deals a tidy grid (zooms to 3× first at the overview) → click a print = held up close (a row of scalloped prints, neighbours peeking in; see **Lightbox** below) → Esc / map click gathers. At 3× opening a stack glides it to the middle (`glide()`). Placed via `geo.toMap`; `dx/dy` offset + pencil leader to the stop's turquoise diamond; `precision: hidden` skips a stack. All JSON input is sanitised (`esc`, `num`, `safeUrl`) |
+| `js/map/trip-strip.js` | the **trip bar** at 3×: compact frosted-ink pill ‹ ◆ Place ▾ ›, drop-down of every stop (×n); drives `layers[i].deal()`; listens to `map 'photostop'` (see *Stack to stack at 3×*) |
 | `js/map/opening.js` | opening scene: reveals 4 baked **plates** (`tiles/intro/*.webp`) on a canvas through brush masks that follow real geometry (`tiles/intro.json` from `introGuides()` in sketch-map.js); `SCHEDULE` = timings |
 | `js/map/checkin-pin.js` | live **"I was here!" margin note** (user's choice over ring/pushpin/pulse/footprints): a bowed red pencil arrow from open paper (74 css px, 8 candidate directions, picks the one whose note covers fewest labels/stacks/diamonds) stopping short of the spot (gap grows with the stop's diamond at zoom), "I was here!" + "5 days ago" at the tail; zoomed adds place + “note”. Re-laid out on zoomend; arrow draws in (dashoffset). Polls `local-r2/public/checkin/latest.json` every 30 s (5 min while it's 404); text via textContent only. Rules: `js/checkin/core.js` |
 | `js/map/paper.js` | **the sheet**: one procedural paper layer (lit tooth + fibres, broad mottle, soft-light) over map, lettering and notes (z 750, under buttons). Stuck to the map with a two-octave "dynamic canvas" so grain stays the same size at 1× and 3× (no shower-door). Knobs `PAPER_DEFAULTS`; `index.html?paper` = sliders (localStorage, ?paper only) + "Copy settings". Why: `research/paper-texture.md` |
@@ -117,11 +118,12 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   (`move/zoom/viewreset`), Leaflet's zoom-anim class (`.zoom-anim`) and the overture's fly-in transform on `#map`
   (MutationObserver). Measured drift vs `latLngToContainerPoint`: 0 px after pans/zooms. Side effect: stacks sit above the
   title block and today note (700).
-- **Photo stacks layering**: `.ps-pile` z 1 over its `.pp-lead` z 0; an open pile hides its leader path.
+- **Photo stacks layering**: `.ps-pile` z 3 over its `.ps-stop` diamond z 2 over its `.pp-lead` z 0 (a dealt-out spread used to sit
+  under its own diamond — user: "the pin layer is on top of the photo stacks"); an open pile hides its leader path.
   `.pp-paper` has `isolation: isolate`. Clicked prints: no focus ring (`:focus-visible` only).
 - **Prints keep the photo's shape** (user: "portrait will not be cropped"): `printSize()` in photos.js sizes each print
   from `w/h` in photos.json at the same paper area (placeholders without w/h keep the old 64 × 58); the dealt-out grid uses
-  the biggest print as its cell; the lightbox fits the whole photo to the screen (`fit()`), never `object-fit: cover`.
+  the biggest print as its cell; the lightbox sizes the whole photo to the screen (`layout()` / `G`), never `object-fit: cover`.
 - **Pile placement** (user: stacks were "way too far apart" from their places): `tools/photos.mjs` `placePiles()` picks
   dx/dy near the diamond (~60 map px) avoiding diamonds, other piles and lettering (label boxes from `tiles/map.json`,
   sizes measured at 3×). Re-run `npm run photos` after the labels move. **Kunduz** is a main place (it had no name at all:

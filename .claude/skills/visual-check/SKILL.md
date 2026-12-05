@@ -49,7 +49,7 @@ the run (only the check-in feed `latest.json` may 404) — blank map tiles are n
 ```bash
 E=.claude/skills/visual-check/scripts
 python3 $E/serve.py "$PWD" 5178 &                          # NOT python -m http.server (see below)
-BASE=http://127.0.0.1:5178/ node $E/e2e.mjs map            # 23 checks: opening, finished sheet, zoom area, zoom, photos
+BASE=http://127.0.0.1:5178/ node $E/e2e.mjs map            # 28 checks: opening, finished sheet, zoom area, zoom, photos, trip bar, lightbox row
 BASE=http://127.0.0.1:5178/ node $E/e2e.mjs overture       # 28: intro, Skip appears, title rubbed out, Skip → hand-off, + map
 BASE=http://127.0.0.1:5178/ node $E/e2e.mjs full           # 15: whole story untouched (~85 s): hand-off on its own
 DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path; SHOTS=<scratchpad> saves screenshots
@@ -67,6 +67,18 @@ DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path;
 - **Before/after pixel check** (for "it must look the same" changes): `live.mjs` with `?nooverture&still=1` (+ `&f=3&at=x,y`)
   on both servers, then PIL `ImageChops.difference` and look at the crops; the "I was here!" note (and the label it
   covers) is the only expected difference between a worktree and the main folder.
+
+## Gotchas met on 2026-12-05
+- **`still=1` = reduced motion** (`reduced` in site.js): glides, the lightbox slide and the zoom are instant. To see or time
+  motion, load `?nooverture` (the opening plays, wait ~11 s) or `?nooverture&f=3` (deep link: no opening) — without `still`.
+- **Headless windows are ≥ 500 px wide**: `SIZE=390x844` gives `innerWidth` 500 (the PNG is 500 wide). Phone checks are
+  "narrow", not exactly 390; the spike pages' "phone" preview (a 390 px frame) is the exact one.
+- **Spike pages frame the live site** (`spike/trip-bar.html`, `spike/gallery-peek.html`): they need a server that allows
+  same-origin frames. `tools/dev-server.mjs` (:5174) sends `X-Frame-Options: SAMEORIGIN` (was DENY → the frame stayed
+  blank / `SecurityError` on `contentWindow.__map`); `serve.py` and `python -m http.server` send none. They drive the map
+  through `window.__map` / `window.__stacks` (site.js). A running dev server must be restarted to pick up a header change.
+- A fresh worktree has no `local-r2/`, so real photos 404 there — e2e fails on those requests. When a merge/rebuild only
+  re-orders commits, prove `git diff <tested> <new>` is empty instead of re-testing in the worktree.
 
 ## Load performance
 `node .claude/skills/visual-check/scripts/perf.mjs "http://localhost:5173/?v=N" slow4g|fast` — cold-cache run with

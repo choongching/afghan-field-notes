@@ -32,6 +32,12 @@ Serve with `python3 -m http.server 5173` from the repo root (already the convent
 - Pins will come later; the map is already pin-ready (`geo.toMap/fromMap`, tested).
 - Check-ins: you submit on a private page → the receiver stores the history privately and writes a public `latest.json` No database, no AI in the loop. Public = town-snapped latest by default. **The map no longer shows it** (the "I was here!" note was removed 2026-12-04: no added value); Switched off, not deleted: `SHOW_CHECKIN = false` in `js/site.js` (the page, receiver and `checkin-pin.js` all still work; flip it to bring the note back).
 - Photo stops show **no day numbers, no milestone numbers, no hover tag** (user: "we are not counting the days"). Prints sit above the paper texture and keep their shape (portraits never cropped).
+- **New UI is designed on a spike page first** (all options + knobs + "Copy settings" over the live map), then the user's
+  pick goes into the site — not one guess wired straight in (2026-12-05: a lettered trip strip was rejected that way).
+- At 3× visitors go **stack to stack** with the **trip bar** (compact frosted-ink pill, title case — not all caps —, current
+  stop = background change, never underline, counts as "×n") and opening a stack **glides** it to the middle; the zoom
+  stays two-state. Held up close = a **row of scalloped prints**, neighbours peeking in, no wrap-around.
+- **One photo stop per place** (upload + importer merge same-spot stops: "Bamyan" province = "Bamiyan" town).
 - Photos: real ones go in via `npm run photos` (the user picks which photo goes where; town/valley-level places by default; images local-only in `local-r2/` until R2 hosting). Placeholders (picsum) remain until the first real import.
 
 ## Skills

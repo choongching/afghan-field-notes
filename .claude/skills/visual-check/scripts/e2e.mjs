@@ -111,6 +111,25 @@ async function checkInteraction() {
   await click(pile[0], pile[1]); await sleep(2200);
   check('photos: clicking a pile opens it', (await ev(`document.querySelectorAll('.ps.open').length`)) === 1);
   await shot('pile-open');
+  // the trip bar (js/map/trip-strip.js): shown at 3×, names the open stack
+  const bar = await ev(`({ op: +getComputedStyle(document.getElementById('trip')).opacity, name: document.querySelector('.trip-name')?.textContent, open: document.querySelector('.ps.open .ps-count')?.textContent })`);
+  check('trip bar: shown at 3×, names the open stack', bar.op > 0.9 && bar.open?.startsWith(`${bar.name} ×`), bar);
+  // held up close: a row of prints — the first photo has no peek on its left; → steps; Esc puts it down (the pile stays open)
+  const pr = await ev(`(() => { const r = document.querySelector('.ps.open .pp[data-i="0"]').getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()`);
+  await click(pr[0], pr[1]); await sleep(900);
+  const lb = await ev(`({ open: !document.querySelector('.pp-lightbox').hidden, label: document.querySelector('.pp-lightbox').getAttribute('aria-label'), peeks: [...document.querySelectorAll('.pp-print.peek')].map((f) => +f.dataset.k) })`);
+  check('lightbox: a print held up, nothing peeks left of the first', lb.open && / photo 1 of /.test(lb.label) && lb.peeks.every((k) => k > 0), lb);
+  await shot('lightbox');
+  await key('ArrowRight', 39); await sleep(800);
+  check('lightbox: → slides the next print in', / photo 2 of /.test(await ev(`document.querySelector('.pp-lightbox').getAttribute('aria-label')`)));
+  await key('Escape'); await sleep(600);
+  check('lightbox: Esc puts it down, the pile stays open', await ev(`document.querySelector('.pp-lightbox').hidden && document.querySelectorAll('.ps.open').length === 1`));
+  // the bar's › glides to the next stop and deals its pile out, still at 3×
+  const before = await ev(`document.querySelector('.ps.open .ps-count').textContent`);
+  const nx = await ev(`(() => { const r = document.querySelector('.trip-arr.next').getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()`);
+  await click(nx[0], nx[1]); await sleep(2200);
+  const after = await ev(`({ open: document.querySelector('.ps.open .ps-count')?.textContent, name: document.querySelector('.trip-name').textContent, z: __map.getZoom() - __map.getMaxZoom() })`);
+  check('trip bar: › opens the next stack without zooming out', after.open && after.open !== before && after.open.startsWith(`${after.name} ×`) && Math.abs(after.z) < 0.02, { before, ...after });
   await key('Escape'); await sleep(1200);
   check('photos: Esc gathers the pile', (await ev(`document.querySelectorAll('.ps.open').length`)) === 0);
 }

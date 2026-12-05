@@ -27,6 +27,12 @@ The repo is public (github.com/choongching/afghan-field-notes). Pushing publishe
   town marks, so tiles change with the stops) — separate from code, easy to revert. Since 2026-12-05 the pushed
   `photos.json` points at `./local-r2/public/p/…` (not in git): a fresh clone or a deploy shows empty prints until R2
   hosting (`docs/hosting-plan.md`). Say so before pushing it; nothing deploys from main yet (no Pages, no CI).
+- **Splitting a mixed commit that isn't pushed yet** (e.g. photo data committed with code) — no `rebase -i` here:
+  in a fresh worktree at the commit's parent, `git checkout <commit> -- <code paths>` → commit, `git checkout <commit> --
+  data/photos.json` → commit, then `git cherry-pick <next>^..<tip>`. Prove `git diff <old tip> <new tip>` is empty (same
+  files as what was tested), then fast-forward main to the new tip. Backup-tag the old branch first.
+- **Never bypass git hooks** (`-c core.hooksPath=…`, `--no-verify`): the permission classifier blocks it as undermining
+  oversight, and the hooks are there on purpose. Plain `git commit`.
 - Test **exactly what will be committed** when you held part of the tree back: `git checkout-index -a --prefix=<scratch>/`
   and run `e2e.mjs map` against that folder. Also grep the outgoing diff for local paths
   (`git diff origin/main..main | grep '^+' | grep '/Users/'`) — the scan only looks for the email.
@@ -65,7 +71,7 @@ Stop your test servers (`pkill -f "serve.py <dir> <port>"`); leave the user's (5
 ```bash
 bash .claude/skills/merge-and-push/scripts/prepush-scan.sh            # origin/main..main by default
 git push origin main                                                   # plain push: rejected if it would overwrite
-git fetch -q origin && git rev-parse --short main origin/main          # must match
+git fetch -q origin && git rev-parse --short main && git rev-parse --short origin/main   # must match (--short takes one name)
 ```
 Read every hit before pushing (a "secret" may be the word `token` in a comment). Tell the user what becomes public
 (spikes, research, images) and that backup tags stay local. No CI exists (.github/workflows absent); Cloudflare
