@@ -355,7 +355,7 @@ map.on('dblclick', () => {
 });
 // Esc steps back out — unless a pile is open or a print is held up (those close first)
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || !isIn() || document.querySelector('.ps.open') || document.querySelector('.pp-lightbox:not([hidden])')) return;
+  if (e.key !== 'Escape' || !isIn() || document.querySelector('.ps.open, .trip.menu-open') || document.querySelector('.pp-lightbox:not([hidden])')) return;
   map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced });
 }, true);
 

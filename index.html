@@ -153,7 +153,7 @@
   .photo-overlay { position: fixed; inset: 0; z-index: 760; pointer-events: none; overflow: hidden; }
   .photo-overlay .ps { pointer-events: auto; }
   .photo-overlay.zoom-anim .leaflet-zoom-animated { will-change: transform; transition: transform .25s cubic-bezier(0,0,.25,1); } /* Leaflet's own zoom easing */
-  .ps-pile { position: absolute; left: 0; top: 0; z-index: 1; transform: translate(var(--x), var(--y)); } /* always above its own leader */
+  .ps-pile { position: absolute; left: 0; top: 0; z-index: 3; transform: translate(var(--x), var(--y)); } /* above its own leader AND its diamond (z 2): a dealt-out spread covered by its own diamond was a bug — prints lie on the paper over the place */
   .pp-lead { z-index: 0; }
   .pp-lead path { transition: opacity .3s; }
   .ps.open .pp-lead path { opacity: 0; } /* dealt out: the line into the middle of the spread means nothing; the ring stays */
@@ -303,34 +303,46 @@
     transform: rotate(-2deg); transition: opacity .4s ease .2s, translate .4s ease .2s; white-space: nowrap; }
   html.zoomed .back-note { opacity: .75; translate: 0 0; }
   @media (max-width: 600px) { .back-note { bottom: 22px; font-size: 19px; } }
-  /* zoomed in: the trip, lettered across the head of the sheet (js/map/trip-strip.js) — no bar, no box; a paper halo
-     keeps the names legible over the drawing. Click a stop → the camera glides there and the pile opens. */
-  .trip { position: fixed; z-index: 800; top: 14px; left: 50%; display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 32px);
-    transform: translateX(-50%); opacity: 0; translate: 0 -8px; pointer-events: none; transition: opacity .4s ease, translate .4s ease; }
-  html.zoomed:not(.opening) .trip { opacity: 1; translate: 0 0; pointer-events: auto; transition-delay: .2s; }
-  .trip button { font: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
+  /* zoomed in: the trip bar (js/map/trip-strip.js) — a compact frosted-ink pill at the top: ‹ ◆ PLACE ▾ › with every
+     stop in a drop-down. User's pick on spike/trip-bar.html (2026-12-05: "compact", h 47, r 40, ink at .74 + 24 px glass,
+     no shadow, Architects Daughter). Current stop = a soft background ("no underline, not polished"). */
+  .trip { position: fixed; z-index: 800; top: 19px; left: 50%; height: 47px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 0 6.6px;
+    display: flex; align-items: center; gap: 7.5px; border-radius: 40px; color: #f7f5ef; background: rgb(55 51 46 / .74);
+    -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+    font: 15.5px "Architects Daughter", cursive; letter-spacing: .03em; /* title case, not all caps (user, 2026-12-05) */
+    opacity: 0; translate: -50% -10px; pointer-events: none; transition: opacity .35s ease, translate .35s ease; }
+  html.zoomed:not(.opening) .trip { opacity: 1; translate: -50% 0; pointer-events: auto; transition-delay: .2s; }
+  .trip button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: pointer; }
   .trip button:focus { outline: none; }
-  .trip button:focus-visible { outline: 1px dashed var(--ink); outline-offset: 3px; }
-  .trip-stops { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
-  .trip-stops li { display: flex; align-items: center; }
-  .trip-stops button { position: relative; display: flex; align-items: center; gap: 5px; padding: 4px 1px;
-    font: 12.5px "Architects Daughter", cursive; letter-spacing: .12em; text-transform: uppercase; opacity: .55; transition: opacity .2s;
-    text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
-  .trip-stops button:hover { opacity: .9; }
-  .trip-dia path { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
-  .trip-ul { position: absolute; left: 16px; right: 0; bottom: -1px; width: calc(100% - 16px); height: 5px; opacity: 0; transition: opacity .25s; }
-  .here button { opacity: 1; -webkit-text-stroke: .03em currentColor; }
-  .here .trip-dia path { fill: var(--tile); stroke-opacity: .85; }
-  .here .trip-ul { opacity: 1; }
-  .trip-step { display: grid; place-items: center; width: 30px; height: 26px; opacity: .7; transition: opacity .2s, translate .2s; }
-  .trip-step:hover { opacity: 1; }
-  .trip-step.prev:hover { translate: -2px 0; } .trip-step.next:hover { translate: 2px 0; }
-  .trip-step:disabled { opacity: .18; cursor: default; translate: 0 0; }
-  .trip-step svg { overflow: visible; }
-  .trip-stops li[hidden] { display: none; } /* display:flex above would otherwise override [hidden] */
-  .trip-stops li:not([hidden]) ~ li:not([hidden])::before, .trip-stops.more-l::before, .trip-stops.more-r::after {
-    content: ''; width: 16px; margin: 0 7px; border-top: 1.6px dotted var(--ink); opacity: .4; } /* the road between (and on, past the edge) */
-  @media (max-width: 760px) { .trip-stops button { font-size: 11px; letter-spacing: .08em; } }
+  .trip button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .trip-arr { flex: none; display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: rgb(247 245 239 / .12) !important; transition: background .2s, opacity .2s; }
+  .trip-arr:hover { background: rgb(247 245 239 / .22) !important; }
+  .trip-arr:disabled { opacity: .3; cursor: default; }
+  .trip svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .trip-arr svg { width: 16px; height: 16px; }
+  .trip-dia { flex: none; width: 7px; height: 7px; rotate: 45deg; border: 1.3px solid currentColor; box-sizing: border-box; opacity: .8; }
+  .trip-cur { position: relative; }
+  .trip-cur-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 33px; min-width: 150px; padding: 0 14px !important; border-radius: 34px; white-space: nowrap; transition: background .2s; }
+  .trip-cur-btn:hover, .trip.menu-open .trip-cur-btn { background: rgb(247 245 239 / .09) !important; }
+  .trip-cur-btn .trip-dia, .trip-menu .here .trip-dia { background: var(--tile); border-color: rgb(55 51 46 / .7); opacity: 1; }
+  .trip-cur-btn .chev { width: 11px; height: 11px; opacity: .7; transition: rotate .2s; }
+  .trip.menu-open .chev { rotate: 180deg; }
+  .trip-menu { position: absolute; left: 50%; top: calc(100% + 15px); translate: -50% 0; min-width: 220px; max-height: 60vh; overflow-y: auto; padding: 6px; box-sizing: border-box;
+    background: var(--ink); border-radius: 16px; box-shadow: 0 14px 36px rgb(30 26 20 / .3); display: none; }
+  .trip.menu-open .trip-menu { display: block; }
+  .trip-menu button { display: flex; align-items: center; gap: 7px; width: 100%; height: 38px; padding: 0 11px !important; border-radius: 10px; white-space: nowrap; opacity: .72; transition: opacity .2s, background .2s; }
+  .trip-menu button + button { margin-top: 2px; }
+  .trip-menu button:hover { opacity: 1; background: rgb(247 245 239 / .09) !important; }
+  .trip-menu button.here { opacity: 1; background: rgb(247 245 239 / .16) !important; }
+  /* phones: the pill fills the width (user, 2026-12-05), name centred between the arrows, the list as wide as the name */
+  @media (max-width: 600px) {
+    .trip { left: 12px; right: 12px; max-width: none; translate: 0 -10px; }
+    html.zoomed:not(.opening) .trip { translate: 0 0; }
+    .trip-cur { flex: 1; min-width: 0; }
+    .trip-cur-btn { width: 100%; min-width: 0; }
+    .trip-menu { left: 0; right: 0; translate: 0 0; min-width: 0; }
+  }
+  .trip-n { margin-left: auto; padding-left: 12px; font: .85em system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; opacity: .55; }
   @media (max-width: 600px) { .hint { font-size: 20px; bottom: 70px; } }
 
   #map { transform-origin: 50% 50%; }

@@ -159,12 +159,15 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   `visibility:hidden` at rest so the whole map pays nothing. Off while a pile is open (`html.zoomed:not(:has(.ps.open))`).
   Not a WebGL shader: the map is DOM, not a texture. `?focus` panel: sliders, presets, hold B = before, outlines, Copy settings
   → `FOCUS_DEFAULTS`. Cost measured with GPU: 61 vs 60 fps panning at DPR 1, 55 vs 60 at DPR 2 (fewer `layers` if needed).
-- **Stack to stack at 3×** (2026-12-05, `research/photo-wayfinding.md`): the **trip strip** (`js/map/trip-strip.js`, `nav.trip`,
-  z 800, only `html.zoomed`) letters the stops across the top in photos.json order — no bar/box, paper-halo text-shadow,
-  current = turquoise diamond + brush underline, brush ← →; drops the furthest stops to fit (dotted lead-out). Click / ←→
-  (pile open) → `layers[i].deal()`. Opening a pile at 3× **glides** (`glide()` in photos.js: same zoom, ease-in-out,
-  0.5–1.3 s by distance, clamped to maxBounds, drag/zoom cancels; never `flyTo` — it dips the zoom) its spread to the
-  middle, 18 px low. photos.js fires `map 'photostop'` {layer|null} on open/gather.
+- **Stack to stack at 3×** (2026-12-05, `research/photo-wayfinding.md`): the **trip bar** (`js/map/trip-strip.js`, `nav.trip`, z 800,
+  only `html.zoomed`) — user's pick on `spike/trip-bar.html` ("compact"): a frosted-ink pill top-centre (ink .74 + blur 24, h 47,
+  r 40, no shadow), ‹ ◆ Place ▾ ›, the drop-down lists every stop in photos.json order with "×n" (not "n photos": "taking up
+  space"). **Title case, not all caps**; current stop = soft background (never an underline: "not polished"). A rejected first
+  try lettered the stops across the sheet. Click / ←→ (pile open) → `layers[i].deal()`; Esc closes the menu first.
+  Opening a pile at 3× **glides** (`glide()` in photos.js: same zoom, ease-in-out, 0.5–1.3 s by distance, clamped to
+  maxBounds, drag/zoom cancels; never `flyTo` — it dips the zoom) its spread to the middle, 18 px low. photos.js fires
+  `map 'photostop'` {layer|null} on open/gather. `.ps-pile` z 3 > `.ps-stop` z 2: a spread never sits under its own diamond.
+  New UI goes on a spike page with options + knobs first (`spike/trip-bar.html`, `spike/gallery-peek.html`).
 - **Lightbox**: the held print's frame width is the *content* width (18 px padding all round — it was double-counted);
   the backdrop goes slightly out of focus (`::before` with a fixed `blur(5px) saturate(.7)` fading in by opacity; tint .32).
 - **Click over hover** for revealing content (user rolled back a hover-to-arrange experiment).

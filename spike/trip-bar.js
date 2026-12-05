@@ -13,11 +13,11 @@ const FONTS = {
   amatic: ['Amatic SC', '"Amatic SC", cursive', 700],
   reenie: ['Reenie Beanie', '"Reenie Beanie", cursive', 400],
 };
-const BASE = { layout: 'bar', pos: 'top', show: 'zoomed', bg: INK, chip: TILE, cur: 'chip', sep: 'dots', font: 'ad', fs: 13, ls: 0.12, upper: true,
+const BASE = { layout: 'bar', pos: 'top', show: 'zoomed', bg: INK, chip: TILE, cur: 'chip', sep: 'dots', font: 'ad', fs: 13, ls: 0.12, case: 'title', count: 'times',
   h: 56, r: 28, inset: 32, maxw: 1180, top: 16, sh: 0.6, op: 1, glass: 0, brand: true, arrows: true, dia: true, home: true, border: false, tape: false, gap: 2 };
 const PRESETS = {
   ink: { label: 'Ink pill', note: 'pencil-lead dark, turquoise chip', bg: INK },
-  tile: { label: 'Turquoise pill', note: 'like your reference', bg: TILE, chip: PAPER, font: 'serif', fs: 16, ls: 0, upper: false, sep: 'none', gap: 4 },
+  tile: { label: 'Turquoise pill', note: 'like your reference', bg: TILE, chip: PAPER, font: 'serif', fs: 16, ls: 0, sep: 'none', gap: 4 },
   paper: { label: 'Paper print', note: 'a taped print on the sheet', bg: PAPER, chip: TILE, r: 3, sh: 0.75, tape: true, h: 54 },
   band: { label: 'Full-width band', note: 'edge to edge, slim', bg: INK, r: 0, inset: 0, top: 0, h: 46, sh: 0.35, cur: 'tint', maxw: 4000 },
   compact: { label: 'Compact pill', note: '‹ current ▾ › + list', layout: 'compact', bg: INK, h: 48, r: 24, brand: false, home: false },
@@ -31,6 +31,8 @@ try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
 let preset = saved.preset in PRESETS ? saved.preset : 'ink';
 let o = { ...BASE, ...PRESETS[preset], ...(saved.o || {}) };
 if (!['chip', 'tint'].includes(o.cur)) o.cur = 'tint'; // underline / bold were dropped
+if (!o.case) o.case = 'title'; delete o.upper; // all caps was one of three letter cases now (user: "not FULL CAPS all the way")
+if (!o.count) o.count = 'times';
 let vpMode = saved.vp in VIEWPORTS ? saved.vp : 'desktop';
 let compare = false;
 const save = () => localStorage.setItem(KEY, JSON.stringify({ preset, o, vp: vpMode }));
@@ -72,13 +74,21 @@ const ICON = {
   home: '<svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>',
 };
-function stopBtn(i, withCount) {
+const COUNT_ICON = '<svg class="cnt-ico" viewBox="0 0 14 12" aria-hidden="true"><rect x="3.5" y="1" width="9" height="7.5" rx="1" transform="rotate(6 8 4.75)"/><rect x="1.2" y="3" width="9" height="7.5" rx="1"/></svg>';
+function stopBtn(i, withCount, how = 'times') {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'stop'; b.dataset.i = i;
   const d = document.createElement('i'); d.className = 'dia';
   const n = document.createElement('span'); n.textContent = S[i].s.place || S[i].s.title;
   b.append(d, n);
-  if (withCount) { const c = document.createElement('span'); c.className = 'count'; c.textContent = `${S[i].s.photos.length} photo${S[i].s.photos.length > 1 ? 's' : ''}`; b.append(c); }
+  const k = S[i].s.photos.length;
+  if (withCount && how !== 'none') {
+    const c = document.createElement('span'); c.className = 'count';
+    if (how === 'icon') c.innerHTML = COUNT_ICON;
+    c.append(how === 'times' ? `×${k}` : how === 'words' ? `${k} photo${k > 1 ? 's' : ''}` : `${k}`);
+    b.append(c);
+  }
+  b.setAttribute('aria-label', `${S[i].s.place}, ${k} photo${k > 1 ? 's' : ''}`);
   return b;
 }
 function makeBar(c) {
@@ -87,13 +97,13 @@ function makeBar(c) {
   const f = FONTS[c.font] || FONTS.ad, fg = on(c.bg), dark = lum(c.bg) <= 0.4;
   Object.entries({ '--bg': c.bg, '--fg': fg, '--chip': c.chip, '--chipfg': on(c.chip), '--homebg': dark ? PAPER : INK, '--homefg': dark ? c.bg : PAPER,
     '--h': `${c.h}px`, '--r': `${c.r}px`, '--inset': `${c.inset}px`, '--maxw': `${c.maxw}px`, '--top': `${c.top}px`, '--sh': c.sh, '--op': c.op, '--glass': `${c.glass}px`,
-    '--font': f[1], '--fw': f[2], '--fs': `${c.fs}px`, '--ls': `${c.ls}em`, '--tt': c.upper ? 'uppercase' : 'none', '--gap': `${c.gap}px` })
+    '--font': f[1], '--fw': f[2], '--fs': `${c.fs}px`, '--ls': `${c.ls}em`, '--tt': c.case === 'caps' ? 'uppercase' : 'none', '--fv': c.case === 'small' ? 'small-caps' : 'normal', '--gap': `${c.gap}px` })
     .forEach(([k, v]) => bar.style.setProperty(k, v));
   const arrow = (d) => `<button type="button" class="arr ${d}" aria-label="${d === 'prev' ? 'Previous' : 'Next'} stop">${ICON[d]}</button>`;
   if (c.layout === 'compact') {
     bar.innerHTML = `${arrow('prev')}<div style="position:relative"><button type="button" class="cur-btn" aria-haspopup="true"><i class="dia"></i><span class="cur-name"></span>${ICON.chev}</button><div class="menu"></div></div>${arrow('next')}${c.home ? `<button type="button" class="home">${ICON.home}Whole map</button>` : ''}`;
     const menu = bar.querySelector('.menu');
-    S.forEach((_, i) => menu.append(stopBtn(i, true)));
+    S.forEach((_, i) => menu.append(stopBtn(i, true, c.count)));
   } else {
     bar.innerHTML = `${c.brand ? '<div class="brand"><small>Field notes from</small>Afghanistan</div>' : ''}${c.arrows ? arrow('prev') : ''}<div class="stops"></div>${c.arrows ? arrow('next') : ''}${c.home ? `<button type="button" class="home">${ICON.home}Whole map</button>` : ''}`;
     const stops = bar.querySelector('.stops');
@@ -185,7 +195,7 @@ function panel() {
   g('colour').append(row('Bar', swatches('bg')), row('Current', swatches('chip')), row('Current as', seg('cur', ['chip', 'tint'])),
     range('op', 'Opacity', 0.4, 1, 0.01), range('glass', 'Glass blur', 0, 24, 1, 'px'), range('sh', 'Shadow', 0, 1.5, 0.05));
   g('type').append(row('Font', select('font', Object.fromEntries(Object.entries(FONTS).map(([k, f]) => [k, f[0]])))), range('fs', 'Size', 10, 24, 0.5, 'px'),
-    range('ls', 'Letter spacing', 0, 0.3, 0.01, 'em'), row('Capitals', check('upper')), row('Between stops', select('sep', { none: 'nothing', dots: 'dotted road', line: 'line', slash: 'slash', arrow: 'arrow' })), range('gap', 'Stop gap', 0, 24, 1, 'px'));
+    range('ls', 'Letter spacing', 0, 0.3, 0.01, 'em'), row('Letter case', seg('case', ['title', 'small', 'caps'])), row('Photo count', select('count', { times: '×5', icon: 'icon + 5', num: '5', words: '5 photos', none: 'none' })), row('Between stops', select('sep', { none: 'nothing', dots: 'dotted road', line: 'line', slash: 'slash', arrow: 'arrow' })), range('gap', 'Stop gap', 0, 24, 1, 'px'));
   g('shape').append(range('h', 'Height', 32, 80, 1, 'px'), range('r', 'Corner radius', 0, 40, 1, 'px'), range('inset', 'Side inset', 0, 120, 1, 'px'),
     range('maxw', 'Max width', 480, 1600, 10, 'px'), range('top', 'Edge offset', 0, 60, 1, 'px'));
   g('parts').append(row('Title', check('brand')), row('← → arrows', check('arrows')), row('Diamonds', check('dia')), row('Whole map', check('home')),
