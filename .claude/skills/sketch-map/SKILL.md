@@ -110,18 +110,30 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - **General details step aside when zoomed in**: `html.zoomed` is toggled on `zoomanim` (so fades run *with*
   the camera) and on `zoomend`; overlays like `.almanac` / `.hint` fade out under it. New screen-fixed UI
   should do the same, or it will cover stacks and labels at 3×.
-- **Layer order (map panes)**: labels 450 · lens 455 · photos 460 · check-in 470 · opened pile 480 · **hovered stop 490**
-  (`.leaflet-photos-pane:has(.ps-stop:hover)`, `!important` beats the pane's inline z) so a milestone tag always sits on
-  top. On a photo stop (`stops` passed to `addCheckinPin`) the arrow tip stops short of the diamond.
-- **Photo stacks layering**: `.ps-pile` z 1 over its `.pp-lead` z 0; an open pile hides its leader path and the photos
-  pane goes to z 480 (above the check-in pin, 470). `.pp-paper` has `isolation: isolate`. Clicked prints: no focus
-  ring (`:focus-visible` only). The check-in lettering hides minor labels under it (`.lbl.ci-cover`), never `.heavy` ones.
-- **Milestones** (Out of Eden Walk reference): each stack's exact place has a **plain turquoise diamond** (`diamond()` in
-  photos.js: rhombus, `--tile` fill, thin pencil outline, small offset shadow; radius 5–7.2 by photo count; `.ps-stop`).
-  History: cairns ("3D objects clashing") → girih star ("way too complex") → **simple geometry**. Keep it plain.
-  Hover (or an open pile) enlarges it 1.7× and shows a **paper luggage tag** — "MILESTONE n" (Amatic, red), "place · date",
-  title (Reenie) — counter-scaled by `--s` (= 2^zoom), offset by `--ch` (radius) × 1.7. Numbered in trip order (Day N).
-  Clicking the diamond opens the stop like the pile. Tag = paper object, not a card.
+- **Layer order**: map panes labels 450 · lens 455; the **paper texture** (`.paper-layer`, body, z 750) covers all of that;
+  the **photo stacks live ABOVE the paper** in their own body-level layer (`.photo-overlay`, z 760; under `.ui` 800 and the
+  lightbox 900) — the user wants prints untouched by the sheet's tooth. Leaflet keeps every pane inside one transformed
+  map pane, so `photos.js` creates the 'photos' pane inside `.photo-overlay` and mirrors the map pane's pan offset
+  (`move/zoom/viewreset`), Leaflet's zoom-anim class (`.zoom-anim`) and the overture's fly-in transform on `#map`
+  (MutationObserver). Measured drift vs `latLngToContainerPoint`: 0 px after pans/zooms. Side effect: stacks sit above the
+  title block and today note (700).
+- **Photo stacks layering**: `.ps-pile` z 1 over its `.pp-lead` z 0; an open pile hides its leader path.
+  `.pp-paper` has `isolation: isolate`. Clicked prints: no focus ring (`:focus-visible` only).
+- **Prints keep the photo's shape** (user: "portrait will not be cropped"): `printSize()` in photos.js sizes each print
+  from `w/h` in photos.json at the same paper area (placeholders without w/h keep the old 64 × 58); the dealt-out grid uses
+  the biggest print as its cell; the lightbox fits the whole photo to the screen (`fit()`), never `object-fit: cover`.
+- **Pile placement** (user: stacks were "way too far apart" from their places): `tools/photos.mjs` `placePiles()` picks
+  dx/dy near the diamond (~60 map px) avoiding diamonds, other piles and lettering (label boxes from `tiles/map.json`,
+  sizes measured at 3×). Re-run `npm run photos` after the labels move. **Kunduz** is a main place (it had no name at all:
+  the towns layer skipped "Kondoz" as major but PLACES lacked it); lettered centred below (`LABEL_LEFT`); at 1× MAZAR-I
+  SHARIF's name runs over Kunduz, so KUNDUZ shows from the zoom-in on.
+- **Stop marker**: each stack's exact place has a **plain turquoise diamond** (`diamond()` in photos.js: rhombus, `--tile`
+  fill, thin pencil outline, small offset shadow; radius 5–7.2 by photo count; `.ps-stop`). History: cairns ("3D objects
+  clashing") → girih star ("way too complex") → **simple geometry**. Keep it plain. Hover (or an open pile) enlarges it
+  1.7×; clicking it opens the stop like the pile. **No tooltip/tag, no milestone numbers, no "Day N"** — the user removed
+  them ("we are not counting the days"; "no 'milestone' details tooltips"). The lightbox caption line is place (— title).
+- **No "I was here!" note on the map** (removed 2026-12-04: "no added value"). Switched off, NOT deleted (user's call):
+  `SHOW_CHECKIN = false` in site.js; true loads `js/map/checkin-pin.js` (dynamic import) as before.
 - **One marker per place**: `build-tiles.mjs` reads `data/photos.json` and passes `stops` to `drawMap` (and the Wakhan);
   places/towns/passes within 0.12° of a stop draw no cross/ring/pass mark — the diamond is the marker (rebuild after adding
   stops). Skipped marks are still generated (same random draws, same label blocks) so labels don't shift. Place and town
@@ -176,10 +188,10 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - WebP: `alpha_quality=70, method=6` for tiles and plates (alpha was half of every file; visually identical).
 - index.html head: Leaflet **self-hosted** in `vendor/leaflet-1.9.4/` (SRI kept), `modulepreload` for site.js + its
   imports, `preload` for map.json / photos.json / outline plate. New module imported by site.js → add a modulepreload.
-- Fonts: no Inter (system-ui for UI); Amatic SC requested with `&text=` (only the title/milestone glyphs).
+- Fonts: no Inter (system-ui for UI); Amatic SC requested with `&text=` (only the title glyphs).
   Using Amatic for new text with other letters → extend that `text=` list or the glyphs fall back.
 - `_headers` (Cloudflare Pages): tiles 1 day + SWR, vendor immutable, js revalidate, checkin no-store.
-- Check-in poll backs off to 5 min while `latest.json` is 404. Measure with `visual-check/scripts/perf.mjs`.
+- Measure with `visual-check/scripts/perf.mjs`.
   (The local python server doesn't compress — Leaflet shows 147 KB there, ~42 KB on Cloudflare.)
 
 ## Opening scene (preloader → drawing → names → notes → photos)
@@ -211,7 +223,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   use `img.decode()` (hangs in background tabs); if the tab is hidden, wait for `visibilitychange` before playing.
 - Order (s): border traced from the west 0–1.55 → rivers 1.15 → ridges/hills/deserts hatched 1.6 → names written
   letter-by-letter (neighbours 1.85, regions 2.3, cities 2.85–3, rest 3.45) → marks 2.9 → today note/controls 4.3–4.7 →
-  **photos last**: a pause, then one stack every 0.26 s from 5.4 s in **trip order (Day N)**, leader + diamond first, pile drops.
+  **photos last**: a pause, then one stack every 0.26 s from 5.4 s in **trip order (photos.json order)**, leader + diamond first, pile drops.
 - Plates = t0 split by layer (`PLATES` in build-tiles.mjs, same order) so they stack to exactly the t0 drawing. When
   the drawing ends, swap canvas→tiles in the **same frame** (a crossfade doubles every line). Tiles are hidden by
   `html.op-drawing` only (not `.opening`, which lasts until the photos land — that hid the map after the drawing), and

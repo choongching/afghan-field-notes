@@ -7,12 +7,10 @@ import { brush } from './map/pencil.js';
 import { addPhotoPrints } from './map/photos.js';
 import { mountAlmanac } from './map/almanac.js';
 import { createOpening } from './map/opening.js';
-import { addCheckinPin } from './map/checkin-pin.js';
 import { createOverture } from './overture.js';
 import { mountPaper } from './map/paper.js';
 import { mountSoftFocus } from './map/soft-focus.js';
 // where the public check-in view lives: locally written by tools/dev-server.mjs; in production the R2 public bucket
-const CHECKIN_URL = './local-r2/public/checkin/latest.json';
 const html = document.documentElement;
 const qs = new URLSearchParams(location.search);
 // the sheet (js/map/paper.js): one paper layer, from the first frame — over the preloader and the whole overture
@@ -399,7 +397,13 @@ if (!overture) {
   setTimeout(() => { preload.hidden = true; }, 600);
 }
 for (const ly of stackLayers) ly.loadThumbs(); // the prints only appear late in the opening: they waited for the sheet
-const startCheckin = () => addCheckinPin({ map, geo, toLatLng: ll, url: CHECKIN_URL, stops: stacks.filter((s) => s.precision !== 'hidden').map((s) => [s.lon, s.lat]) });
+// The "I was here!" check-in note — switched OFF (2026-12-04, the user: "no added value"). The feature is kept, not deleted:
+// checkin/ (private page), js/checkin/core.js, the receiver in tools/dev-server.mjs and js/map/checkin-pin.js all still work.
+// Set SHOW_CHECKIN = true to put the note back on the map (it then polls CHECKIN_URL every 30 s).
+const SHOW_CHECKIN = false;
+const CHECKIN_URL = './local-r2/public/checkin/latest.json';
+const startCheckin = () => SHOW_CHECKIN && import('./map/checkin-pin.js').then(({ addCheckinPin }) =>
+  addCheckinPin({ map, geo, toLatLng: ll, url: CHECKIN_URL, stops: stacks.filter((s) => s.precision !== 'hidden').map((s) => [s.lon, s.lat]) }));
 if (!withOpening) {
   if (overture) { await overture.atHandoff; overture.release(); } // too slow for the drawing: the finished map flies in
   startCheckin();
@@ -429,13 +433,13 @@ async function playOpening() {
     writeEnd = Math.max(writeEnd, t + x.l.text.length * 0.042 + 0.11);
   }));
   // the notes and controls settle onto the finished sheet; then, after a breath, the
-  // photos arrive last — one stack at a time, in the order of the trip (Day 1, Day 2, …)
+  // photos arrive last — one stack at a time, in the order of the trip (photos.json order)
   document.getElementById('titleBlock').style.setProperty('--xd', T(1.7)); // the title goes on right after the outline
   document.getElementById('almanac').style.setProperty('--xd', T(4.3));
   document.querySelector('.zoom').style.setProperty('--xd', T(4.5));
   document.getElementById('hint').style.setProperty('--xd', T(4.7));
-  const PHOTOS_AT = 5.4, PHOTO_GAP = 0.26, day = (ly) => parseInt(String(ly.s.date).replace(/\D+/g, ''), 10) || 99;
-  [...stackLayers].sort((a, b) => day(a) - day(b)).forEach((ly, i) => ly._el.style.setProperty('--xd', T(PHOTOS_AT + i * PHOTO_GAP)));
+  const PHOTOS_AT = 5.4, PHOTO_GAP = 0.26;
+  stackLayers.forEach((ly, i) => ly._el.style.setProperty('--xd', T(PHOTOS_AT + i * PHOTO_GAP)));
   const allEnd = Math.max(writeEnd, 4.7 + 0.9, PHOTOS_AT + stackLayers.length * PHOTO_GAP + 0.8);
 
   html.classList.add('op-play'); // start every scheduled animation now

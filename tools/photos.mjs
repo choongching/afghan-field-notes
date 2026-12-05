@@ -2,9 +2,8 @@
 // Real photos → the map's photo stacks.  `npm run photos` (add `-- --dry` to preview without writing anything).
 //
 // Input: your picks, kept OUTSIDE the repo (the repo is public): ~/.field-notes/photo-picks.json
-//   { "source": "/path/to/the/photo/folder", "tripStart": "2026-10-14",            // tripStart (optional) = Day 1
+//   { "source": "/path/to/the/photo/folder",
 //     "stops": [ { "title": "The empty niche", "place": "Bamiyan",          // place name → its town/valley (default)
-//                  "date": "Day 3",                                          // optional: else from the photos' dates
 //                  "precision": "approx",                                    // approx (town/valley, default) | exact | hidden
 //                  "at": [67.83, 34.82],                                     // optional: explicit lon, lat instead of place
 //                  "dx": -40, "dy": -110, "rot": -4,                         // optional: where the pile sits (map px)
@@ -25,8 +24,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import exifr from 'exifr';
-import { PLACES, PASSES } from '../js/map/sketch-map.js';
-import { PLACES as WAKHAN_PLACES } from '../js/map/wakhan.js';
+import { norm, findPlace, km, nearest } from './places.mjs';
+import { createGeo } from '../js/map/geo.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -37,22 +36,7 @@ const JSON_OUT = path.resolve(arg('json', path.join(ROOT, 'data/photos.json')));
 const SIZES = [480, 1600, 2560]; // long edge: pile prints · lightbox · big screens
 const SNAP_KM = 45; // approx: nearest named place within this distance, else a 0.1° grid
 
-// ---- gazetteer: every place the map knows by name ----
-const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/afghanistan.json')));
-const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[-‐_’'.]/g, ' ').replace(/\s+/g, ' ').trim();
-const GAZ = [];
-const addPlace = (name, lon, lat, kind = 'town') => { if (!GAZ.some((g) => norm(g.name) === norm(name))) GAZ.push({ name, lon, lat, kind }); };
-for (const [name, lon, lat] of PLACES) addPlace(name, lon, lat);
-for (const p of WAKHAN_PLACES) addPlace(p.name, p.at[0], p.at[1], 'wakhan');
-for (const [name, lon, lat] of PASSES) addPlace(name.replace(/\s+[\d,]+ m$/, ''), lon, lat, 'pass');
-for (const c of data.cities) addPlace(c.name, c.at[0], c.at[1]);
-for (const l of data.lakes || []) addPlace(l.name, l.at[0], l.at[1], 'lake');
-// a few sites/aliases people write differently from the data's spelling
-const ALIAS = { bamian: 'Bamiyan', 'mazar i sharif': 'Mazar-i Sharif', mazar: 'Mazar-i Sharif', feyzabad: 'Faizabad', kondoz: 'Kunduz', sarhad: 'Sarhad-e Broghil', 'qala i panja': 'Qala-e Panja', salang: 'Salang Pass' };
-addPlace('Kunduz', 68.86, 36.73); addPlace('Minaret of Jam', 64.516, 34.396, 'site');
-const findPlace = (name) => { const n = ALIAS[norm(name)] ? norm(ALIAS[norm(name)]) : norm(name); return GAZ.find((g) => norm(g.name) === n) || GAZ.find((g) => norm(g.name).startsWith(n)); };
-const km = (a, b) => { const R = 6371, t = Math.PI / 180, dLat = (b[1] - a[1]) * t, dLon = (b[0] - a[0]) * t; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
-const nearest = (ll) => GAZ.map((g) => ({ g, d: km(ll, [g.lon, g.lat]) })).sort((a, b) => a.d - b.d)[0];
+// gazetteer (every place the map knows by name): tools/places.mjs
 
 // ---- read the picks ----
 if (!fs.existsSync(PICKS)) { console.error(`No picks file at ${PICKS} — see the header of tools/photos.mjs for the format.`); process.exit(1); }
@@ -87,22 +71,60 @@ for (const [i, s] of (picks.stops || []).entries()) {
   stops.push({ s, photos, precision, at, place, first, gpsNote: centroid ? `GPS ${km(centroid, at).toFixed(1)} km from the shown spot` : 'no GPS' });
 }
 
-// trip order + "Day N" from the earliest photo (unless the stop says its own date)
+// trip order: by each stop's earliest photo (no day numbers — the diary doesn't count days)
 stops.sort((a, b) => (a.first || Infinity) - (b.first || Infinity));
-const day0 = picks.tripStart ? new Date(`${picks.tripStart}T12:00:00`) : stops.map((t) => t.first).filter(Boolean).sort((a, b) => a - b)[0]; // "tripStart": "2026-10-14" pins Day 1
-const dayOf = (d) => (d && day0 ? `Day ${Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(day0.getFullYear(), day0.getMonth(), day0.getDate())) / 864e5) + 1}` : '');
 
-// keep where each pile was placed before (same id), else a deterministic offset from the id
-let prev = {};
-try { prev = Object.fromEntries(JSON.parse(fs.readFileSync(JSON_OUT)).stacks.map((x) => [x.id, x])); } catch { /* first run */ }
+// ---- where each pile sits: close to its own diamond, on the side with room ----
+// Map px (frame 2000×1300), the same projection the drawing uses. Candidates ring the stop at a few short distances;
+// the cheapest one covers the least of: other stops' diamonds, piles already placed, and the lettering (sizes as
+// measured at 3×, where the piles are looked at). A stop's own "dx/dy/rot" in the picks always wins.
+const META = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tiles/map.json'))); } catch { return { seed: 'marco', labels: [] }; } })();
+const geo = createGeo({ seed: META.seed || 'marco', flaws: true });
+const FRAME = META.frame || { w: 2000, h: 1300 };
+const printBox = (p) => { // same shape rule as js/map/photos.js printSize(): a print keeps its photo's proportions
+  const a = Math.min(2.4, Math.max(0.5, p.w > 0 && p.h > 0 ? p.w / p.h : 57.2 / 39)), A = 57.2 * 39;
+  return [Math.sqrt(A * a) + 6.8, Math.sqrt(A / a) + 19];
+};
+const LABEL_BOXES = (META.labels || []).filter((l) => !l.hide).map((l) => {
+  const place = /t-place/.test(l.cls), cw = place ? 8 : 5.5, h = place ? 11 : 10, w = l.text.length * cw;
+  const x0 = l.anchor === 'middle' ? l.x - w / 2 : l.anchor === 'end' ? l.x - w : l.x;
+  const box = Math.abs(l.rot) > 30 ? [l.x - h, l.y - w / 2, l.x + h, l.y + w / 2] : [x0, l.y - h, x0 + w, l.y + 2]; // steep river names: a tall box
+  box.at = [l.x, l.y]; box.w8 = place ? 10 : /t-town|t-pass/.test(l.cls) ? 2.5 : 0.6; // city names > towns > rivers, notes
+  return box;
+});
+const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+function placePiles(list) {
+  const at = list.map((t) => geo.toMap(t.at));
+  const diamonds = at.map(([x, y]) => [x - 9, y - 9, x + 9, y + 9]);
+  const piles = [];
+  return list.map((t, i) => {
+    const [x, y] = at[i], [pw, ph] = printBox(t.size);
+    let best = null;
+    for (const dist of [44, 56, 70, 86]) {
+      for (let k = 0; k < 16; k++) {
+        const ang = (k / 16) * 2 * Math.PI, dx = Math.cos(ang) * (dist + pw / 4), dy = Math.sin(ang) * (dist + ph / 4);
+        const box = [x + dx - pw / 2 - 4, y + dy - ph / 2 - 4, x + dx + pw / 2 + 4, y + dy + ph / 2 + 4];
+        let cost = dist * 25; // nearer is better…
+        cost += diamonds.reduce((c, d) => c + overlap(box, d) * 40, 0); // …but never on a diamond (its own included)
+        cost += piles.reduce((c, b) => c + overlap(box, b) * 8, 0);
+        // prints may cover a little lettering (they're objects on the sheet) — but never the stop's own name
+        cost += LABEL_BOXES.reduce((c, b) => c + overlap(box, b) * (b.w8 > 1 && Math.hypot(b.at[0] - x, b.at[1] - y) < 40 ? 14 : b.w8), 0);
+        if (box[0] < 0 || box[1] < 0 || box[2] > FRAME.w || box[3] > FRAME.h) cost += 1e6;
+        if (!best || cost < best.cost) best = { cost, dx: Math.round(dx), dy: Math.round(dy), box };
+      }
+    }
+    piles.push(best.box);
+    return best;
+  });
+}
+
 const used = new Set();
 const out = [];
 for (const t of stops) {
   let id = t.s.id || slug(`${t.place || 'stop'}-${t.s.title || ''}`) || 'stop';
   while (used.has(id)) id += '-2';
   used.add(id);
-  const h = parseInt(sha(Buffer.from(id)).slice(0, 6), 16), ang = (h % 360) * Math.PI / 180;
-  const old = prev[id] || {};
+  const h = parseInt(sha(Buffer.from(id)).slice(0, 6), 16);
   const photos = [];
   for (const p of t.photos) {
     const hash = sha(p.buf);
@@ -122,15 +144,20 @@ for (const t of stops) {
     photos.push({ img: `./${rel}/${hash}-1600.webp`, thumb: `./${rel}/${hash}-480.webp`, w, h: hgt, caption: p.caption });
   }
   out.push({
-    id, title: t.s.title || t.place, place: t.place, date: t.s.date || dayOf(t.first),
+    id, title: t.s.title || t.place, place: t.place,
     lon: +t.at[0].toFixed(t.precision === 'exact' ? 4 : 2), lat: +t.at[1].toFixed(t.precision === 'exact' ? 4 : 2),
-    dx: t.s.dx ?? old.dx ?? Math.round(Math.cos(ang) * 110), dy: t.s.dy ?? old.dy ?? Math.round(Math.sin(ang) * 90),
-    rot: t.s.rot ?? old.rot ?? ((h >> 3) % 9) - 4, precision: t.precision, photos,
+    dx: t.s.dx ?? 0, dy: t.s.dy ?? 0, rot: t.s.rot ?? ((h >> 3) % 9) - 4, precision: t.precision, photos,
   });
 }
 
+{ // piles without an explicit dx/dy in the picks: as close to their place as the neighbours allow
+  const free = out.map((s, i) => ({ s, t: stops[i] })).filter(({ t }) => t.s.dx === undefined || t.s.dy === undefined);
+  const spots = placePiles(free.map(({ s }) => ({ at: [s.lon, s.lat], size: s.photos[0] })));
+  free.forEach(({ s }, i) => { s.dx = spots[i].dx; s.dy = spots[i].dy; });
+}
+
 // ---- report ----
-for (const [i, s] of out.entries()) console.log(`${String(i + 1).padStart(2)}. ${s.date.padEnd(7)} ${s.place.padEnd(18)} ${String(s.photos.length).padStart(2)} photo(s)  ${s.precision.padEnd(6)} [${s.lon}, ${s.lat}]  ${stops[i].gpsNote}  — ${s.title}`);
+for (const [i, s] of out.entries()) console.log(`${String(i + 1).padStart(2)}. ${s.place.padEnd(18)} ${String(s.photos.length).padStart(2)} photo(s)  ${s.precision.padEnd(6)} [${s.lon}, ${s.lat}]  ${stops[i].gpsNote}  — ${s.title}`);
 if (problems.length) { console.log('\nNeeds a look:'); for (const p of problems) console.log(`  - ${p}`); }
 if (DRY) { console.log('\n(dry run — nothing written)'); process.exit(problems.length ? 1 : 0); }
 const note = 'Photo stacks pinned to the sketch map, one per place. GENERATED by tools/photos.mjs from ~/.field-notes/photo-picks.json — edit the picks and re-run (npm run photos). lon/lat: town/valley for approx, GPS for exact; dx/dy = where the stack sits relative to the spot, in map px (frame 2000x1300). precision: exact | approx | hidden.';

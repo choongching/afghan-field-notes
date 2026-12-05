@@ -19,10 +19,8 @@ but every place sits where it really is.
   along the rivers, and the Wakhan Corridor in detail.
   - **To zoom in:** click (the cursor is a pencil magnifier), scroll or pinch.
   - **To zoom out:** double-tap, Esc, or the buttons.
-- **Photo stops.** A turquoise diamond marks each place, numbered as milestones in trip order.
-  - **Hover a stop:** a paper tag shows the place, the day and a title.
+- **Photo stops.** A turquoise diamond marks each place. The prints lie on top of the paper and keep each photo's own shape.
   - **Click a stop:** the stack of deckle-edged prints spreads out. Click a print to hold it up close, and use ← / → to flip through.
-- **"I was here!"** A red pencil arrow and note point at the latest check-in. The open page picks up a new check-in within 30 seconds.
 - **"Afghanistan, today."** A hand-lettered legend showing Kabul time, the date, temperature and humidity (from Open-Meteo).
 - **Hand-drawn landmarks.** The Bamiyan cliff and its empty niches, the Minaret of Jam, the Herat citadel, Kabul's
   walled hills, the Blue Mosque, Band-e Amir, and a Marco Polo sheep skull in the Pamirs.
@@ -33,11 +31,13 @@ Requires Node 18 or newer. Rebuilding the map also needs Python 3 with Pillow.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5174/  (map)   ·   http://localhost:5174/checkin/  (check-in page)
+npm run dev          # http://localhost:5174/  (map)  ·  /checkin/  (check-in page)  ·  /upload/  (add photos)
 npm test             # coordinate round-trip + check-in guardrail tests
 ```
 
-`npm run dev` serves the site and a **local stand-in for the check-in receiver**. It is reachable from this computer only.
+`npm run dev` serves the site, a **local stand-in for the check-in receiver** and the **photo upload page**. It is reachable from this computer only.
+On `/upload/` you choose photos, pick a place the map knows and write captions. Originals stay private in `~/.field-notes/originals/`;
+the page then makes metadata-free WebP prints (`local-r2/public/p/`), updates `data/photos.json` and redraws the map tiles in the background.
 
 The map tiles in `tiles/` are pre-built. After changing anything under `js/map/`, rebuild them:
 
@@ -116,6 +116,7 @@ flowchart LR
 | `js/map/` | Drawing (`sketch-map.js`, `pencil.js`, `wakhan.js`, `relief.js`), coordinates (`geo.js`), zoom tiers (`tiers.js`), opening (`opening.js`), photo stops (`photos.js`), check-in note (`checkin-pin.js`), today legend (`almanac.js`) |
 | `data/photos.json` | The photo stops: place, coordinates, day, title, photos (placeholders for now) |
 | `checkin/` | The private check-in page (place name, coordinates or a Google Maps link → pin → submit) |
+| `upload/` | The private photo upload page (photos → place → captions → on the map), served by `npm run dev` |
 | `js/checkin/core.js` | Check-in rules and guardrails, shared by every receiver |
 | `tools/` | Data and tile builders, and the local dev server |
 | `docs/` | Plans: hosting, zoom, pin-drop. `research/` has the geography notes |

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&display=swap" rel="stylesheet">
-<!-- Amatic SC only letters the title block and milestone tags: ask for just those glyphs (~5× smaller) -->
+<!-- Amatic SC only letters the title block: ask for just those glyphs (~5× smaller) -->
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap&text=FIELDNOTSRMAGHfieldnotsrmagh%200123456789" rel="stylesheet">
 <link rel="stylesheet" href="./css/overture.css">
 <link rel="stylesheet" href="./vendor/leaflet-1.9.4/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
@@ -36,7 +36,6 @@
 <link rel="modulepreload" href="./js/map/photos.js">
 <link rel="modulepreload" href="./js/map/almanac.js">
 <link rel="modulepreload" href="./js/map/opening.js">
-<link rel="modulepreload" href="./js/map/checkin-pin.js">
 <link rel="preload" href="./tiles/map.json" as="fetch" crossorigin>
 <link rel="preload" href="./data/photos.json" as="fetch" crossorigin>
 <link rel="preload" href="./tiles/intro/outline.webp" as="image" fetchpriority="high">
@@ -137,7 +136,7 @@
   .ps { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
   .pp-lead { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; transition: opacity .3s; }
   .pp-lead path { fill: none; stroke: var(--ink); stroke-opacity: .55; stroke-width: .7; stroke-linecap: round; stroke-dasharray: 3 1.4 5 1.2; }
-  /* the milestone marker: a turquoise diamond on the exact place (map px; scales with the sheet) */
+  /* the stop marker: a turquoise diamond on the exact place (map px; scales with the sheet) */
   .ps-stop { position: absolute; left: calc(-1 * var(--ch) - 3px); top: calc(-1 * var(--ch) - 3px); width: calc(2 * var(--ch) + 6px); height: calc(2 * var(--ch) + 6px);
     padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; }
   .ps-stop svg { position: absolute; left: calc(var(--ch) + 3px); top: calc(var(--ch) + 3px); overflow: visible; transition: transform .28s cubic-bezier(.3,1.6,.5,1); }
@@ -147,22 +146,12 @@
   .stop-tile { fill: var(--tile); }
   .stop-line { fill: none; stroke: var(--ink); stroke-width: .7; stroke-opacity: .8; stroke-linejoin: round; }
   .ps-stop:hover .stop-tile { fill: #12b5cc; }
-  /* the milestone tag: a paper luggage tag tied to the diamond, readable at any zoom (counter-scaled by --s) */
-  .ps-tag { position: absolute; top: calc(-1.7 * var(--ch) - 2px); z-index: 30; pointer-events: none; opacity: 0; transition: opacity .2s ease;
-    display: flex; flex-direction: column; gap: 3px; padding: 7px 11px 8px 20px; background: #f4f1e8; color: var(--ink); white-space: nowrap;
-    clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
-    filter: drop-shadow(.5px 1px .8px rgb(40 30 20 / .3)); }
-  .ps-tag::before { content: ""; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px rgb(55 51 46 / .55); background: var(--paper); }
-  .ps-tag.right { left: calc(var(--ch) * 1.7 + 4px); transform-origin: 0 0; transform: scale(calc(1 / var(--s, 1))) rotate(-2deg); }
-  .ps-tag.left { right: calc(var(--ch) * 1.7 + 4px); transform-origin: 100% 0; transform: scale(calc(1 / var(--s, 1))) rotate(2deg); }
-  .ps-tag b { font: 700 15px/1 "Amatic SC", cursive; letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
-  .tg-where { font: 12px/1.1 "Architects Daughter", cursive; letter-spacing: .04em; }
-  .tg-title { font: 22px/1 "Reenie Beanie", cursive; }
-  .ps:has(.ps-stop:hover) .ps-tag, .ps:has(.ps-stop:focus-visible) .ps-tag, .ps.open .ps-tag { opacity: 1; }
   .ps:has(.ps-stop:hover) { z-index: 12; }
-  /* a milestone being looked at lifts its whole layer above the check-in pin (pane order: labels 450, photos 460,
-     check-in 470, an opened pile 480, a hovered stop 490) */
-  .leaflet-photos-pane:has(.ps-stop:hover) { z-index: 490 !important; }
+  /* the photos' own layer, ABOVE the paper texture (.paper-layer, z 750) so prints never get the sheet's tooth;
+     under the buttons (.ui, 800) and the lightbox (900). js/map/photos.js keeps it moving with the map. */
+  .photo-overlay { position: fixed; inset: 0; z-index: 760; pointer-events: none; overflow: hidden; }
+  .photo-overlay .ps { pointer-events: auto; }
+  .photo-overlay.zoom-anim .leaflet-zoom-animated { will-change: transform; transition: transform .25s cubic-bezier(0,0,.25,1); } /* Leaflet's own zoom easing */
   .ps-pile { position: absolute; left: 0; top: 0; z-index: 1; transform: translate(var(--x), var(--y)); } /* always above its own leader */
   .pp-lead { z-index: 0; }
   .pp-lead path { transition: opacity .3s; }
@@ -176,7 +165,7 @@
   .pp-paper { position: absolute; inset: 0; display: block; background: #f4f1e8; padding: 3.4px 3.4px 0; box-sizing: border-box; isolation: isolate; }
   .pp:focus { outline: none; } /* no browser focus ring on a clicked print… */
   .pp:focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; } /* …but keyboard users still see where they are */
-  .pp-photo { display: block; width: 100%; height: 39px; overflow: hidden; background: #cfc8bb; }
+  .pp-photo { display: block; width: 100%; height: var(--ph, 39px); overflow: hidden; background: #cfc8bb; }
   .pp-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(.93) saturate(.85) sepia(.12); mix-blend-mode: multiply; }
   .pp-cap { display: block; padding-top: 3px; font: 5.4px/1 "Reenie Beanie", cursive; color: var(--ink); white-space: nowrap; overflow: hidden; text-align: left; }
   .pp-tape { position: absolute; left: -11px; top: -32px; width: 22px; height: 6px; z-index: 20; pointer-events: none;
@@ -196,12 +185,12 @@
   .pp-lightbox { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgb(30 26 20 / 0); transition: background .28s ease; cursor: zoom-out; }
   .pp-lightbox.on { background: rgb(30 26 20 / .45); }
   .pp-lightbox[hidden] { display: none; } /* display:grid above would otherwise override [hidden] */
-  .pp-held { position: relative; margin: 0; width: min(78vw, 820px); padding: 18px 18px 0; background: #f7f5ef;
+  .pp-held { position: relative; margin: 0; width: min(78vw, 820px); max-width: calc(100vw - 120px); padding: 18px 18px 0; background: #f7f5ef;
     transform: translateY(24px) rotate(var(--r)) scale(.92); opacity: 0; transition: transform .32s cubic-bezier(.2,.7,.2,1), opacity .25s ease;
     box-shadow: 0 1px 2px rgb(0 0 0 / .25), 0 18px 40px rgb(0 0 0 / .35); }
   .pp-lightbox.on .pp-held { transform: rotate(var(--r)); opacity: 1; }
-  .pp-held img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: contrast(.95) saturate(.9) sepia(.08); }
-  .pp-held figcaption { display: flex; gap: 14px; align-items: baseline; padding: 12px 2px 16px; font: 30px/1.1 "Reenie Beanie", cursive; color: var(--ink); }
+  .pp-held img { display: block; max-width: 100%; height: auto; object-fit: contain; background: #e9e5da; filter: contrast(.95) saturate(.9) sepia(.08); }
+  .pp-held figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 12px 2px 16px; font: 30px/1.1 "Reenie Beanie", cursive; color: var(--ink); }
   .pp-held figcaption b { font: 16px "Architects Daughter", cursive; letter-spacing: .08em; white-space: nowrap; }
   .pp-held figcaption .n { margin-left: auto; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; opacity: .5; }
   .pp-nav { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .85); font: 20px system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Add photos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3 29 16 16 29 3 16Z%27 fill=%27%231aa0b4%27 stroke=%27%2337332e%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
+<style>
+  :root { --paper: #ebe7dd; --ink: #37332e; --red: #b8432f; --green: #5f8c4e; --tile: #1aa0b4; --line: rgb(55 51 46 / .35); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body { font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 22px 16px 80px; }
+  h1 { font: 22px "Architects Daughter", cursive; letter-spacing: .22em; text-transform: uppercase; margin: 6px 0 2px; -webkit-text-stroke: .03em currentColor; }
+  h2 { font: 15px "Architects Daughter", cursive; letter-spacing: .18em; text-transform: uppercase; margin: 44px 0 4px; }
+  .rule { display: block; width: 190px; height: 3px; background: var(--ink); opacity: .7; border-radius: 2px; transform: rotate(-.6deg); margin-bottom: 18px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .top a { color: var(--ink); font-size: 14px; opacity: .75; }
+  label, .k { display: block; font: 13px "Architects Daughter", cursive; letter-spacing: .14em; text-transform: uppercase; margin: 18px 0 4px; }
+  input[type=text] { width: 100%; font: 24px/1.2 "Reenie Beanie", cursive; color: var(--ink); background: transparent; border: 0;
+    border-bottom: 1.5px solid var(--line); padding: 4px 2px; outline: none; border-radius: 0; }
+  input:focus { border-bottom-color: var(--ink); }
+  .hint { font: 18px/1.2 "Reenie Beanie", cursive; opacity: .7; margin-top: 4px; }
+  button { font: 600 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: rgb(255 255 255 / .6); border: 1.5px solid var(--ink); border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+  button.primary { background: var(--ink); color: var(--paper); width: 100%; padding: 14px; font-size: 16px; margin-top: 22px; }
+  button.quiet { border-color: var(--line); background: transparent; font-weight: 400; padding: 6px 12px; font-size: 13px; }
+  button.quiet.sure { border-color: var(--red); color: var(--red); }
+  button:disabled { opacity: .45; cursor: default; }
+  .drop { margin-top: 6px; border: 1.5px dashed var(--line); border-radius: 10px; padding: 22px; text-align: center; }
+  .drop.over { border-color: var(--ink); background: rgb(255 255 255 / .4); }
+  .drop p { margin: 8px 0 0; font: 20px/1.2 "Reenie Beanie", cursive; opacity: .7; }
+  .drop input { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-top: 14px; }
+  .card { background: #f4f1e8; padding: 8px 8px 6px; box-shadow: 0 1px 2px rgb(40 30 20 / .25), 0 4px 10px rgb(40 30 20 / .1); position: relative; }
+  .card .ph { height: 150px; display: grid; place-items: center; background: #ddd8cc; overflow: hidden; }
+  .card img { max-width: 100%; max-height: 150px; display: block; } /* the whole photo: portrait stays portrait */
+  .card input { font-size: 21px; margin-top: 4px; }
+  .card .st { font-size: 12px; opacity: .65; margin-top: 3px; min-height: 16px; }
+  .card .st.err { color: var(--red); opacity: 1; }
+  .card .x { position: absolute; top: 2px; right: 2px; width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: 14px; line-height: 1; background: rgb(244 241 232 / .9); border-color: var(--line); }
+  .status { margin-top: 14px; font: 20px/1.25 "Reenie Beanie", cursive; min-height: 24px; white-space: pre-line; }
+  .status.err { color: var(--red); }
+  .status.ok { color: #3d6b3a; }
+  .stops { display: grid; gap: 10px; margin-top: 10px; }
+  .stop { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .stop b { font: 15px "Architects Daughter", cursive; letter-spacing: .06em; }
+  .stop .meta { font-size: 13px; opacity: .65; }
+  .stop .strip { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+  .stop .strip img { height: 54px; display: block; box-shadow: 0 1px 2px rgb(40 30 20 / .3); }
+  .tiles { font-size: 13px; opacity: .75; margin-top: 8px; }
+  .tiles.busy::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--tile); animation: blink 1s infinite alternate; }
+  @keyframes blink { to { opacity: .2; } }
+  .empty { font: 20px "Reenie Beanie", cursive; opacity: .6; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Add photos</h1><a href="/?nooverture" target="_blank" rel="noopener">open the map ↗</a></div><span class="rule"></span>
+
+  <form id="form" autocomplete="off">
+    <label for="place">Place</label>
+    <input type="text" id="place" list="places" placeholder="Kabul" required>
+    <datalist id="places"></datalist>
+    <div class="hint">a town or valley the map knows — the stack sits there, never at a photo's exact spot</div>
+
+    <label for="title">Title <span style="opacity:.6">(optional)</span></label>
+    <input type="text" id="title" placeholder="Babur's Garden" maxlength="60">
+    <div class="hint">same place + same title again = more photos for that stack</div>
+
+    <span class="k">Photos</span>
+    <div class="drop" id="drop">
+      <button type="button" id="pick">Choose photos</button>
+      <input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,image/tiff">
+      <p>or drop them here · JPG, as many as you like</p>
+    </div>
+    <div class="grid" id="grid"></div>
+
+    <button type="submit" class="primary" id="go" disabled>Put on the map</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </form>
+
+  <h2>On the map</h2>
+  <div class="tiles" id="tiles"></div>
+  <div class="stops" id="stops"></div>
+</main>
+<script type="module" src="./upload.js"></script>
+</body>
+</html>

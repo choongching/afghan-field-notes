@@ -32,7 +32,7 @@ const RIDGES = [
 // Named passes (research/afghanistan-topography.md); Khyber approximate.
 export const PASSES = [['Salang Pass 3,878 m', 69.04, 35.31], ['Shibar Pass', 68.26, 34.91], ['Anjuman Pass 4,430 m', 70.01, 36.02], ['Khyber Pass', 71.1, 34.08]];
 
-const LABEL_LEFT = new Set(['Bamiyan']);
+const LABEL_LEFT = new Set(['Bamiyan', 'Kunduz']); // lettered centred below the place: Bamiyan clears Kabul's name, Kunduz clears MAZAR-I SHARIF's at the overview
 
 // Neighbouring countries (lon, lat, rotation) — placed just outside the border, in the shading.
 const NEIGHBOURS = [
@@ -43,6 +43,7 @@ const NEIGHBOURS = [
 export const PLACES = [
   ['Kabul', 69.18, 34.53, true], ['Herat', 62.2, 34.35], ['Mazar-i Sharif', 67.11, 36.71], ['Kandahar', 65.71, 31.61],
   ['Bamiyan', 67.83, 34.82], ['Band-e Amir', 67.2, 34.84, false, 'lake'], ['Jalalabad', 70.45, 34.43], ['Faizabad', 70.58, 37.12],
+  ['Kunduz', 68.87, 36.73], // was left out of both lists (the towns layer skipped "Kondoz" as major) — so it had no name at all
 ];
 
 // ---------- sketched hills & landmarks ----------
