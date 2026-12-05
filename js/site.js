@@ -11,6 +11,7 @@ import { createOpening } from './map/opening.js';
 import { createOverture } from './overture.js';
 import { mountPaper } from './map/paper.js';
 import { mountSoftFocus } from './map/soft-focus.js';
+import { mountFrame } from './map/deco-frame.js';
 import { mountMusic } from './music.js';
 // where the public check-in view lives: locally written by tools/dev-server.mjs; in production the R2 public bucket
 const html = document.documentElement;
@@ -20,6 +21,11 @@ const qs = new URLSearchParams(location.search);
 const paper = mountPaper({ tune: qs.has('paper') });
 // zoomed in, the view's edges go soft like a camera viewfinder (js/map/soft-focus.js; ?focus = tuning panel)
 mountSoftFocus({ tune: qs.has('focus') });
+// the frame (js/map/deco-frame.js): a printed border round the whole screen, after the 1939 afghani note — the user's
+// pick on spike/frame.html. Hidden through the preloader and the handwritten scene; it closes in as the map starts
+// drawing (or is simply there when there is no drawing). The site's notes and buttons sit inside it. ?noframe = none.
+const border = qs.has('noframe') ? null : mountFrame(document);
+paper.ready.then(() => border?.render()); // it carries its own copy of the paper's grain
 // ?still=1 (used by screenshot tooling): no animations — headless Chrome never finishes Leaflet's tile fades
 const still = qs.has('still');
 if (still) html.classList.add('still');
@@ -415,6 +421,7 @@ const startCheckin = () => SHOW_CHECKIN && import('./map/checkin-pin.js').then((
   addCheckinPin({ map, geo, toLatLng: ll, url: CHECKIN_URL, stops: stacks.filter((s) => s.precision !== 'hidden').map((s) => [s.lon, s.lat]) }));
 if (!withOpening) {
   if (overture) { await overture.atHandoff; overture.release(); } // too slow for the drawing: the finished map flies in
+  if (overture) border?.enter(); else border?.show();
   music?.cue(); // no drawing to start with: the switch is there (and the music, if the visitor has clicked)
   startCheckin();
 }
@@ -453,6 +460,7 @@ async function playOpening() {
   const allEnd = Math.max(writeEnd, 4.7 + 0.9, PHOTOS_AT + stackLayers.length * PHOTO_GAP + 0.8);
 
   html.classList.add('op-play'); // start every scheduled animation now
+  if (frozen) border?.show(); else border?.enter(); // the frame closes in round the sheet as the drawing starts
   if (!frozen) music?.cue(); // the map starts drawing itself: the music fades in (user, 2026-12-05)
   const HANDLERS = ['dragging', 'touchZoom', 'boxZoom', 'keyboard']; // (doubleClickZoom stays off: a click leans in)
   HANDLERS.forEach((h) => map[h]?.disable());

@@ -112,6 +112,12 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - **General details step aside when zoomed in**: `html.zoomed` is toggled on `zoomanim` (so fades run *with*
   the camera) and on `zoomend`; overlays like `.almanac` / `.hint` fade out under it. New screen-fixed UI
   should do the same, or it will cover stacks and labels at 3×. (Exception: the ♪ music switch stays, small, bottom left.)
+- **The frame** (`js/map/deco-frame.js`, 2026-12-05, user's pick on `spike/frame.html`): one SVG border round the screen (z 790:
+  over the prints 760 and soft focus 770, under `.ui` 800 and the lightbox 900), masked to the band's shape, with its own copy of
+  the paper tiles fixed to the screen. `mountFrame(document)` in site.js adds `html.df-frame`, which moves title block, today note,
+  zoom buttons, hint, ♪ and the trip bar inside it (`--df-i`, `--df-t` under the tablet) and insets the soft-focus layers. Hidden
+  until `op-play` (closes in with the drawing) or `show()` without an opening. Recipes = rings (rule/hatch/solid/beads/…) +
+  furniture (corner pieces, tablet, mid-side cartouches); tune on the spike (it loads the site with `?noframe`). `?noframe` = none.
 - **Layer order**: map panes labels 450 · lens 455; the **paper texture** (`.paper-layer`, body, z 750) covers all of that;
   the **photo stacks live ABOVE the paper** in their own body-level layer (`.photo-overlay`, z 760; under `.ui` 800 and the
   lightbox 900) — the user wants prints untouched by the sheet's tooth. Leaflet keeps every pane inside one transformed
