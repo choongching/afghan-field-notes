@@ -38,7 +38,7 @@ if (click === '1') {
 for (let s = 0; s < +secs; s += 2.5) { await sleep(2500); console.log(JSON.stringify(await ev(STATE))); }
 if (process.env.SHOT) fs.writeFileSync(process.env.SHOT, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
 if (process.env.CLICKMUSIC) {
-  const r = await ev(`(() => { const b = document.querySelector('.mtoggle').getBoundingClientRect(); return [b.x + b.width/2, b.y + b.height/2]; })()`);
+  const r = await ev(`(() => { const b = document.querySelector('.fc-music').getBoundingClientRect(); return [b.x + b.width/2, b.y + b.height/2]; })()`);
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: r[0], y: r[1], button: 'left', clickCount: 1 });
   console.log('clicked ♪');
   for (let s = 0; s < 10; s += 2.5) { await sleep(2500); console.log(JSON.stringify(await ev(STATE))); }

@@ -89,7 +89,7 @@ function loadCompare() {
 const apply = () => { save(); if (!F) return; Object.assign(F.options, o); F.render(); };
 const zoom = (whole) => {
   if (!W?.__map) return;
-  if (whole) return W.document.getElementById('zfit')?.click();
+  if (whole) return W.document.documentElement.classList.contains('zoomed') && W.__controlDeps?.view(); // the lens seal's action
   const m = W.__map, s = W.__stacks?.[0];
   m.setView(s ? s.centre() : m.getCenter(), m.getMaxZoom());
 };

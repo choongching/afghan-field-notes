@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Frame controls — design options</title>
+<style>
+  /* Spike: where the music switch, the view (zoom) control and the "Afghanistan, today" note live — built into the
+     printed frame and disclosed in steps (rest → noticed → used). The real site runs in the frame; every option is
+     mounted INTO it (js/map/frame-controls.js, the site's own module) and drives the real map, music and stacks. Pick, tweak, Copy settings. */
+  :root { --w: 340px; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #d9d3c6; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2824; }
+  .stage { position: fixed; left: 0; top: 0; bottom: 0; right: var(--w); display: grid; place-items: center; overflow: hidden; }
+  body.nopanel .stage { right: 0; }
+  .vp { position: relative; width: min(100%, var(--vpw, 100%)); height: min(100%, var(--vph, 100%)); overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); background: #ebe7dd; }
+  .vp > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .grid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; align-content: center; gap: 10px 6px; padding: 6px; box-sizing: border-box; overflow-y: auto; }
+  .grid .cell { display: flex; flex-direction: column; gap: 4px; }
+  .grid .view { position: relative; overflow: hidden; background: #ebe7dd; aspect-ratio: 1440 / 860; }
+  .grid .view iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 860px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .grid .cell button { align-self: center; font: 600 11px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+    color: #fff; background: rgb(30 26 20 / .78); border: 0; padding: 5px 9px; border-radius: 5px; cursor: pointer; }
+  .grid .cell button:hover { background: #000; }
+
+  .panel { position: fixed; right: 0; top: 0; bottom: 0; width: var(--w); overflow-y: auto; box-sizing: border-box; padding: 14px 16px 40px; background: #f6f3ec; border-left: 1px solid #d8d1c2; }
+  body.nopanel .panel { display: none; }
+  .panel h1 { font-size: 15px; margin: 0 0 2px; }
+  .panel p.note { margin: 0 0 10px; color: #6b6358; }
+  .panel h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a8072; margin: 16px 0 6px; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .presets button { text-align: left; padding: 7px 8px; border: 1px solid #d8d1c2; background: #fff; border-radius: 7px; cursor: pointer; font: inherit; }
+  .presets button b { display: block; font-size: 12.5px; }
+  .presets button span { display: block; color: #8a8072; font-size: 11px; margin-top: 1px; }
+  .presets button.on { border-color: #2b2824; box-shadow: inset 0 0 0 1px #2b2824; }
+  .how { background: #fff; border: 1px solid #e3dccd; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .how p { margin: 0 0 6px; } .how p:last-child { margin: 0; }
+  .how b { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #8a8072; display: block; }
+  .row { display: grid; grid-template-columns: 112px 1fr 40px; gap: 8px; align-items: center; margin: 4px 0; }
+  .row.two { grid-template-columns: 112px 1fr; }
+  .row input[type=range] { width: 100%; }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; color: #6b6358; }
+  .seg { display: flex; border: 1px solid #d8d1c2; border-radius: 7px; overflow: hidden; }
+  .seg button { flex: 1; padding: 5px 4px; border: 0; background: #fff; cursor: pointer; font: inherit; font-size: 12px; }
+  .seg button + button { border-left: 1px solid #d8d1c2; }
+  .seg button.on { background: #2b2824; color: #fff; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .btns button { padding: 6px 10px; border: 1px solid #c9c0ae; background: #fff; border-radius: 7px; cursor: pointer; font: inherit; }
+  .btns button.primary { background: #2b2824; color: #fff; border-color: #2b2824; }
+  textarea { width: 100%; height: 130px; box-sizing: border-box; font: 11px ui-monospace, Menlo, monospace; }
+  .hidebtn { position: fixed; z-index: 20; right: 12px; top: 10px; padding: 4px 9px; border-radius: 7px; border: 1px solid #c9c0ae; background: #fff; cursor: pointer; font: inherit; font-size: 12px; }
+  body.nopanel .hidebtn { top: 50%; right: 0; border-radius: 7px 0 0 7px; opacity: .55; }
+  body.nopanel .hidebtn:hover { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="vp" id="vp"></div></div>
+<aside class="panel" id="panel"></aside>
+<button class="hidebtn" id="hidePanel" type="button">Hide panel</button>
+<script type="module" src="./frame-controls.js"></script>
+</body>
+</html>

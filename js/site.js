@@ -5,13 +5,13 @@ import { createGeo } from './map/geo.js';
 import { rng } from './engine.js';
 import { brush } from './map/pencil.js';
 import { addPhotoPrints } from './map/photos.js';
-import { mountTripStrip } from './map/trip-strip.js';
 import { mountAlmanac } from './map/almanac.js';
 import { createOpening } from './map/opening.js';
 import { createOverture } from './overture.js';
 import { mountPaper } from './map/paper.js';
 import { mountSoftFocus } from './map/soft-focus.js';
 import { mountFrame } from './map/deco-frame.js';
+import { mountControls } from './map/frame-controls.js';
 import { mountMusic } from './music.js';
 // where the public check-in view lives: locally written by tools/dev-server.mjs; in production the R2 public bucket
 const html = document.documentElement;
@@ -290,11 +290,10 @@ map.getContainer().addEventListener('wheel', (e) => {
 map.on('zoomstart', () => { document.getElementById('hint').style.opacity = 0; });
 addEventListener('resize', () => { const wasIn = isIn(); Z0 = fitZoom(); map.setMinZoom(Z0); map.setMaxZoom(Z0 + Math.log2(MAXF)); map.setZoom(wasIn ? map.getMaxZoom() : Z0, { animate: false }); settled = map.getZoom(); reveal(map.getZoom()); });
 
-// controls
-document.getElementById('zin').onclick = () => map.setZoom(map.getMaxZoom(), { animate: !reduced });
-document.getElementById('zout').onclick = () => map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced });
-document.getElementById('zfit').onclick = () => map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced });
-addEventListener('keydown', (e) => { if (e.key === '0') map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced }); });
+// the view: one control in the frame (the lens seal, js/map/frame-controls.js) — lean in ↔ the whole map; 0 = whole map
+const leanIn = () => map.setZoom(map.getMaxZoom(), { animate: !reduced });
+const wholeMap = () => map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced });
+addEventListener('keydown', (e) => { if (e.key === '0') wholeMap(); });
 
 // ---- affordances: what can be zoomed, and how ----
 // the pencil magnifier cursor (drawn, not the system one), with a paper halo so it reads on graphite too
@@ -339,7 +338,7 @@ const inArea = (cp) => {
 };
 const mapEl = map.getContainer();
 mapEl.addEventListener('pointermove', (e) => {
-  const off = e.target.closest?.('.ps, .ui, .almanac');
+  const off = e.target.closest?.('.ps, .ui, .fc');
   const out = !isIn() && !inArea(map.mouseEventToContainerPoint(e));
   mapEl.classList.toggle('out-of-area', out);
   if (isIn() || off || out || e.pointerType !== 'mouse') { lens.classList.remove('on'); return; }
@@ -368,7 +367,7 @@ map.on('dblclick', () => {
 });
 // Esc steps back out — unless a pile is open or a print is held up (those close first)
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || !isIn() || document.querySelector('.ps.open, .trip.menu-open') || document.querySelector('.pp-lightbox:not([hidden])')) return;
+  if (e.key !== 'Escape' || !isIn() || document.querySelector('.ps.open, .fc-slip-w.list.open') || document.querySelector('.pp-lightbox:not([hidden])')) return;
   map.setView(bounds.getCenter(), map.getMinZoom(), { animate: !reduced });
 }, true);
 
@@ -388,9 +387,15 @@ requestAnimationFrame(declutter);
 // photo prints pinned to their places (placeholders until the real trip photos)
 const { stacks } = await stacksReq;
 const stackLayers = addPhotoPrints({ map, geo, stacks, toLatLng: ll, reduced });
-mountTripStrip({ map, layers: stackLayers, el: document.getElementById('trip') }); // zoomed in: stop to stop without stepping back
-
-mountAlmanac(document.getElementById('almanac'));
+// the frame controls (js/map/frame-controls.js): music, the view, today's note and the trip, built into the frame.
+// Mounted as the frame comes in (the map starts drawing); its pieces settle in with the notes. ?noframe: at the corners.
+const controlDeps = {
+  map, stacks: stackLayers, frame: border, view: () => (isIn() ? wholeMap() : leanIn()), almanac: (host) => mountAlmanac(host),
+  music: music ? { el: document.getElementById('music'), toggle: () => music.toggle() } : null,
+};
+let controls = null;
+const startControls = (delay = 0, topDelay = delay) => { controls ??= mountControls(window, undefined, {}, {}, { ...controlDeps, delay, topDelay }); window.__controls = controls; };
+window.__controlDeps = controlDeps; // spike/frame-controls.html mounts its options with these
 { // the title block's rules, pencil-drawn: a light one under the kicker, a heavy pressed one under the title
   const tr = rng('title-block');
   document.querySelector('.tb-rule.thin').innerHTML = brush([[1, 3], [80, 2.4], [160, 3.6], [228, 2.8]], tr, { w: 1.1, o: 0.6, taperIn: 0.05, taperOut: 0.3 });
@@ -422,6 +427,7 @@ const startCheckin = () => SHOW_CHECKIN && import('./map/checkin-pin.js').then((
 if (!withOpening) {
   if (overture) { await overture.atHandoff; overture.release(); } // too slow for the drawing: the finished map flies in
   if (overture) border?.enter(); else border?.show();
+  startControls(0, overture ? 1.3 : 0); // the top tablet once the frame has closed in
   music?.cue(); // no drawing to start with: the switch is there (and the music, if the visitor has clicked)
   startCheckin();
 }
@@ -452,8 +458,6 @@ async function playOpening() {
   // the notes and controls settle onto the finished sheet; then, after a breath, the
   // photos arrive last — one stack at a time, in the order of the trip (photos.json order)
   document.getElementById('titleBlock').style.setProperty('--xd', T(1.7)); // the title goes on right after the outline
-  document.getElementById('almanac').style.setProperty('--xd', T(4.3));
-  document.querySelector('.zoom').style.setProperty('--xd', T(4.5));
   document.getElementById('hint').style.setProperty('--xd', T(4.7));
   const PHOTOS_AT = 5.4, PHOTO_GAP = 0.26;
   stackLayers.forEach((ly, i) => ly._el.style.setProperty('--xd', T(PHOTOS_AT + i * PHOTO_GAP)));
@@ -461,6 +465,7 @@ async function playOpening() {
 
   html.classList.add('op-play'); // start every scheduled animation now
   if (frozen) border?.show(); else border?.enter(); // the frame closes in round the sheet as the drawing starts
+  startControls(4.3 - at, 1.3 - at); // the seals settle in with the notes (4.3 s); the top tablet once the frame has closed in
   if (!frozen) music?.cue(); // the map starts drawing itself: the music fades in (user, 2026-12-05)
   const HANDLERS = ['dragging', 'touchZoom', 'boxZoom', 'keyboard']; // (doubleClickZoom stays off: a click leans in)
   HANDLERS.forEach((h) => map[h]?.disable());

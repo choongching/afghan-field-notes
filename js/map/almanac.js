@@ -8,8 +8,8 @@ import { brush } from './pencil.js';
 const TZ = 'Asia/Kabul';
 const KABUL = { lat: 34.53, lon: 69.17 };
 
-// Lettered straight onto the paper like a hand-drawn map legend: caps label,
-// a dotted leader, the value in handwriting. No box.
+// Lettered like a hand-drawn map legend: caps label, a dotted leader, the value in handwriting. Since 2026-12-05 it is
+// mounted inside the frame controls' today slip (js/map/frame-controls.js), no longer loose on the sheet.
 export function mountAlmanac(host) {
   const r = rng('almanac');
   const underline = brush([[2, 5], [70, 4], [150, 6], [196, 5]], r, { w: 1.3, o: 0.7, taperIn: 0.05, taperOut: 0.3 });
@@ -33,7 +33,7 @@ export function mountAlmanac(host) {
     set('date', date.format(now));
   };
   tick();
-  setInterval(tick, 15_000);
+  const t1 = setInterval(tick, 15_000);
 
   set('temp', '…'); set('hum', '…'); // loading, not missing
   const weather = async () => {
@@ -45,5 +45,6 @@ export function mountAlmanac(host) {
     } catch { set('temp', '—'); set('hum', '—'); }
   };
   weather();
-  setInterval(weather, 15 * 60_000);
+  const t2 = setInterval(weather, 15 * 60_000);
+  return { stop: () => { clearInterval(t1); clearInterval(t2); } }; // the frame controls' spike remounts it
 }

@@ -66,7 +66,8 @@ async function checkFinishedMap(label) {
       return { real: real.length, loaded: real.filter((i) => i.complete && i.naturalWidth > 1).length }; })(),
     canvas: !!document.querySelector('.opening-canvas'), ovHidden: document.getElementById('overture')?.hidden ?? null,
     title: document.querySelector('.tb-title')?.textContent, tbDate: !!document.querySelector('.tb-date'), titleOp: getComputedStyle(document.getElementById('titleBlock')).opacity,
-    almanac: document.getElementById('almanac').textContent.replace(/\\s+/g, ' ').slice(0, 60), almanacOp: getComputedStyle(document.getElementById('almanac')).opacity,
+    almanac: document.querySelector('.fc-alm')?.textContent.replace(/\\s+/g, ' ').slice(0, 60), seals: [...document.querySelectorAll('.fc-seal')].map((e) => +getComputedStyle(e.parentElement.closest('.fc > *') || e).opacity),
+    sealLine: document.querySelector('.fc-seal-line')?.textContent,
     zoom: __map.getZoom(), min: __map.getMinZoom(), mapT: getComputedStyle(document.getElementById('map')).transform }))()`);
   const pj = await ev(`fetch('./data/photos.json').then(r => r.json()).then(j => j.stacks.filter(s => s.precision !== 'hidden').length)`);
   check(`${label}: opening finished (no opening/op-drawing class, canvas gone)`, !/opening|op-drawing/.test(st.cls) && !st.canvas, st.cls);
@@ -76,7 +77,8 @@ async function checkFinishedMap(label) {
   check(`${label}: lettering present`, st.labels > 40, `${st.labels} labels`);
   check(`${label}: every photo stack + diamond present`, st.piles === pj && st.diamonds === pj, `${st.piles} piles / ${st.diamonds} diamonds / ${pj} in photos.json`);
   check(`${label}: title block shown, no green date line`, st.title === 'AFGHANISTAN' && !st.tbDate && +st.titleOp > 0.9, `opacity ${st.titleOp}`);
-  check(`${label}: today note shown`, /KABUL TIME/i.test(st.almanac) && +st.almanacOp > 0.9, st.almanac);
+  // the frame controls (js/map/frame-controls.js): three seals settled in, Kabul time beside the sun, the today note in its slip
+  check(`${label}: frame controls shown (seals, Kabul time, today note)`, st.seals.length >= 2 && st.seals.every((o) => o > 0.9) && /\d:\d\d/.test(st.sealLine) && /KABUL TIME/i.test(st.almanac), { seals: st.seals, line: st.sealLine, almanac: st.almanac });
   check(`${label}: at the whole-map view`, Math.abs(st.zoom - st.min) < 0.02, `zoom ${st.zoom.toFixed(3)}`);
   if (st.ovHidden !== null) check(`${label}: overture gone`, st.ovHidden === true);
 }
@@ -105,7 +107,7 @@ async function checkInteraction() {
   await sleep(800); // past the 700 ms guard after a lean-in
   // double-click bare paper: the first spot near the middle with no print, pile or diamond under it (a new stop can land anywhere)
   const [dx, dy] = await ev(`(() => { for (const [x, y] of [[30, 30], [-60, 80], [80, -70], [-90, -60], [120, 100], [-140, 20], [0, 150], [160, -20]]) {
-    const el = document.elementFromPoint(${cx} + x, ${cy} + y); if (el && !el.closest('.ps, .ui, .trip, .almanac')) return [${cx} + x, ${cy} + y]; } return [${cx} + 30, ${cy} + 30]; })()`);
+    const el = document.elementFromPoint(${cx} + x, ${cy} + y); if (el && !el.closest('.ps, .ui, .fc')) return [${cx} + x, ${cy} + y]; } return [${cx} + 30, ${cy} + 30]; })()`);
   await mouse('mousePressed', dx, dy); await mouse('mouseReleased', dx, dy);
   await mouse('mousePressed', dx, dy, { clickCount: 2 }); await mouse('mouseReleased', dx, dy, { clickCount: 2 });
   await sleep(1600);
@@ -114,9 +116,9 @@ async function checkInteraction() {
   await click(pile[0], pile[1]); await sleep(2200);
   check('photos: clicking a pile opens it', (await ev(`document.querySelectorAll('.ps.open').length`)) === 1);
   await shot('pile-open');
-  // the trip bar (js/map/trip-strip.js): shown at 3×, names the open stack
-  const bar = await ev(`({ op: +getComputedStyle(document.getElementById('trip')).opacity, name: document.querySelector('.trip-name')?.textContent, open: document.querySelector('.ps.open .ps-count')?.textContent })`);
-  check('trip bar: shown at 3×, names the open stack', bar.op > 0.9 && bar.open?.startsWith(`${bar.name} ×`), bar);
+  // the trip: the frame's top tablet reads ‹ ◆ Place ▾ › at 3× (js/map/frame-controls.js), naming the open stack
+  const bar = await ev(`({ op: +getComputedStyle(document.querySelector('.fc-top .f-zoom')).opacity, name: document.querySelector('.fc-top .fc-name')?.textContent, open: document.querySelector('.ps.open .ps-count')?.textContent })`);
+  check('trip tablet: shown at 3×, names the open stack', bar.op > 0.9 && bar.open?.startsWith(`${bar.name} ×`), bar);
   // held up close: a row of prints — the first photo has no peek on its left; → steps; Esc puts it down (the pile stays open)
   const pr = await ev(`(() => { const r = document.querySelector('.ps.open .pp[data-i="0"]').getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()`);
   await click(pr[0], pr[1]); await sleep(900);
@@ -127,12 +129,12 @@ async function checkInteraction() {
   check('lightbox: → slides the next print in', / photo 2 of /.test(await ev(`document.querySelector('.pp-lightbox').getAttribute('aria-label')`)));
   await key('Escape'); await sleep(600);
   check('lightbox: Esc puts it down, the pile stays open', await ev(`document.querySelector('.pp-lightbox').hidden && document.querySelectorAll('.ps.open').length === 1`));
-  // the bar's › glides to the next stop and deals its pile out, still at 3×
+  // the tablet's › glides to the next stop and deals its pile out, still at 3×
   const before = await ev(`document.querySelector('.ps.open .ps-count').textContent`);
-  const nx = await ev(`(() => { const r = document.querySelector('.trip-arr.next').getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()`);
+  const nx = await ev(`(() => { const r = document.querySelector('.fc-top .fc-next').getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()`);
   await click(nx[0], nx[1]); await sleep(2200);
-  const after = await ev(`({ open: document.querySelector('.ps.open .ps-count')?.textContent, name: document.querySelector('.trip-name').textContent, z: __map.getZoom() - __map.getMaxZoom() })`);
-  check('trip bar: › opens the next stack without zooming out', after.open && after.open !== before && after.open.startsWith(`${after.name} ×`) && Math.abs(after.z) < 0.02, { before, ...after });
+  const after = await ev(`({ open: document.querySelector('.ps.open .ps-count')?.textContent, name: document.querySelector('.fc-top .fc-name').textContent, z: __map.getZoom() - __map.getMaxZoom() })`);
+  check('trip tablet: › opens the next stack without zooming out', after.open && after.open !== before && after.open.startsWith(`${after.name} ×`) && Math.abs(after.z) < 0.02, { before, ...after });
   await key('Escape'); await sleep(1200);
   check('photos: Esc gathers the pile', (await ev(`document.querySelectorAll('.ps.open').length`)) === 0);
 }

@@ -49,7 +49,7 @@ frame.addEventListener('load', async () => {
   for (let i = 0; i < 300 && !(w.__map && w.__stacks); i++) await sleep(100);
   M = w.__map; S = w.__stacks || [];
   const st = w.document.createElement('style');
-  st.textContent = '.trip { display: none !important; }'; // the site's own (rejected) lettered strip
+  st.textContent = '.fc { display: none !important; }'; // the site's own controls (the frame's tablet carries the trip now)
   w.document.head.append(st);
   if (S.length) M.setView(S[0].centre(), M.getMaxZoom(), { animate: false });
   M.on('photostop', (e) => { openIdx = e.layer ? S.indexOf(e.layer) : -1; sync(); });
@@ -65,7 +65,7 @@ const nearest = () => {
   return best;
 };
 const go = (i) => { if (!M || i < 0 || i >= S.length) return; openIdx = i; sync(); S[i].deal(); };
-const whole = () => frame.contentDocument.getElementById('zfit')?.click();
+const whole = () => { const w = frame.contentWindow; if (w.document.documentElement.classList.contains('zoomed')) w.__controlDeps?.view(); }; // the lens seal's action
 
 // ---------------- the bar ----------------
 const ICON = {

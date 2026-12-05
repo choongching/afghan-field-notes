@@ -330,7 +330,7 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) 
       if (e.key === 'ArrowLeft') go(idx - 1);
       if (e.key === 'ArrowRight') go(idx + 1);
       e.stopPropagation();
-    } else if (e.key === 'Escape' && !document.querySelector('.trip.menu-open')) open?.gather(); // an open trip menu takes Esc first
+    } else if (e.key === 'Escape' && !document.querySelector('.fc-slip-w.list.open')) open?.gather(); // an open stop list (the frame's tablet) takes Esc first
   }, true);
   return layers;
 }

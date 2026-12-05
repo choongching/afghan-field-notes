@@ -445,10 +445,9 @@ const CSS = `
 @keyframes df-draw { from { --df-a: 0deg; } to { --df-a: 360deg; } }
 /* the site's notes and buttons move inside the window */
 html.df-frame .title-block { margin: var(--df-i) 0 0 var(--df-i); }
-html.df-frame .almanac, html.df-frame .ui.zoom, html.df-frame .back-note { margin: 0 var(--df-i) var(--df-i) 0; }
+html.df-frame .back-note { margin: 0 var(--df-i) var(--df-i) 0; }
 html.df-frame .hint { margin-bottom: var(--df-i); }
 html.df-frame .music { margin: 0 0 var(--df-i) var(--df-i); }
-html.df-frame .trip { margin-top: var(--df-t); }
 html.df-frame .sf-layer { inset: var(--df-i); }
 @media (prefers-reduced-motion: reduce) { .df, .df .df-in { animation: none !important; } }
 `;

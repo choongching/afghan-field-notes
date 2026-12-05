@@ -9,8 +9,9 @@
 // not yet → the ♪ switch invites ("Play music?") and one click fades it in. Switched off by the visitor = remembered:
 // next visit it stays quiet until ♪ is pressed again.
 //
-// site.js: mountMusic(root) → { prepare(), cue() }. prepare() loads the player silently (during the overture);
-// cue() shows the switch and starts the music if it may. Stalls and player errors recover (reload where it was,
+// site.js: mountMusic(root) → { prepare(), cue(), toggle(), on }. prepare() loads the player silently (during the
+// overture); cue() starts the music if it may, else root gets .invite (the ♪ seal then asks "play music?"); toggle() =
+// the ♪ seal in the frame (js/map/frame-controls.js), which reads root's .on / .invite. Stalls and player errors recover (reload where it was,
 // fade back in), at most 4 tries a minute.
 
 export const MUSIC_DEFAULTS = {
@@ -165,8 +166,8 @@ export function mountMusic(root, settings = {}) {
   function paint() {
     root.classList.toggle('on', isOn);
     root.classList.toggle('open', isOn && src.visible);
-    toggle.setAttribute('aria-pressed', String(isOn));
-    label.textContent = isOn ? 'Music on' : 'Music';
+    toggle?.setAttribute('aria-pressed', String(isOn));
+    if (label) label.textContent = isOn ? 'Music on' : 'Music';
   }
   async function turnOn() {
     root.classList.remove('invite');
@@ -179,16 +180,18 @@ export function mountMusic(root, settings = {}) {
   }
   async function turnOff() {
     stopping = true; isOn = false;
-    root.classList.remove('on'); toggle.setAttribute('aria-pressed', 'false'); label.textContent = 'Music';
+    root.classList.remove('on'); toggle?.setAttribute('aria-pressed', 'false'); if (label) label.textContent = 'Music';
     const done = await ramp(src.vol, 0, o.fadeOut, (v) => src.setVol(v));
     if (done) { src.pause(); paint(); } // a visible player tucks away only once it is silent and paused
     stopping = false;
   }
-  toggle.addEventListener('click', () => {
+  // the switch: the ♪ seal in the frame (js/map/frame-controls.js) calls api.toggle(); an own .mtoggle (spike) clicks it
+  function flip() {
     const wasOn = isOn;
     try { wasOn ? localStorage.setItem(OFF_KEY, '1') : localStorage.removeItem(OFF_KEY); } catch {}
     wasOn ? turnOff() : turnOn();
-  });
+  }
+  toggle?.addEventListener('click', flip);
 
   let cued = false;
   const api = {
@@ -202,6 +205,7 @@ export function mountMusic(root, settings = {}) {
       if (off) return; // they switched it off last time: quiet, the switch is there
       if (activated()) turnOn(); else root.classList.add('invite');
     },
+    toggle: flip,
     get on() { return isOn; },
   };
   window.__music = { api, yt, file, o, get on() { return isOn; } }; // for testing
