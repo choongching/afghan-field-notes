@@ -197,6 +197,17 @@ const tierLayers = tiers.map((t) => ({
   }),
 }));
 
+// The base tiles wait for the outline plate: the drawing can't start without the outline, and since home leans in (sharper
+// tiles, 25 instead of 12) they took its bandwidth — the map started ~0.8 s later on slow 4G. They load during the
+// drawing instead (hidden by op-drawing); the canvas→tiles swap at its end waits for them. Never held for long.
+let holdT0 = !!plateImgs && !(plateImgs.outline.complete && plateImgs.outline.naturalWidth);
+const releaseT0 = () => { if (!holdT0) return; holdT0 = false; reveal(map.getZoom()); };
+if (holdT0) {
+  plateImgs.outline.addEventListener('load', releaseT0, { once: true });
+  plateImgs.outline.addEventListener('error', releaseT0, { once: true });
+  setTimeout(releaseT0, OPENING_BUDGET);
+}
+
 // ---- labels: live text, hand-lettered, constant-ish screen size ----
 const FONT = {
   't-place': ['AD', 15, '.12em'], 't-place--big': ['AD', 19, '.12em'], 't-place--small': ['RB', 20, '0'],
@@ -234,7 +245,7 @@ function reveal(z) {
   for (const tl of tierLayers) {
     const op = ramp(k, tl.t.reveal);
     const want = op > 0 || k >= tl.t.reveal[0] - 0.15; // warm up just before
-    if (want && !tl.on) { tl.layer.addTo(map); tl.on = true; }
+    if (want && !tl.on && !(tl === tierLayers[0] && holdT0)) { tl.layer.addTo(map); tl.on = true; }
     if (!want && tl.on) { map.removeLayer(tl.layer); tl.on = false; }
     if (tl.on) tl.layer.setOpacity(op);
   }
@@ -437,8 +448,8 @@ if (withOpening) {
   // behind the overture there is time: the story lasts ~45 s (and waits at its end if it must)
   const left = withOverture ? 60000 : Math.max(1000, OPENING_BUDGET - (performance.now() - started));
   const ready = await Promise.race([openingAssets.then(([g]) => g, () => null), sleep(left).then(() => null)]);
-  if (ready) { guides = ready; await Promise.race([track(t0Loaded), sleep(8000)]); } // the real tiles must be ready to take over
-  else { withOpening = false; html.classList.remove('opening', 'op-drawing'); await Promise.race([t0Loaded, sleep(4000)]); } // too slow: just the map
+  if (ready) guides = ready; // the tiles load during the drawing; the swap at its end waits for them
+  else { withOpening = false; html.classList.remove('opening', 'op-drawing'); releaseT0(); await Promise.race([t0Loaded, sleep(4000)]); } // too slow: just the map
 }
 const overture = await overtureReady;
 if (!overture) {
@@ -507,6 +518,7 @@ async function playOpening() {
   const EV = overture ? ['resize'] : ['pointerdown', 'wheel', 'keydown', 'resize'];
   if (!frozen) EV.forEach((ev) => addEventListener(ev, skip, { capture: true, passive: true }));
   await op.play({ at, frozen });
+  releaseT0(); await Promise.race([t0Loaded, sleep(8000)]); // the real tiles must be in to take over (usually long since)
   // the drawing is complete: swap to the tiles in the same frame — they are the same
   // drawing, so a crossfade would only double every line for a moment
   html.classList.remove('op-drawing');
