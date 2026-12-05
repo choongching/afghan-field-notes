@@ -34,7 +34,10 @@ writes `tiles/map.json` (labels), clears old tiles, slices 256 px WebP tiles. Ex
 - Only layers listed in `js/map/tiers.js` are baked. A new layer that "doesn't show" is usually missing there.
 - **Testing positions/labels fast**: don't loop full builds (~40 s each). Draw with `drawMap(..., {parts:true})` and read
   `extractLabels(parts)` in a one-off node script (a few seconds) — e.g. to see which Wakhan labels a doodle pushes out.
-  The Wakhan is crowded: Qala-e Panja, Broghil Pass and "road ends here!" don't fit even without doodles.
+  The Wakhan is crowded: Broghil Pass and "road ends here!" don't fit even without doodles. Villages (`village: true` in
+  wakhan.js `PLACES`) are lettered last, may cross peak hatching (`soft: 'peak'`) and draw their cross only if the name fits;
+  the viewer's declutter is stricter than the labeller (it hid Qala-e Panja 2 px from Sarhad's name) — check `.lbl.is-hidden`.
+  Precision is relaxed: a village may be nudged a few km so its name fits (Purwakhsh). "Wakhan River" lettering was dropped for it.
 - When scripting edits in a shell loop, `node --input-type=module --check` the file after each edit — a broken edit plus
   hidden build output silently leaves the old tiles/labels in place.
 - Label changes (text/position/rule) only need the rebuild too — labels come from `tiles/map.json`.

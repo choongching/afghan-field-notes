@@ -99,7 +99,7 @@ const LABEL_BOXES = (META.labels || []).filter((l) => !l.hide).map((l) => {
   const place = /t-place/.test(l.cls), cw = place ? 8 : 5.5, h = place ? 11 : 10, w = l.text.length * cw;
   const x0 = l.anchor === 'middle' ? l.x - w / 2 : l.anchor === 'end' ? l.x - w : l.x;
   const box = Math.abs(l.rot) > 30 ? [l.x - h, l.y - w / 2, l.x + h, l.y + w / 2] : [x0, l.y - h, x0 + w, l.y + 2]; // steep river names: a tall box
-  box.at = [l.x, l.y]; box.w8 = place ? 10 : /t-town|t-pass/.test(l.cls) ? 2.5 : 0.6; // city names > towns > rivers, notes
+  box.at = [l.x, l.y]; box.w8 = place ? 10 : /t-town|t-pass|w-place/.test(l.cls) || (l.cls === 'w-small' && l.layer === 'wakhan' && !/^\(/.test(l.text)) ? 2.5 : 0.6; // city names > towns, Wakhan villages > rivers, notes
   return box;
 });
 const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));

@@ -20,7 +20,8 @@ for (const c of data.cities) addPlace(c.name, c.at[0], c.at[1]);
 for (const l of data.lakes || []) addPlace(l.name, l.at[0], l.at[1], 'lake');
 // a few sites/aliases people write differently from the data's spelling
 const ALIAS = { bamian: 'Bamiyan', 'mazar i sharif': 'Mazar-i Sharif', mazar: 'Mazar-i Sharif', feyzabad: 'Faizabad', kondoz: 'Kunduz', sarhad: 'Sarhad-e Broghil', 'qala i panja': 'Qala-e Panja', salang: 'Salang Pass',
-  'maidan shahr': 'Mayda Shahr', 'maidan wardak': 'Wardak', bamiyan: 'Bamiyan', 'pul i khumri': 'Pol-e Khomri', maymana: 'Meymaneh', gardez: 'Gardiz', sharana: 'Zareh Sharan', mehtarlam: 'Mehtar Lam', keshem: 'Kishim', keshm: 'Kishim', uchdrag: 'Uch Drag', 'uch darg': 'Uch Drag' };
+  'maidan shahr': 'Mayda Shahr', 'maidan wardak': 'Wardak', bamiyan: 'Bamiyan', 'pul i khumri': 'Pol-e Khomri', maymana: 'Meymaneh', gardez: 'Gardiz', sharana: 'Zareh Sharan', mehtarlam: 'Mehtar Lam', keshem: 'Kishim', keshm: 'Kishim', uchdrag: 'Uch Drag', 'uch darg': 'Uch Drag',
+  'chehel kand': 'Chihil Kand', 'chilkand': 'Chihil Kand', purwakshan: 'Purwakhsh', purwakhshan: 'Purwakhsh', sargiz: 'Sargez', kharzar: 'Khar Zar', kharat: 'Kret', khret: 'Kret' };
 addPlace('Kunduz', 68.86, 36.73); addPlace('Minaret of Jam', 64.516, 34.396, 'site');
 
 // places the user asked for that the map doesn't draw: [name, lon, lat, kind]. The stop's diamond becomes their marker.
@@ -29,6 +30,7 @@ const EXTRA = [
   ['Baharak', 70.908, 37.003, 'town'], // Badakhshan, ~30 km SE of Faizabad (Wikipedia) — not the Baharak in Takhar
   ['Kishim', 70.104, 36.806, 'town'], // Keshem/Kishim, Badakhshan, on the Taloqan–Faizabad road (Wikipedia, NGA)
   ['Uch Drag', 71.7, 36.667, 'village'], // Badakhshan, at the mouth of the Wakhan ~9 km E of Ishkashim (Wikipedia)
+  ['Khar Zar', 67.7, 34.283, 'village'], // خارزار, Behsud country on the Bamyan–Wardak line (Wikipedia: 34°17′N 67°42′E; approximate is fine)
 ];
 for (const [name, lon, lat, kind] of EXTRA) addPlace(name, lon, lat, kind);
 

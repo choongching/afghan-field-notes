@@ -27,15 +27,18 @@ const CHAR = { 'w-title': 30 * 0.95, 'w-place': 19 * 0.68, 'w-small': 22 * 0.42,
 const SIZE = { 'w-title': 30, 'w-place': 19, 'w-small': 22, 'w-note': 25, 'w-peak': 17, 'w-region': 17, 'w-country': 18, 'w-river': 22 };
 function labeller(w, h) {
   const boxes = [];
-  const hit = (b) => (w < 1e6 && (b.x0 < 6 || b.y0 < 6 || b.x1 > w - 6 || b.y1 > h - 6)) || boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+  // soft: kinds of mark this label may be written across (a small village name over faint peak hatching)
+  const hit = (b, soft) => (w < 1e6 && (b.x0 < 6 || b.y0 < 6 || b.x1 > w - 6 || b.y1 > h - 6)) || boxes.some((o) => !(soft && o.kind === soft) && b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
   return {
-    block(x0, y0, x1, y1) { boxes.push({ x0, y0, x1, y1 }); },
-    place(text, x, y, cls, { rot = 0, fixed = false, pad = 3 } = {}) {
+    block(x0, y0, x1, y1, kind) { boxes.push({ x0, y0, x1, y1, kind }); },
+    place(text, x, y, cls, { rot = 0, fixed = false, pad = 3, tight = false, soft = null } = {}) {
       const tw = text.length * CHAR[cls], th = SIZE[cls];
-      const cands = fixed ? [[0, 0]] : [[12, 6], [-tw - 12, 6], [-tw / 2, -14], [-tw / 2, th + 10], [12, -14], [12, th + 8], [-tw - 12, -14], [-tw - 12, th + 8], [-tw / 2, -34], [-tw / 2, th + 30]];
+      const cands = fixed ? [[0, 0]] : [[12, 6], [-tw - 12, 6], [-tw / 2, -14], [-tw / 2, th + 10], [12, -14], [12, th + 8], [-tw - 12, -14], [-tw - 12, th + 8], [-tw / 2, -34], [-tw / 2, th + 30],
+        // small villages in the crowded valley may also sit snug above/below their mark, or a little off-centre
+        ...(tight ? [[-tw / 2, -9], [-tw / 2, th + 4], [-tw * 0.2, -9], [-tw * 0.8, -9], [-tw * 0.2, th + 4], [-tw * 0.8, th + 4]] : [])];
       for (const [dx, dy] of cands) {
         const b = { x0: x + dx - pad, y0: y + dy - th - pad, x1: x + dx + tw + pad, y1: y + dy + pad };
-        if (!fixed && hit(b)) continue;
+        if (!fixed && hit(b, soft)) continue;
         boxes.push(b);
         return `<text class="${cls}" x="${(x + dx).toFixed(0)}" y="${(y + dy).toFixed(0)}"${rot ? ` transform="rotate(${rot} ${(x + dx).toFixed(0)} ${(y + dy).toFixed(0)})"` : ''}>${text}</text>`;
       }
@@ -47,8 +50,12 @@ function labeller(w, h) {
 export const PLACES = [
   { name: 'Ishkashim', at: [71.61, 36.71] },
   { name: 'Khandud', at: [72.32, 36.95] },
-  { name: 'Qala-e Panja', at: [72.58, 37.0] },
-  { name: 'Sarhad-e Broghil', at: [73.35, 36.97], note: 'road ends here!' },
+  { name: 'Qala-e Panja', village: true, at: [72.58, 37.0] },
+  { name: 'Sargez', village: true, at: [72.909, 36.97] }, // سرگز, Wakhan District — 36°58′12″N 72°54′31″E, ~3,040 m (Wikipedia)
+  { name: 'Purwakhsh', village: true, at: [73.25, 36.95] }, // پرر وخش (Pūrwakshan) — really ~73.19/36.99, set ~6 km SE so its name fits (precision is relaxed)
+  { name: 'Chihil Kand', village: true, at: [73.406, 37.012] }, // چهل کند (Chehel Kand), ~3,300 m, by Sarhad (GeoNames)
+  { name: 'Kret', village: true, at: [72.964, 36.933] }, // کرت (Kharat, Khret) — really 36.948°N 72.964°E (GeoNames 1137041), ~5 km E of Sargez; set ~1.7 km S so its name fits beside Purwakhsh
+  { name: 'Sarhad-e Broghil', at: [73.45, 36.983], note: 'road ends here!' }, // 36°59′N 73°27′E (Wikipedia; was 73.35, ~9 km west)
   { name: 'Bozai Gumbaz', at: [74.02, 37.12], small: true },
 ];
 const PASSES = [
@@ -102,7 +109,7 @@ export function drawWakhanSheet({ terrain: T, data, r, seed = 'marco', w = 780, 
   for (const p of peaks.sort((a, b) => b.at[1] - a.at[1])) {
     const [x, y] = P(p.at), hgt = 14 + ((p.elev - 5400) / 1800) * 22;
     terrain += peak(x, y + 8, hgt, r, inside(...p.at) ? 0.9 : 0.5);
-    L.block(x - hgt * 0.7, y + 8 - hgt, x + hgt * 0.7, y + 8);
+    L.block(x - hgt * 0.7, y + 8 - hgt, x + hgt * 0.7, y + 8, 'peak');
   }
   const nq = P(noshaqLL);
   terrain += peak(nq[0], nq[1] + 12, 46, r, 1);
@@ -126,7 +133,7 @@ export function drawWakhanSheet({ terrain: T, data, r, seed = 'marco', w = 780, 
   const wakhanRiver = valleyLine(T, inside, 72.62, 74.45, 36.86, 37.2);
   for (const riv of data.rivers.filter((v) => ['Panj', 'Pamir'].includes(v.name))) lines += banks(riv.pts, 2.2);
   lines += banks(wakhanRiver, 1.8);
-  const track = valleyLine(T, inside, 71.62, 73.35, 36.62, 37.12).map(([lon, lat]) => [lon, lat + 0.02]);
+  const track = valleyLine(T, inside, 71.62, 73.45, 36.62, 37.12).map(([lon, lat]) => [lon, lat + 0.02]);
   lines += roughLine(proj(track), r, { tol: 2, w: 1.7, o: 0.7, amp: 1.5, strokeLen: [4, 8], dash: [3, 7] });
 
   // ---- marks: lakes, places, passes, doodles (they reserve space before labels) ----
@@ -136,10 +143,15 @@ export function drawWakhanSheet({ terrain: T, data, r, seed = 'marco', w = 780, 
     marks += `<g transform="rotate(${lk.rot} ${x} ${y})">${brush(ring, r, { w: 1.5, o: 0.8, taperIn: 0.05, taperOut: 0.1 })}${[0, 1, 2].map((k) => brush([[x - lk.rx * 0.5 + k * 8, y - 1 + k * 2], [x - lk.rx * 0.5 + k * 8 + 9, y - 1 + k * 2]], r, { w: 0.8, o: 0.45 })).join('')}</g>`;
     L.block(x - lk.rx, y - lk.ry, x + lk.rx, y + lk.ry);
   }
+  const smallMarks = [];
   for (const pl of PLACES) {
     const [x, y] = P(pl.at);
     const mk = brush([[x - 4, y - 4], [x + 4, y + 4]], r, { w: 1.5, o: 0.7 }) + brush([[x + 4, y - 4], [x - 4, y + 4]], r, { w: 1.3, o: 0.65 });
-    if (!stops.some(([a, b]) => Math.hypot(a - pl.at[0], b - pl.at[1]) < 0.12)) marks += mk; // a photo stop's diamond marker marks it instead
+    const near = (d) => stops.some(([a, b]) => Math.hypot(a - pl.at[0], b - pl.at[1]) < d);
+    // a small village that isn't a stop itself reserves just its cross, and only once the main names are lettered;
+    // its cross is drawn only if its name fits too (a bare cross is clutter)
+    if (pl.village && !near(0.02)) { smallMarks.push({ name: pl.name, box: [x - 4, y - 4, x + 4, y + 4], mk: near(0.12) ? '' : mk }); continue; }
+    if (!near(0.12)) marks += mk; // a photo stop's diamond marker marks it instead
     L.block(x - 6, y - 6, x + 6, y + 6);
   }
   for (const ps of PASSES) {
@@ -154,7 +166,7 @@ export function drawWakhanSheet({ terrain: T, data, r, seed = 'marco', w = 780, 
   L.block(yx - 19, yy - 23, yx + 19, yy + 2);
   // Marco Polo sheep in the Big Pamir — drawn as its skull (front view): a long narrow face and the
   // famous horns, each a loose spiral curling out and down, ringed with growth ridges. No caption.
-  const [sx, sy] = P([73.15, 37.18]); // inside the border (37.5° was over it, in Tajikistan) and clear of every label
+  const [sx, sy] = P([73.15, 37.19]); // inside the border (37.5° was over it, in Tajikistan) and clear of every label; 37.19 (not 37.18) leaves Sarhad-e Broghil its name above the diamond
   const K = 1.3; // the largest that still leaves room for Sarhad-e Broghil and LITTLE PAMIR
   const sk = (pts) => pts.map(([x, y]) => [sx + x * K, sy + y * K]);
   // paper under the skull, so the peaks behind don't run through the horns (as near peaks hide far ones)
@@ -184,9 +196,10 @@ export function drawWakhanSheet({ terrain: T, data, r, seed = 'marco', w = 780, 
   }
   labels += L.place('NOSHAQ 7,492 m', nq[0] + 28, nq[1] - 4, 'w-peak', { fixed: true });
   labels += L.place('(highest in Afghanistan)', nq[0] + 30, nq[1] + 16, 'w-small', { fixed: true });
-  for (const pl of PLACES) { const [x, y] = at(pl.at); labels += L.place(pl.name, x, y, pl.small ? 'w-small' : 'w-place'); }
+  // main places first; the small villages come last (below)
+  for (const pl of PLACES.filter((p) => !p.village)) { const [x, y] = at(pl.at); labels += L.place(pl.name, x, y, pl.small ? 'w-small' : 'w-place'); }
   for (const ps of PASSES) { const [x, y] = at(ps.at); labels += L.place(ps.name, x, y + 4, 'w-small'); }
-  { const [x, y] = at([73.35, 36.97]); labels += L.place('← road ends here!', x + 14, y + 44, 'w-note'); }
+  { const [x, y] = at([73.45, 36.983]); labels += L.place('← road ends here!', x + 14, y + 44, 'w-note'); }
   { const [x, y] = at([74.484, 37.087]); labels += L.place('→ China', x + 12, y - 16, 'w-note'); }
   for (const lk of LAKES) { const [x, y] = at(lk.at); labels += L.place(lk.name, x, y, 'w-small'); }
   labels += L.place('Kyrgyz yurts', yx + 20, yy - 4, 'w-note');
@@ -195,8 +208,15 @@ export function drawWakhanSheet({ terrain: T, data, r, seed = 'marco', w = 780, 
   { const [x, y] = at([73.45, 37.24]); labels += L.place('LITTLE PAMIR', x, y, 'w-region'); }
   { const [x, y] = at([72.95, 37.74]); labels += L.place('TAJIKISTAN', x, y, 'w-country'); }
   { const [x, y] = at([72.9, 36.4]); labels += L.place('PAKISTAN', x, y, 'w-country'); }
-  { const [x, y] = at([73.75, 37.0]); labels += L.place('Wakhan River', x, y, 'w-river'); }
+  // (no "Wakhan River" lettering: it crowded out the village names along the valley — user's pick, 2026-12-05)
   { const [x, y] = at([71.8, 37.05]); labels += L.place('Panj', x, y, 'w-river'); }
+  // the small villages last, snug where they fit (their crosses only now reserve space, so no main name moves for them)
+  for (const v of smallMarks) L.block(...v.box);
+  for (const pl of PLACES.filter((p) => p.village)) {
+    const [x, y] = at(pl.at), lab = L.place(pl.name, x, y, 'w-small', { tight: true, soft: 'peak' });
+    labels += lab;
+    if (lab) marks += smallMarks.find((v) => v.name === pl.name)?.mk || '';
+  }
 
   if (!framed) return { svg: `${terrain}${lines}${marks}${labels}`, geo, wakhanRiver };
   g += `<g clip-path="url(#wakhan-clip)">${terrain}${lines}${marks}${labels}</g>`;
