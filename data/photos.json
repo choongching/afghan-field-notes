@@ -296,13 +296,40 @@
    ]
   },
   {
+   "id": "ishkashim",
+   "title": "Ishkashim",
+   "place": "Ishkashim",
+   "lon": 71.61,
+   "lat": 36.71,
+   "dx": 0,
+   "dy": 62,
+   "rot": -1,
+   "precision": "approx",
+   "photos": [
+    {
+     "img": "./local-r2/public/p/de78d8c33a91-1600.webp",
+     "thumb": "./local-r2/public/p/de78d8c33a91-480.webp",
+     "w": 5505,
+     "h": 7340,
+     "caption": ""
+    },
+    {
+     "img": "./local-r2/public/p/8f6ccb763e9d-1600.webp",
+     "thumb": "./local-r2/public/p/8f6ccb763e9d-480.webp",
+     "w": 1600,
+     "h": 1200,
+     "caption": ""
+    }
+   ]
+  },
+  {
    "id": "uch-drag",
    "title": "Uch Drag",
    "place": "Uch Drag",
    "lon": 71.7,
    "lat": 36.67,
-   "dx": 0,
-   "dy": 59,
+   "dx": 33,
+   "dy": -79,
    "rot": -2,
    "precision": "approx",
    "photos": [
@@ -335,7 +362,7 @@
    "place": "Qala-e Panja",
    "lon": 72.58,
    "lat": 37,
-   "dx": -21,
+   "dx": 21,
    "dy": -58,
    "rot": -2,
    "precision": "approx",
@@ -355,8 +382,8 @@
    "place": "Khandud",
    "lon": 72.32,
    "lat": 36.95,
-   "dx": 41,
-   "dy": 43,
+   "dx": 0,
+   "dy": 61,
    "rot": 4,
    "precision": "approx",
    "photos": [
