@@ -58,6 +58,10 @@ DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path;
   zoom asks for many tiles at once → `ERR_CONNECTION_RESET` failures that are the server, not the site.
 - Run one at a time; read `info:` lines as relative numbers. Headless has no GPU: the map drawing runs ~43 fps at DPR 1
   and ~11 fps at DPR 2 on any version — compare before/after, don't chase 60.
+- **GPU effects (blur, `backdrop-filter`, the soft focus) need `GPU=1`** on `live.mjs`: without a GPU, panning at 3× reads
+  ~5 fps with *and* without the effect — meaningless. With `GPU=1` (2026-12-05, soft focus): 61 vs 60 fps at DPR 1,
+  55 vs 60 at DPR 2. Measure on/off in one page: animate `.leaflet-map-pane` `translate` for 3 s in rAF, count frames,
+  then add `html.sf-bypass` (effect off) and repeat. `perf.mjs` is about loading, not frame rate.
 - Testing several branches: serve each worktree on its own port (`git worktree add --detach <scratchpad>/before HEAD`
   gives a pristine "before"). A fresh worktree has no `local-r2/`, so no check-in note — expect that difference.
 - **Before/after pixel check** (for "it must look the same" changes): `live.mjs` with `?nooverture&still=1` (+ `&f=3&at=x,y`)

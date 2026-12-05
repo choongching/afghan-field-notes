@@ -23,6 +23,13 @@ The repo is public (github.com/choongching/afghan-field-notes). Pushing publishe
   (`node --input-type=module --check`) and that `git diff <path>` (unstaged rest) is exactly the held-back part.
 - Leave out junk: Finder copies like `"0 2.webp"` (check they're old copies first), `.DS_Store`, scratch output.
 - Never stage `~/.field-notes`, `local-r2/`, `data/raw/`, `tiles/raw/`. End messages with the Co-Authored-By line.
+- **Real photo data goes in its own commit**: `data/photos.json` + the tiles rebuilt for its stops (the diamonds replace
+  town marks, so tiles change with the stops) — separate from code, easy to revert. Since 2026-12-05 the pushed
+  `photos.json` points at `./local-r2/public/p/…` (not in git): a fresh clone or a deploy shows empty prints until R2
+  hosting (`docs/hosting-plan.md`). Say so before pushing it; nothing deploys from main yet (no Pages, no CI).
+- Test **exactly what will be committed** when you held part of the tree back: `git checkout-index -a --prefix=<scratch>/`
+  and run `e2e.mjs map` against that folder. Also grep the outgoing diff for local paths
+  (`git diff origin/main..main | grep '^+' | grep '/Users/'`) — the scan only looks for the email.
 
 ## 2. Merge in a separate worktree
 ```bash
