@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Journal camera — spike</title>
+<link rel="stylesheet" href="../css/overture.css">
+<style>
+  :root { --paper: #ebe7dd; --ink: #37332e; --jc-w: 340px; }
+  html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }
+  /* the journal plays in the space left of the panel; the title and the ink drop are not part of this spike */
+  .ov { right: var(--jc-w); }
+  .ov-title, .ov-drop, .ov-skip { display: none !important; }
+  .ov-cam { transform-origin: 0 0; will-change: transform; }
+  .paper-layer { position: fixed; inset: 0; right: var(--jc-w); pointer-events: none; z-index: 1001; background-repeat: repeat; mix-blend-mode: soft-light; }
+  /* depth of field: the edges of the shot go soft, the line being written stays sharp */
+  .jc-dof { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  /* guides */
+  .jc-guide { position: absolute; z-index: 5; pointer-events: none; display: none; }
+  .jc-guides .jc-guide { display: block; }
+  .jc-pen { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 1.5px solid #c0392b; }
+  .jc-aim { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+  .jc-aim::before, .jc-aim::after { content: ""; position: absolute; background: #2a6fb0; }
+  .jc-aim::before { left: 10px; top: 0; width: 2px; height: 22px; }
+  .jc-aim::after { top: 10px; left: 0; height: 2px; width: 22px; }
+  .jc-thirds { inset: 0; background:
+    linear-gradient(90deg, transparent calc(33.33% - .5px), rgb(42 111 176 / .25) 0 calc(33.33% + .5px), transparent 0 calc(66.66% - .5px), rgb(42 111 176 / .25) 0 calc(66.66% + .5px), transparent 0),
+    linear-gradient(transparent calc(33.33% - .5px), rgb(42 111 176 / .25) 0 calc(33.33% + .5px), transparent 0 calc(66.66% - .5px), rgb(42 111 176 / .25) 0 calc(66.66% + .5px), transparent 0); }
+
+  /* the panel */
+  .jc-panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--jc-w); box-sizing: border-box; overflow-y: auto; z-index: 2000;
+    background: #23211e; color: #e9e4d8; font: 12.5px/1.35 -apple-system, system-ui, sans-serif; padding: 14px 16px 40px; }
+  .jc-panel h1 { font-size: 14px; margin: 0 0 2px; font-weight: 650; }
+  .jc-panel .sub { color: #a49d8e; margin: 0 0 12px; }
+  .jc-panel h2 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #a49d8e; margin: 16px 0 6px; font-weight: 600; }
+  .jc-overview { width: 100%; display: block; background: #ebe7dd; border-radius: 4px; cursor: pointer; }
+  .jc-row { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+  .jc-row button, .jc-presets button { background: #36332e; color: #e9e4d8; border: 1px solid #4a463f; border-radius: 5px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  .jc-row button:hover, .jc-presets button:hover { background: #45413a; }
+  .jc-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .jc-presets button { text-align: left; padding: 7px 9px; }
+  .jc-presets button b { display: block; font-weight: 600; }
+  .jc-presets button span { color: #a49d8e; font-size: 11px; }
+  .jc-presets button.on { background: #e9e4d8; color: #23211e; border-color: #e9e4d8; }
+  .jc-presets button.on span { color: #5c574e; }
+  .jc-scrub { flex: 1; min-width: 0; }
+  .jc-time { font-variant-numeric: tabular-nums; color: #a49d8e; white-space: nowrap; text-align: right; font-size: 11.5px; }
+  .jc-knob { display: grid; grid-template-columns: 1fr 52px; gap: 2px 8px; margin: 7px 0; }
+  .jc-knob label { color: #cfc8b9; }
+  .jc-knob output { text-align: right; color: #a49d8e; font-variant-numeric: tabular-nums; }
+  .jc-knob input[type=range], .jc-knob select { grid-column: 1 / -1; width: 100%; }
+  .jc-knob select { background: #36332e; color: #e9e4d8; border: 1px solid #4a463f; border-radius: 4px; padding: 3px; }
+  .jc-check { display: flex; gap: 8px; align-items: center; margin: 7px 0; color: #cfc8b9; }
+  .jc-copied { color: #9fd49a; margin-left: 6px; }
+  .jc-speed.on { background: #e9e4d8; color: #23211e; }
+</style>
+</head>
+<body>
+<!-- the journal's markup is taken from ../index.html (spike/journal-camera.js), so the words are always the real ones -->
+<script type="module" src="journal-camera.js"></script>
+</body>
+</html>

@@ -64,6 +64,7 @@ export const OVERTURE_DEFAULTS = { // tuned by the user in the writing studio (2
   drift: 0.2, push: 1.065, vignette: 0.2, // (the paper's grain is the map's sheet, js/map/paper.js)
   // the eraser: once the last line has held, the whole page is rubbed out — very fast — and only then the map starts
   eraseSeconds: 0.7, afterErase: 0.8,
+  inkRes: 1, // × the screen's resolution for the writing's canvases (a camera close-up needs more: spike/journal-camera.html)
   // the map arriving
   flyFrom: 0.4, flyTilt: 0, flySeconds: 2.8,
 };
@@ -122,7 +123,7 @@ function migrate(o) {
 
 // where a writing engine is (its own time) at overture time t — it runs at e.speed, resting at e.holds (the pauses
 // after full stops and commas); and the reverse, when it reaches engine time v
-function engineTime(e, t) {
+export function engineTime(e, t) {
   let left = t - e.at, prev = 0;
   if (left <= 0) return 0;
   for (const h of e.holds || []) {
@@ -182,7 +183,7 @@ export async function createOverture({ root, stage, settings = {} }) {
       const host = el;
       el.textContent = '';
       const engine = new TegakiEngine(host, { text: words.get(el), font, time: 0, pressure: S.pressure, plugins, seed,
-        timing, quality: { smoothing: true }, shaper: !!shaper, onChangeTimeline });
+        timing, quality: { smoothing: true, pixelRatio: S.inkRes ?? 1 }, shaper: !!shaper, onChangeTimeline });
       return { el: host, engine, dur: engine.duration, last: -1, text: words.get(el) };
     };
     engines = paras.map((p, i) => mk(p, bodyFont, 20 + i));
@@ -385,14 +386,14 @@ export async function createOverture({ root, stage, settings = {} }) {
   }
 
   // ---- the clock ----
-  const clock = { t: 0, playing: false, held: false, last: 0 };
+  const clock = { t: 0, playing: false, held: false, last: 0, rate: 1 }; // rate: playback speed (spike pages)
   let handoffResolve, released = false, releaseResolve, raf = 0, holdSince = 0;
   const atHandoff = new Promise((r) => { handoffResolve = r; });
   const done = new Promise((r) => { releaseResolve = r; });
   function tick(now) {
     raf = 0;
     if (!clock.playing) return;
-    const dt = Math.min(0.1, (now - clock.last) / 1000); clock.last = now;
+    const dt = Math.min(0.1, (now - clock.last) / 1000) * clock.rate; clock.last = now;
     let t = clock.t + dt;
     if (!released && t >= sched.handoff) {
       t = sched.handoff; handoffResolve();
@@ -437,6 +438,8 @@ export async function createOverture({ root, stage, settings = {} }) {
     play, pause, seek, skip, skipOut, release, atHandoff, done,
     get t() { return clock.t; }, get schedule() { return sched; }, get playing() { return clock.playing; }, get released() { return released; },
     get settings() { return S; },
+    get rate() { return clock.rate; }, set rate(v) { clock.rate = v; },
+    get engines() { return engines; }, // each paragraph's writing engine + when it runs (at, speed, holds) — spike/journal-camera.html
     get paragraphs() { return paras.map((p) => words.get(p)); },
     // pace readouts for the panels: letters written per second
     get pace() {
