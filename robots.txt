@@ -1,0 +1,11 @@
+# Field Notes from Afghanistan: the site is one page (/). Everything else is tooling or work in progress.
+User-agent: *
+Allow: /
+Disallow: /upload/
+Disallow: /checkin/
+Disallow: /spike/
+Disallow: /story/
+Disallow: /tests/
+Disallow: /tools/
+
+# A plain-text summary for language models: /llms.txt

@@ -1,0 +1,48 @@
+# Field Notes from Afghanistan
+
+> A travel diary told as a hand-drawn map. Afghanistan is sketched in pencil like a page from a traveller's notebook,
+> and the trip's photos sit in small piles on the places where they were taken: Kabul, Bamiyan, the Salang Pass,
+> Kunduz, Badakhshan and the Wakhan Corridor up to Sarhad-e Broghil.
+
+The site is a single interactive page (`/`). It needs JavaScript: a handwritten journal entry opens it, then the map
+draws itself and the photo piles drop in. Most of the content is pictures and drawing, not text, so this file
+describes it in words.
+
+## The journal entry
+
+So, the plan was to find snow leopards in Badakhshan, in the far northeast corner of Wakhan.
+
+But on the way up from Kabul, we had some trouble with the car, and then I had a few bouts of food poisoning.
+Eventually, the whole journey started to slow down.
+
+They say being unwell gives rushed days some room to breathe. As I slowly recovered, we picked up the pace again,
+over winding passes, through countless checkpoints and detours, and the worry began to fade.
+
+We spent long afternoons pulled over on weathered wooden takhts, sharing steaming pots of green and black chai and
+heavy plates of Kabuli pulao. Out in the open air, strangers quickly became hosts, and hosts became friends with
+stories of their own.
+
+I never did find my snow leopard. This is what I found instead.
+
+## The places, in trip order
+
+Kabul · Wardak · Khar Zar · Bamiyan · Band-e Amir · Kunduz · Faizabad · Baharak · Ishkashim · Uch Drag ·
+Qala-e Panja · Khandud · Sargez · Sarhad-e Broghil · Chihil Kand · Kishim · Salang Pass
+
+Photos are placed at town or valley level, never at exact spots.
+
+## The map
+
+- Drawn from real geography (borders, rivers, elevation data), then rendered as pencil strokes, so every place sits
+  where it really is, with a little "drawn from memory" looseness.
+- Hand-drawn landmarks: the Bamiyan cliff and its empty Buddha niches, the Minaret of Jam, the Herat citadel,
+  Band-e Amir, and a Marco Polo sheep skull in the Pamirs.
+- Two zoom levels: the whole sheet, and a close-up that shows more relief, towns, passes, oasis fields and the
+  Wakhan villages.
+- "Afghanistan, today": Kabul time, the date and Kabul's current weather.
+- Background music (optional): "Rubab from Afghanistan" by Suleiman Gharanai.
+
+## Links
+
+- [The map](/): the diary itself
+- [Source code](https://github.com/choongching/afghan-field-notes): how the sketch map is made
