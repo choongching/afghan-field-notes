@@ -48,6 +48,8 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
 - `spike/trip-bar.html` (+ `.js`) — 6 solid-bar options for stop-to-stop navigation, Compare all (superseded by the
   frame's tablet; its rules still hold).
 - `spike/gallery-peek.html` (+ `.js`) — lightbox with the neighbouring prints peeking in + scalloped frame.
+- `spike/pile-tidy.html` (+ `.js`) — only the photo stacks, every stack in every state (rest · lifted · falling on a loop ·
+  dealt out) with pile + hover-lift knobs → `PILE_DEFAULTS` / `LIFT_DEFAULTS` in `js/map/photos.js`; styles from `css/photos.css`.
 - `spike/music.html` (+ `.js`) — background music.
 - `spike/journal-camera.html`, `spike/title-scribble.html`, `spike/fonts.html`, `spike/writing.html` — see the overture.
 - 3D experiments: `spike/plan-oblique.html`, `spike/tilt-3d.html`, `spike/topo-study.html`.

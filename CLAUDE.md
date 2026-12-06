@@ -16,7 +16,7 @@ and check-in APIs.
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
-| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio) |
+| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio) |
 | Archived | `spike/wall.html` (the old photo wall; `js/engine.js`, `intro.js`, `focus.js`, `css/materials.css` reusable), `story/` |
 | Plans & research | `docs/*-plan.md` (hosting: Cloudflare Pages + R2), `research/*.md` |
 
@@ -42,7 +42,9 @@ and check-in APIs.
   opening a stack glides it to the middle; held up close = a row of scalloped prints, no wrap-around.
 - **Photos**: the user picks which photo goes where; town/valley level; **one stop per place**; prints keep their real
   shape (portraits never cropped) and sit above the paper; **no day numbers, milestone numbers or hover tags** ("we are
-  not counting the days"). Images stay local in `local-r2/` until R2 hosting.
+  not counting the days"). Piles are tidy (≤ 3 edges show, the rest tucked under the top) and **lift off the sheet on
+  hover, falling back under gravity** (`PILE_DEFAULTS` / `LIFT_DEFAULTS` in photos.js, tuned on `spike/pile-tidy.html`).
+  Images stay local in `local-r2/` until R2 hosting.
 - **Music**: one looping YouTube track, fades in as the map draws if the visitor has clicked, else the ♪ seal asks
   "play music?"; off is remembered. The player is hidden — the user's call, against YouTube's rule
   (`research/background-music.md` §2).

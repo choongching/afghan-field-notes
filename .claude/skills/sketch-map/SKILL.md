@@ -146,6 +146,14 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - **Photo stacks layering**: `.ps-pile` z 3 over its `.ps-stop` diamond z 2 over its `.pp-lead` z 0 (a dealt-out spread used to sit
   under its own diamond — user: "the pin layer is on top of the photo stacks"); an open pile hides its leader path.
   `.pp-paper` has `isolation: isolate`. Clicked prints: no focus ring (`:focus-visible` only).
+- **Tidy piles + hover lift** (2026-12-06, user's pick on `spike/pile-tidy.html`; the old piles were "messy": every print
+  under the top turned 8–30°, all 12 edges showing): `PILE_DEFAULTS` in photos.js = scatter, tilt 3–18.5°, alternating
+  sides, slide 5.5, **only 3 edges show** (deeper prints get `.pp-deep`, hidden under the top until the pile opens), fit .55
+  (prints under the top shrink so portraits poke out less), top tilt × 1.95. `LIFT_DEFAULTS`: hover lifts the pile 13.5 map
+  px, × 1.12, its shadow dropping away (one drop-shadow on `.ps-pile`), no fan-out, rise 560 ms ease-out; mouse out = it
+  **falls under gravity** (t², `dropEase()` → a CSS `linear()` curve) with a small paper bounce (.9), 400 ms. Mouse only
+  (`@media (hover: hover)`). The stacks' CSS lives in `css/photos.css` (shared with the spike, which shows every stack in
+  every state: rest · lifted · falling on a loop · dealt out). `.ps.pp-up` = held up by script.
 - **Prints keep the photo's shape** (user: "portrait will not be cropped"): `printSize()` in photos.js sizes each print
   from `w/h` in photos.json at the same paper area (placeholders without w/h keep the old 64 × 58); the dealt-out grid uses
   the biggest print as its cell; the lightbox sizes the whole photo to the screen (`layout()` / `G`), never `object-fit: cover`.
