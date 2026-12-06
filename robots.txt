@@ -1,4 +1,4 @@
-# Field Notes from Afghanistan: the site is one page (/). Everything else is tooling or work in progress.
+# Afghanistan — Choong Ching, Teo: the site is one page (/). Everything else is tooling or work in progress.
 User-agent: *
 Allow: /
 Disallow: /upload/
@@ -8,4 +8,4 @@ Disallow: /story/
 Disallow: /tests/
 Disallow: /tools/
 
-# The diary in words, for language models: https://afghan-field-notes.pages.dev/llms.txt
+# The site in words, for language models: https://afghan-field-notes.pages.dev/llms.txt

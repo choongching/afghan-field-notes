@@ -1,12 +1,9 @@
-# Field Notes from Afghanistan
+# Afghanistan — Choong Ching, Teo
 
-> A travel diary told as a hand-drawn map. Afghanistan is sketched in pencil like a page from a traveller's notebook,
-> and the trip's photos sit in small piles on the places where they were taken: Kabul, Bamiyan, the Salang Pass,
-> Kunduz, Badakhshan and the Wakhan Corridor up to Sarhad-e Broghil.
+> Photographs, Kabul to the Wakhan Corridor.
 
-The site is a single interactive page, https://afghan-field-notes.pages.dev/. It needs JavaScript: a handwritten
-journal entry opens it, then the map draws itself and the photo piles drop in. Most of the content is pictures and
-drawing, not text, so this file describes it in words.
+The site is one page, https://afghan-field-notes.pages.dev/, and it needs JavaScript. A handwritten journal entry
+opens it, then the photographs appear on a map of Afghanistan, each at the place it was taken.
 
 ## The journal entry
 
@@ -31,18 +28,7 @@ Qala-e Panja · Khandud · Sargez · Sarhad-e Broghil · Chihil Kand · Kishim �
 
 Photos are placed at town or valley level, never at exact spots.
 
-## The map
-
-- Drawn from real geography (borders, rivers, elevation data), then rendered as pencil strokes, so every place sits
-  where it really is, with a little "drawn from memory" looseness.
-- Hand-drawn landmarks: the Bamiyan cliff and its empty Buddha niches, the Minaret of Jam, the Herat citadel,
-  Band-e Amir, and a Marco Polo sheep skull in the Pamirs.
-- Two zoom levels: the whole sheet, and a close-up that shows more relief, towns, passes, oasis fields and the
-  Wakhan villages.
-- "Afghanistan, today": Kabul time, the date and Kabul's current weather.
-- Background music (optional): "Rubab from Afghanistan" by Suleiman Gharanai.
-
 ## Links
 
-- [The map](https://afghan-field-notes.pages.dev/): the diary itself (needs JavaScript)
-- [Source code](https://github.com/choongching/afghan-field-notes): how the sketch map is made
+- [Afghanistan — Choong Ching, Teo](https://afghan-field-notes.pages.dev/): the photographs (needs JavaScript)
+- [Source code](https://github.com/choongching/afghan-field-notes)
