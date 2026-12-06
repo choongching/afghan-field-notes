@@ -17,6 +17,15 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Field Notes from Afghanistan">
 <meta name="twitter:description" content="A travel diary drawn as a pencil sketch map: photos pinned to the places they were taken, from Kabul to the Wakhan Corridor.">
+<!-- for search engines and language models: what the page is, in data (not a script: CSP-safe) -->
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebSite", "name": "Field Notes from Afghanistan",
+ "url": "https://afghan-field-notes.pages.dev/", "inLanguage": "en", "genre": "Travel diary",
+ "description": "A travel diary drawn as a pencil sketch map of Afghanistan, with photos pinned to the places they were taken: Kabul, Wardak, Bamiyan, Band-e Amir, the Salang Pass, Kunduz, Badakhshan and the Wakhan Corridor.",
+ "about": {"@type": "Country", "name": "Afghanistan"},
+ "contentLocation": ["Kabul", "Wardak", "Bamiyan", "Band-e Amir", "Kunduz", "Faizabad", "Baharak", "Ishkashim", "Wakhan Corridor", "Sarhad-e Broghil", "Kishim", "Salang Pass"]}
+</script>
+<link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt: the diary in words">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&display=swap" rel="stylesheet">
@@ -304,6 +313,11 @@
   .ci.in .ci-text { opacity: 1; }
   .still .ci *, .still .ci { transition: none !important; }
 
+  /* without JavaScript (and for crawlers that don't run it): the diary in words, over the bare paper */
+  .nojs { position: fixed; inset: 0; z-index: 2000; overflow: auto; padding: 48px 24px; background: var(--paper); color: var(--ink);
+    font: 18px/1.5 Georgia, serif; }
+  .nojs > * { max-width: 620px; margin-left: auto; margin-right: auto; }
+  .nojs a { color: inherit; }
   /* ---- title block: lettered onto the empty top-left of the sheet, like a travel-journal spread ---- */
   .title-block { position: fixed; left: 38px; top: 24px; z-index: 700; color: var(--ink); pointer-events: none; transform: rotate(-1.2deg); transform-origin: 0 0; margin: 0; }
   .tb-kicker { font: 700 30px/1 "Amatic SC", cursive; letter-spacing: .07em; }
@@ -334,6 +348,18 @@
 </style>
 </head>
 <body class="paper">
+<noscript>
+<main class="nojs">
+  <h2>Field Notes from Afghanistan</h2>
+  <p>A travel diary told as a hand-drawn map: Afghanistan sketched in pencil like a page from a traveller's notebook, with
+    the trip's photos in small piles on the places where they were taken. The map needs JavaScript;
+    <a href="./llms.txt">the diary in words</a> does not.</p>
+  <p>The places, in trip order: Kabul, Wardak, Khar Zar, Bamiyan, Band-e Amir, Kunduz, Faizabad, Baharak, Ishkashim,
+    Uch Drag, Qala-e Panja, Khandud, Sargez, Sarhad-e Broghil, Chihil Kand, Kishim and the Salang Pass.</p>
+  <p>Drawn on the map: the Bamiyan cliff and its empty Buddha niches, the Minaret of Jam, the Herat citadel,
+    Band-e Amir and the Wakhan Corridor, from real borders, rivers and elevation data.</p>
+</main>
+</noscript>
 <section class="ov" id="overture" aria-label="Field notes from Afghanistan — an opening journal entry" hidden>
   <div class="ov-cam">
     <div class="ov-title">

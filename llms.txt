@@ -4,9 +4,9 @@
 > and the trip's photos sit in small piles on the places where they were taken: Kabul, Bamiyan, the Salang Pass,
 > Kunduz, Badakhshan and the Wakhan Corridor up to Sarhad-e Broghil.
 
-The site is a single interactive page (`/`). It needs JavaScript: a handwritten journal entry opens it, then the map
-draws itself and the photo piles drop in. Most of the content is pictures and drawing, not text, so this file
-describes it in words.
+The site is a single interactive page, https://afghan-field-notes.pages.dev/. It needs JavaScript: a handwritten
+journal entry opens it, then the map draws itself and the photo piles drop in. Most of the content is pictures and
+drawing, not text, so this file describes it in words.
 
 ## The journal entry
 
@@ -44,5 +44,5 @@ Photos are placed at town or valley level, never at exact spots.
 
 ## Links
 
-- [The map](/): the diary itself
+- [The map](https://afghan-field-notes.pages.dev/): the diary itself (needs JavaScript)
 - [Source code](https://github.com/choongching/afghan-field-notes): how the sketch map is made

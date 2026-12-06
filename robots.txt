@@ -8,4 +8,4 @@ Disallow: /story/
 Disallow: /tests/
 Disallow: /tools/
 
-# A plain-text summary for language models: /llms.txt
+# The diary in words, for language models: https://afghan-field-notes.pages.dev/llms.txt
