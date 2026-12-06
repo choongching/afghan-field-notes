@@ -1,0 +1,94 @@
+/* Photo stacks on the map + the held-up-close row (js/map/photos.js). Shared by index.html and spike/pile-tidy.html.
+   Uses --ink and --tile from the page's :root. */
+/* ---- photo stacks pinned to the map (map units; the layer scales with zoom) ---- */
+.ps { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.pp-lead { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; transition: opacity .3s; }
+.pp-lead path { fill: none; stroke: var(--ink); stroke-opacity: .55; stroke-width: .7; stroke-linecap: round; stroke-dasharray: 3 1.4 5 1.2; }
+/* the stop marker: a turquoise diamond on the exact place (map px; scales with the sheet) */
+.ps-stop { position: absolute; left: calc(-1 * var(--ch) - 3px); top: calc(-1 * var(--ch) - 3px); width: calc(2 * var(--ch) + 6px); height: calc(2 * var(--ch) + 6px);
+  padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; }
+.ps-stop svg { position: absolute; left: calc(var(--ch) + 3px); top: calc(var(--ch) + 3px); overflow: visible; transition: transform .28s cubic-bezier(.3,1.6,.5,1); }
+.ps-stop:hover svg, .ps.open .ps-stop svg { transform: scale(1.7); } /* picked up: bigger */
+.ps-stop:focus { outline: none; }
+.stop-shadow { fill: var(--ink); fill-opacity: .25; }
+.stop-tile { fill: var(--tile); }
+.stop-line { fill: none; stroke: var(--ink); stroke-width: .7; stroke-opacity: .8; stroke-linejoin: round; }
+.ps-stop:hover .stop-tile { fill: #12b5cc; }
+.ps:has(.ps-stop:hover) { z-index: 12; }
+/* the photos' own layer, ABOVE the paper texture (.paper-layer, z 750) so prints never get the sheet's tooth;
+   under the buttons (.ui, 800) and the lightbox (900). js/map/photos.js keeps it moving with the map. */
+.photo-overlay { position: fixed; inset: 0; z-index: 760; pointer-events: none; overflow: hidden; }
+.photo-overlay .ps { pointer-events: auto; }
+.photo-overlay.zoom-anim .leaflet-zoom-animated { will-change: transform; transition: transform .25s cubic-bezier(0,0,.25,1); } /* Leaflet's own zoom easing */
+.ps-pile { position: absolute; left: 0; top: 0; z-index: 3; transform: translate(var(--x), var(--y)); } /* above its own leader AND its diamond (z 2): a dealt-out spread covered by its own diamond was a bug — prints lie on the paper over the place */
+.pp-lead { z-index: 0; }
+.pp-lead path { transition: opacity .3s; }
+.ps.open .pp-lead path { opacity: 0; } /* dealt out: the line into the middle of the spread means nothing; the ring stays */
+/* each print: a shadow wrapper (filter) around a deckle-cut paper (clip-path) */
+.pp { position: absolute; left: -32px; top: -29px; width: 64px; height: 58px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer;
+  transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(var(--ss, 1));
+  filter: drop-shadow(.4px .7px .6px rgb(40 30 20 / .28)) drop-shadow(1.2px 2.2px 2.4px rgb(40 30 20 / .14));
+  transition: transform .5s cubic-bezier(.2,.75,.2,1) var(--d), filter .3s, opacity .3s; }
+/* deep in a big pile: tucked under the top print, out of sight until the pile is dealt out (PILE_DEFAULTS.show) */
+.ps:not(.open) .pp-deep { opacity: 0; pointer-events: none; }
+/* isolation: the photo's multiply blend stays inside its own print (it used to show the pencil leader through the photo) */
+.pp-paper { position: absolute; inset: 0; display: block; background: #f4f1e8; padding: 3.4px 3.4px 0; box-sizing: border-box; isolation: isolate; }
+.pp:focus { outline: none; } /* no browser focus ring on a clicked print… */
+.pp:focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; } /* …but keyboard users still see where they are */
+.pp-photo { display: block; width: 100%; height: var(--ph, 39px); overflow: hidden; background: #cfc8bb; }
+.pp-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(.93) saturate(.85) sepia(.12); mix-blend-mode: multiply; }
+.pp-cap { display: block; padding-top: 3px; font: 5.4px/1 "Reenie Beanie", cursive; color: var(--ink); white-space: nowrap; overflow: hidden; text-align: left; }
+.pp-tape { position: absolute; left: -11px; top: -32px; width: 22px; height: 6px; z-index: 20; pointer-events: none;
+  transform: translateX(var(--tx, 0)) rotate(calc(var(--rot, 0deg) + var(--tr, 0deg))); background: rgb(214 226 150 / .72); mix-blend-mode: multiply;
+  clip-path: polygon(0 12%, 4% 0, 96% 6%, 100% 20%, 97% 50%, 100% 85%, 94% 100%, 5% 94%, 0 70%, 3% 45%); transition: opacity .3s; }
+.ps-count { position: absolute; left: 12px; top: 30px; white-space: nowrap; font: 6px "Reenie Beanie", cursive; color: var(--ink); opacity: .75; transition: opacity .3s; pointer-events: none; }
+/* hover: the pile loosens, inviting a click */
+.ps:not(.open) .ps-pile:hover .pp, .ps.pp-up:not(.open) .ps-pile .pp { transform: translate(calc(var(--sx) * (1 + .6 * var(--loose, 1))), calc(var(--sy) * (1 + .6 * var(--loose, 1)) - 1px * var(--loose, 1))) rotate(calc(var(--sr) * (1 + .25 * var(--loose, 1)))) scale(var(--ss, 1)); }
+/* hover lifts the pile off the sheet (LIFT_DEFAULTS, on .photo-overlay): up with an easing-out hand, its shadow
+   dropping away and softening; mouse out = it falls back under gravity (--drop-ease, a linear() curve) and lands */
+@media (hover: hover) {
+  .pp-lifts .ps-pile { transition: transform var(--drop) var(--drop-ease), filter var(--drop) var(--drop-ease); }
+  .pp-lifts .ps:not(.open) .ps-pile:hover, .pp-lifts .ps.pp-up:not(.open) .ps-pile { /* .pp-up = held up by script (spike/pile-tidy.html) */ transform: translate(var(--x), calc(var(--y) - var(--lift))) scale(var(--grow));
+    filter: drop-shadow(var(--lsx) var(--lsy) var(--lsb) rgb(40 30 20 / var(--lsa)));
+    transition: transform var(--rise) cubic-bezier(.2,.7,.25,1), filter var(--rise) cubic-bezier(.2,.7,.25,1); }
+  .pp-lifts .ps:has(.ps-pile:hover), .pp-lifts .ps.pp-up { z-index: 12; }
+}
+/* dealt out: a loose spread around the place; everything else steps back */
+.ps.open .pp { transform: translate(var(--fx), var(--fy)) rotate(var(--fr)); cursor: zoom-in; transition-delay: calc(var(--d) * .6); }
+.ps.open .pp:hover { filter: drop-shadow(.6px 1px .8px rgb(40 30 20 / .3)) drop-shadow(2.4px 4.4px 4.8px rgb(40 30 20 / .18)); }
+.ps.open .pp-tape, .ps.open .ps-count { opacity: 0; }
+.ps.open { z-index: 10; }
+.focusing .ps:not(.open) { opacity: .35; transition: opacity .3s; }
+.ps { transition: opacity .3s; }
+/* held up close: the stack as a row of scalloped prints, the neighbours peeking in at the screen edges. User's pick on
+   spike/gallery-peek.html (2026-12-05, "film" + scallop frame): click a peek / swipe / ← → slides it to the middle;
+   nothing past the stack's ends. Each print = a shadow wrapper (drop-shadow follows the cut) around the paper (clip-path:
+   the scalloped edge — a clip would cut a box-shadow off). Sizes and the edge: G in js/map/photos.js. */
+.pp-lightbox { position: fixed; inset: 0; z-index: 900; overflow: hidden; cursor: zoom-out; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.pp-lightbox[hidden] { display: none; }
+/* the sheet behind goes out of focus and grey; a fixed blur whose layer fades in (animating the radius re-blurs every frame) */
+.pp-veil { position: absolute; inset: 0; background: rgb(30 26 20 / .21); -webkit-backdrop-filter: blur(4.5px) saturate(0); backdrop-filter: blur(4.5px) saturate(0);
+  opacity: 0; transition: opacity .32s ease; }
+.pp-lightbox.on .pp-veil { opacity: 1; }
+.pp-row { position: absolute; inset: 0; opacity: 0; translate: 0 24px; scale: .96; transition: opacity .25s ease, translate .32s cubic-bezier(.2,.7,.2,1), scale .32s cubic-bezier(.2,.7,.2,1); }
+.pp-lightbox.on .pp-row { opacity: 1; translate: 0 0; scale: 1; }
+.pp-print { position: absolute; left: 0; top: 0; margin: 0; transform-origin: 50% 50%; will-change: transform;
+  --shadowf: drop-shadow(0 1px 1.2px rgb(0 0 0 / .12)) drop-shadow(0 5.6px 8px rgb(0 0 0 / .12));
+  filter: var(--shadowf); transition: transform .52s cubic-bezier(.2,.7,.2,1), opacity .52s ease, filter .52s ease; }
+.pp-row.jump .pp-print, .pp-lightbox.still .pp-print, .pp-lightbox.still .pp-row, .pp-lightbox.still .pp-veil { transition: none; }
+.pp-sheet { position: relative; display: block; padding: 29px 29px 0; background: #fbfaf5; }
+.pp-sheet::after { content: ''; position: absolute; inset: 0; background: rgb(30 26 20); opacity: 0; transition: opacity .52s ease; pointer-events: none; }
+.pp-print img { display: block; background: #e9e5da; filter: contrast(.95) saturate(.9) sepia(.08); pointer-events: none; -webkit-user-drag: none; }
+.pp-print figcaption { display: flex; align-items: center; gap: 12px; height: 59px; padding: 0 2px; box-sizing: border-box; font: 30px/1.1 "Reenie Beanie", cursive; color: var(--ink); white-space: nowrap; overflow: hidden; }
+.pp-print figcaption b { font: 16px "Architects Daughter", cursive; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; }
+.pp-print figcaption .cap { overflow: hidden; text-overflow: ellipsis; }
+.pp-print figcaption .n { margin-left: auto; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; opacity: .5; }
+.pp-print.peek { cursor: pointer; filter: var(--shadowf) blur(1.1px); }
+.pp-print.peek .pp-sheet::after { opacity: .12; }
+.pp-print.peek:hover .pp-sheet::after { opacity: .05; }
+.pp-print.peek figcaption > * { visibility: hidden; }
+.pp-print.away { opacity: 0; pointer-events: none; }
+.pp-dots { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; display: flex; gap: 7px; pointer-events: none; }
+.pp-dots i { width: 7px; height: 7px; rotate: 45deg; border: 1.3px solid rgb(247 245 239 / .85); box-sizing: border-box; transition: background .2s; }
+.pp-dots i.on { background: var(--tile); border-color: #f7f5ef; }
+.pp-dots[hidden] { display: none; }

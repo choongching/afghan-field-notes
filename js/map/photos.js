@@ -21,6 +21,70 @@ function printSize(p) {
   return { ph, w: pw + PAD * 2, h: ph + PAD + CAP };
 }
 
+// How the prints lie in a pile at rest — the user's pick on spike/pile-tidy.html (2026-12-06; the old piles were
+// "messy": every print under the top turned 8–30°, all edges showing). Tune there, "Copy settings" → here.
+//   mode    scatter = each print under the top at its own odd angle · fan = turned step by step round the bottom edge,
+//           like a hand of cards · deck = squared up, each one a step further down-right
+//   tilt    scatter/deck: the most a print under the top turns (°) · fan: the whole fan's turn (°)
+//   minTilt scatter: the least it turns (so the edges show)
+//   spread  how far a print under the top slides off-centre (map px; up/down is ⅔ of it)
+//   step    scatter: lower prints sit this much lower per print · deck/fan: the step per print (map px / °-scaled)
+//   show    how many prints under the top show their edges; deeper ones hide right under the top until the pile opens
+//   fit     0–1: shrinks a print under the top toward fitting inside it (a portrait under a landscape pokes out less)
+//   top     × the stop's own small tilt (photos.json "rot") for the whole pile · side: random | alternate
+export const PILE_DEFAULTS = { mode: 'scatter', tilt: 18.5, minTilt: 3, spread: 5.5, step: 0, show: 3, fit: 0.55, top: 1.95, side: 'alternate' };
+
+// pose of every print in a pile: [sx, sy, sr (°), ss (scale), deep]. u = four seeded randoms per print under the top.
+export function pilePoses(sizes, rot, u, o = PILE_DEFAULTS) {
+  o = { ...PILE_DEFAULTS, ...o };
+  const n = sizes.length, base = rot * o.top, T = sizes[0];
+  const vis = Math.max(1, Math.min(n - 1, o.show));
+  return sizes.map((z, i) => {
+    if (i === 0) return [0, 0, base, 1, false];
+    const [a, b, c, d] = u[i], j = i, k = n - 1 - i;
+    const side = o.side === 'alternate' ? (j % 2 ? 1 : -1) : (c < 0.5 ? -1 : 1);
+    const ss = 1 - o.fit * (1 - Math.max(0.72, Math.min(1, (T.w - 2) / z.w, (T.h - 2) / z.h))); // fit: 0 = real size · 1 = shrunk to sit inside the top (down to .72×)
+    if (j > o.show) return [0, 0, base, Math.min(ss, 0.96), true];        // tucked right under the top print
+    let sx, sy, sr;
+    if (o.mode === 'fan') {
+      const th = (side * j * o.tilt / vis) * Math.PI / 180, h = z.h * ss / 2; // turn round the middle of the bottom edge
+      sx = h * Math.sin(th) + (a - 0.5) * 2 * o.spread * 0.3; sy = h * (1 - Math.cos(th)) + j * o.step * 0.3; sr = base + th * 180 / Math.PI;
+    } else if (o.mode === 'deck') {
+      sx = j * o.step + (a - 0.5) * 2 * o.spread * 0.3; sy = j * o.step + (b - 0.5) * o.spread * 0.4; sr = base + (c - 0.5) * 2 * o.tilt;
+    } else {
+      sx = (a - 0.5) * 2 * o.spread; sy = (b - 0.5) * (4 / 3) * o.spread + k * o.step;
+      sr = base + side * (o.minTilt + d * Math.max(0, o.tilt - o.minTilt));
+    }
+    return [sx, sy, sr, ss, false];
+  });
+}
+// Hover = the pile is picked up off the sheet; mouse out = it falls back. The user's pick on spike/pile-tidy.html (2026-12-06).
+//   lift   how high it rises (map px) · grow  × size up there (nearer the eye) · shadow  how far its shadow drops away (0 = none)
+//   loose  how much the prints fan out while held (1 = the old hover loosening, 0 = they stay as they lie)
+//   rise / drop  ms to go up / to fall back · bounce  0 = lands dead, 1 = a light paper bounce
+// The fall is gravity: it speeds up all the way down (t²), then a small rebound and settle — a CSS linear() curve.
+export const LIFT_DEFAULTS = { lift: 13.5, grow: 1.12, shadow: 3.1, loose: 0, rise: 560, drop: 400, bounce: 0.9 };
+export function dropEase(bounce = 0) {
+  const h1 = 0.1 * bounce, h2 = h1 * 0.25, b1 = 2 * Math.sqrt(h1), b2 = 2 * Math.sqrt(h2), T = 1 + b1 + b2, pts = [];
+  for (let k = 0; k <= 48; k++) {
+    const t = (k / 48) * T;
+    let p;
+    if (t <= 1) p = t * t;                                              // falling: height 1 - t²
+    else if (t <= 1 + b1) { const x = t - 1; p = 1 - (b1 * x - x * x); } // first rebound, up to h1
+    else { const x = t - 1 - b1; p = 1 - (b2 * x - x * x); }            // a smaller one
+    pts.push(`${p.toFixed(4)} ${((t / T) * 100).toFixed(1)}%`);
+  }
+  return `linear(${pts.join(', ')})`;
+}
+export function applyLift(el, o = LIFT_DEFAULTS) {
+  o = { ...LIFT_DEFAULTS, ...o };
+  const v = { '--lift': `${o.lift}px`, '--grow': o.grow, '--loose': o.loose, '--rise': `${o.rise}ms`, '--drop': `${o.drop}ms`, '--drop-ease': dropEase(o.bounce),
+    '--lsx': `${(o.shadow * 1.2).toFixed(2)}px`, '--lsy': `${(o.shadow * 3.2).toFixed(2)}px`, '--lsb': `${(o.shadow * 3.6).toFixed(2)}px`, '--lsa': Math.min(0.32, o.shadow * 0.1).toFixed(3) };
+  for (const [k, x] of Object.entries(v)) el.style.setProperty(k, x);
+  el.classList.toggle('pp-lifts', o.lift > 0 || o.grow !== 1 || o.shadow > 0);
+}
+const poseStyle = ([sx, sy, sr, ss]) => `--sx:${sx.toFixed(1)}px;--sy:${sy.toFixed(1)}px;--sr:${sr.toFixed(1)}deg;--ss:${ss.toFixed(3)}`;
+
 // The held-up-close row (user's pick on spike/gallery-peek.html): centre print up to 68% of the screen / 770 px wide,
 // neighbours at .68× peeking 210 px in (at least 24 px on phones), a loose tilt up to 8.5°; the frame: a 29 px white
 // border, a 59 px caption strip, and a scalloped edge — big, irregular bumps (49 px long, 5.4 px deep).
@@ -116,13 +180,14 @@ function spread(sizes, r) {
   });
 }
 
-export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) {
+export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false, pile = PILE_DEFAULTS, lift = LIFT_DEFAULTS }) {
   // Photos are prints laid ON the sheet, not drawn into it: they live in their own layer above the paper texture
   // (js/map/paper.js, z 750), outside the map's DOM. The layer mirrors the map pane's pan offset, Leaflet's zoom
   // animation class and the overture's fly-in transform on #map, so the prints still move exactly with the drawing.
   const overlay = document.createElement('div');
   overlay.className = 'photo-overlay';
   document.body.append(overlay);
+  applyLift(overlay, lift);
   const pane = map.createPane('photos', overlay);
   const mapPane = map.getPane('mapPane'), mapEl = map.getContainer();
   const follow = () => L.DomUtil.setPosition(pane, L.DomUtil.getPosition(mapPane) || L.point(0, 0));
@@ -152,12 +217,17 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) 
       const bow = ((r() - 0.5) * 0.3 + 0.12) * len;
       const cn = diamond(s.photos.length, r);
       const fan = spread(sizes, r);
-      // bottom of the pile first; the top print is the last one drawn
+      // bottom of the pile first; the top print is the last one drawn. Each print under the top draws its four pile
+      // randoms here, before its deckle (same order as before the pile got knobs, so the edges and tape don't change)
+      const u = [], deckles = [];
+      s.photos.forEach((p, i) => { u[i] = i ? [r(), r(), r(), r()] : null; deckles[i] = deckle(r, sizes[i].w, sizes[i].h); });
+      this._sizes = sizes; this._u = u;
+      const poses = pilePoses(sizes, s.rot, u, pile);
       const prints = s.photos.map((p, i) => {
-        const top = i === 0, k = s.photos.length - 1 - i;
+        const top = i === 0;
         const [fx, fy, fr] = fan[i], z = sizes[i];
-        return `<button type="button" class="pp${top ? ' pp-top' : ''}" style="left:${(-z.w / 2).toFixed(1)}px;top:${(-z.h / 2).toFixed(1)}px;width:${z.w.toFixed(1)}px;height:${z.h.toFixed(1)}px;--ph:${z.ph.toFixed(1)}px;z-index:${s.photos.length - i};--sx:${(top ? 0 : (r() - 0.5) * 24).toFixed(1)}px;--sy:${(top ? 0 : (r() - 0.5) * 16 + k * 0.8).toFixed(1)}px;--sr:${(top ? s.rot : s.rot + (r() < 0.5 ? -1 : 1) * (8 + r() * 22)).toFixed(1)}deg;--fx:${fx.toFixed(1)}px;--fy:${fy.toFixed(1)}px;--fr:${fr.toFixed(1)}deg;--d:${(i * 0.035).toFixed(3)}s" aria-label="${esc(s.title)}, photo ${i + 1} of ${s.photos.length}" data-i="${i}">
-          <span class="pp-paper" style="clip-path:${deckle(r, z.w, z.h)}">
+        return `<button type="button" class="pp${top ? ' pp-top' : ''}${poses[i][4] ? ' pp-deep' : ''}" style="left:${(-z.w / 2).toFixed(1)}px;top:${(-z.h / 2).toFixed(1)}px;width:${z.w.toFixed(1)}px;height:${z.h.toFixed(1)}px;--ph:${z.ph.toFixed(1)}px;z-index:${s.photos.length - i};${poseStyle(poses[i])};--fx:${fx.toFixed(1)}px;--fy:${fy.toFixed(1)}px;--fr:${fr.toFixed(1)}deg;--d:${(i * 0.035).toFixed(3)}s" aria-label="${esc(s.title)}, photo ${i + 1} of ${s.photos.length}" data-i="${i}">
+          <span class="pp-paper" style="clip-path:${deckles[i]}">
             <span class="pp-photo"><img data-thumb="${esc(thumbOf(p))}" data-full="${esc(p.img)}" alt="" decoding="async" fetchpriority="low"></span>
             <span class="pp-cap">${esc(p.caption)}</span>
           </span></button>`;
@@ -171,7 +241,7 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) 
         </button>
         <div class="ps-pile" style="--x:${s.dx}px;--y:${s.dy}px">
           ${prints}
-          <i class="pp-tape" style="top:${(-H / 2 - 3).toFixed(1)}px;--tr:${((r() - 0.5) * 12).toFixed(1)}deg;--tx:${((r() - 0.5) * 10).toFixed(1)}px;--rot:${s.rot}deg"></i>
+          <i class="pp-tape" style="top:${(-H / 2 - 3).toFixed(1)}px;--tr:${((r() - 0.5) * 12).toFixed(1)}deg;--tx:${((r() - 0.5) * 10).toFixed(1)}px;--rot:${(s.rot * (pile.top ?? 1)).toFixed(1)}deg"></i>
           <span class="ps-count" style="top:${(H / 2 + 1).toFixed(1)}px">${esc(s.place)} ×${s.photos.length}</span>
         </div>`;
       el.addEventListener('click', (e) => {
@@ -196,6 +266,17 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) 
     // pile first (topOnly), the ones underneath once the drawing's plates are in — they only peek out at the edges
     loadThumbs(topOnly = false) {
       for (const im of this._el.querySelectorAll(`.pp${topOnly ? '.pp-top' : ''} img[data-thumb]`)) if (!im.getAttribute('src')) im.src = im.dataset.thumb;
+    },
+    // lay the pile out again with other pile knobs (spike/pile-tidy.html)
+    restack(o) {
+      const poses = pilePoses(this._sizes, this.s.rot, this._u, o);
+      for (const b of this._el.querySelectorAll('.pp')) {
+        const q = poses[+b.dataset.i];
+        b.style.setProperty('--sx', `${q[0].toFixed(1)}px`); b.style.setProperty('--sy', `${q[1].toFixed(1)}px`);
+        b.style.setProperty('--sr', `${q[2].toFixed(1)}deg`); b.style.setProperty('--ss', q[3].toFixed(3));
+        b.classList.toggle('pp-deep', q[4]);
+      }
+      this._el.querySelector('.pp-tape')?.style.setProperty('--rot', `${(this.s.rot * ({ ...PILE_DEFAULTS, ...o }).top).toFixed(1)}deg`);
     },
     // swap the thumbnails for the full prints (once)
     sharpen() {
@@ -333,5 +414,7 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false }) 
       e.stopPropagation();
     } else if (e.key === 'Escape' && !document.querySelector('.fc-slip-w.list.open')) open?.gather(); // an open stop list (the frame's tablet) takes Esc first
   }, true);
+  layers.restack = (o) => layers.forEach((ly) => ly.restack(o)); // spike/pile-tidy.html
+  layers.lift = (o) => applyLift(overlay, o);
   return layers;
 }

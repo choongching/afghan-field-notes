@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://picsum.photos https://*.picsum.photos; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Photo piles — every state, with knobs</title>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet-1.9.4/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
+<link rel="stylesheet" href="../css/photos.css">
+<style>
+  /* Spike: only the photo stacks, each one in every state side by side — at rest, lifted (hover), falling back
+     (on a loop), dealt out. The piles are the site's own (js/map/photos.js + css/photos.css) on a bare sheet.
+     Pick, then Copy settings → PILE_DEFAULTS + LIFT_DEFAULTS in js/map/photos.js. */
+  :root { --paper: #ebe7dd; --ink: #37332e; --tile: #1aa0b4; --w: 340px; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2824; }
+  #map { position: fixed; left: 0; top: 0; bottom: 0; right: var(--w); background: var(--paper); cursor: grab; }
+  .leaflet-container { background: var(--paper); font: inherit; }
+  /* column heads + row names: lettered on the sheet, they follow the map */
+  .marks { position: fixed; inset: 0; right: var(--w); pointer-events: none; z-index: 770; overflow: hidden; }
+  .marks span { position: absolute; white-space: nowrap; translate: -50% 0; font: 15px "Architects Daughter", cursive; letter-spacing: .12em; text-transform: uppercase; color: #6d665b; }
+  .marks span.row { translate: 0 -50%; text-transform: none; letter-spacing: 0; font: 22px "Reenie Beanie", cursive; color: var(--ink); }
+  .marks span small { display: block; font: 11px system-ui, sans-serif; letter-spacing: 0; text-transform: none; opacity: .8; }
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--w); box-sizing: border-box; overflow-y: auto; padding: 14px 16px 30px; z-index: 1000;
+    background: #f6f3ec; border-left: 1px solid #d3ccbe; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  .lede { margin: 0 0 8px; color: #6d665b; font-size: 12px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #7a7265; margin: 18px 0 6px; font-weight: 600; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .presets button { text-align: left; padding: 7px 8px; border: 1px solid #d8d1c2; background: #fff; border-radius: 7px; cursor: pointer; font: inherit; }
+  .presets button b { display: block; font-size: 12.5px; }
+  .presets button span { display: block; color: #8a8072; font-size: 11px; margin-top: 1px; }
+  .presets button.on { border-color: #2b2824; box-shadow: inset 0 0 0 1px #2b2824; }
+  .knob { display: grid; grid-template-columns: 92px 1fr 46px; align-items: center; gap: 8px; margin: 5px 0 0; }
+  .knob label { font-size: 12px; }
+  .knob input[type=range] { width: 100%; accent-color: #5f8c4e; }
+  .knob output { font-variant-numeric: tabular-nums; text-align: right; font-size: 12px; color: #6b6358; }
+  .knob select { width: 100%; font: inherit; font-size: 12px; padding: 3px; }
+  .note { font-size: 11px; color: #8a8274; margin: 0 0 4px 100px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .row button { font: inherit; font-size: 12px; padding: 5px 9px; border-radius: 6px; border: 1px solid #c9c1b1; background: #fff; color: inherit; cursor: pointer; }
+  .row button:hover { background: #f1ede4; }
+  .row button.primary { background: #2b2824; color: #fff; border-color: #2b2824; }
+  .stops { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: 12px; }
+  .stops label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+  textarea { width: 100%; height: 120px; box-sizing: border-box; font: 11px ui-monospace, Menlo, monospace; margin-top: 6px; }
+  .ok { color: #4f7741; font-size: 11px; align-self: center; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="marks" id="marks"></div>
+<aside class="panel">
+  <h1>Photo piles: every state</h1>
+  <p class="lede">Only the stacks, each in all its states side by side. Drag or scroll the sheet to move and zoom. Hover a pile in the first column to try it by hand; click one to open or close it.</p>
+
+  <h2>The pile at rest</h2>
+  <div class="presets" id="pilePresets"></div>
+  <div id="pileKnobs"></div>
+
+  <h2>Hover: lift off the sheet, fall back</h2>
+  <div class="presets" id="liftPresets"></div>
+  <div id="liftKnobs"></div>
+
+  <h2>Stacks shown</h2>
+  <div class="stops" id="stops"></div>
+  <div class="row"><button id="fit" type="button">Fit all in view</button></div>
+
+  <h2>Settings</h2>
+  <div class="row"><button class="primary" id="copy" type="button">Copy settings</button><button id="reset" type="button">Reset to the preset</button><span class="ok" id="ok"></span></div>
+  <textarea id="out" readonly></textarea>
+</aside>
+<script src="../vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script type="module" src="./pile-tidy.js"></script>
+</body>
+</html>
