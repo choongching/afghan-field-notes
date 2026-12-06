@@ -442,6 +442,7 @@ export async function createOverture({ root, stage, settings = {} }) {
   function skip() { if (!released && sched && clock.t < sched.handoff) { clock.t = sched.handoff; render(clock.t, true); } }
 
   await build();
+  root.classList.add('ov-live'); // the words are pen engines now: the page may show (css/overture.css)
   return {
     play, pause, seek, skip, skipOut, release, atHandoff, done,
     get t() { return clock.t; }, get schedule() { return sched; }, get playing() { return clock.playing; }, get released() { return released; },

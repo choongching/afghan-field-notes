@@ -9,6 +9,9 @@
 .ov-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 2;
   background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, rgb(60 48 30 / var(--ov-vig, .22)) 100%); }
 .ov-cam { position: absolute; inset: 0; z-index: 1; transform-origin: 0 0; } /* the journal camera moves it (js/journal-camera.js) */
+/* the journal's words sit in the markup as plain text until the pen engines take them over: keep them out of sight
+   until then (js/overture.js adds .ov-live after its first build), or they flash up in the system font on every load */
+.ov:not(.ov-live) .ov-cam { visibility: hidden; }
 /* the journal camera's depth of field: the edges of the shot go soft (a masked backdrop blur, set per frame) */
 .ov-dof { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: none; }
 /* the ink drop (js/ink-drop.js): over everything in the overture while it spreads */
