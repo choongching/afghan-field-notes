@@ -5,3 +5,5 @@ tiles/raw/
 local-r2/
 .DS_Store
 *.log
+# what goes online, rebuilt by npm run build (tools/build-dist.mjs)
+dist/

@@ -46,6 +46,18 @@ npm run build:tiles  # draw every zoom tier → slice into WebP tiles (~40 s)
 npm run build:data   # optional: re-derive borders/rivers + elevation from the sources (downloads ~100 MB)
 ```
 
+## Put it online
+
+The site is live at https://afghan-field-notes.pages.dev (Cloudflare Pages, direct upload).
+
+```bash
+npm run build        # dist/ = only what goes online: the page, code, fonts, tiles and the picked photo prints
+npm run deploy       # build + upload to Cloudflare Pages (needs `npx wrangler login` once)
+```
+
+The photo prints are not in git (`local-r2/` stays local), so the site is deployed from this computer rather than
+from GitHub. `robots.txt` keeps crawlers to the map; `llms.txt` describes the diary in words for language models.
+
 ## How it works
 
 The map is drawn once at build time and baked into image tiles. The browser adds everything live on top.

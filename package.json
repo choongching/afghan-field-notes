@@ -7,7 +7,9 @@
     "build:data": "python3 tools/build-map-data.py && python3 tools/build-elevation.py",
     "build:tiles": "node tools/build-tiles.mjs && python3 tools/slice-tiles.py",
     "dev": "node tools/dev-server.mjs",
-    "photos": "node tools/photos.mjs"
+    "photos": "node tools/photos.mjs",
+    "build": "node tools/build-dist.mjs",
+    "deploy": "node tools/build-dist.mjs && npx --yes wrangler@4 pages deploy dist --project-name afghan-field-notes --branch main"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
