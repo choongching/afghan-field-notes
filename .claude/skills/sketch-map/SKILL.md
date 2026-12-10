@@ -131,7 +131,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   `window.__controls` / `__controlDeps` (the spike remounts other options with them). Engraving: SVG per piece (wash .28,
   hatch 6.2, ring 7.5, paper tooth .42, shadow .35), redrawn on resize. New controls: design them on the spike first.
 - **Home view** (`js/map/home-view.js`, 2026-12-05, user's pick on `spike/map-view.html`): the page no longer settles on the
-  whole sheet — home leans in on the north where the photos are (`VIEW_DEFAULTS` zoom 1.36 × the fitted sheet, centre map px
+  whole sheet — home leans in on the north where the photos are (`VIEW_DEFAULTS` zoom 1.86 × the fitted sheet, centre map px
   (1066, 461), close-up 2.55×). minZoom = home, maxZoom = close-up; every step back (dblclick, Esc, lens seal, `0`, wheel)
   goes to `goHome()`. `f()` is remapped so tiers/labels read home as 1 and the close-up as 3 (as whole map / 3× did) —
   `?f=3` still means the close-up. `?view=zoom,x,y,close` overrides; `window.__view` (`get/set/home/closeUp/center`) drives

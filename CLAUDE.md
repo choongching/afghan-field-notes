@@ -30,7 +30,7 @@ and check-in APIs.
   itself: outline, rivers, relief → names → notes → photo piles last in trip order. Reduced motion, Data Saver, `?f=`,
   `?still`, `?nooverture` get the old preloader instead.
 - **Zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
-  (1.36× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).
+  (1.86× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).
 - **New UI is designed on a spike page first** (all options + knobs + "Copy settings" over the live map); only the
   user's pick goes into the site — never one guess wired straight in.
 - **The frame**: a thin engraved border round the whole screen, after the 1939 afghani note. It must read as old Afghan

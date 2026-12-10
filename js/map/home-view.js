@@ -8,7 +8,7 @@
 // Tiers and lettering follow home → close-up exactly as they used to follow whole map → 3×, so home looks like the
 // whole map (bigger), the close-up looks like the old 3×. Tuned on spike/map-view.html (`?view=zoom,x,y,close` there).
 
-export const VIEW_DEFAULTS = { zoom: 1.36, x: 1066, y: 461, close: 2.55 }; // the user's pick on spike/map-view.html (2026-12-05)
+export const VIEW_DEFAULTS = { zoom: 1.86, x: 1066, y: 461, close: 2.55 }; // the user's pick on spike/map-view.html (2026-12-10)
 
 const LIMITS = { zoom: [1, 2.5], x: [0, 2000], y: [0, 1300], close: [1.5, 5] };
 
