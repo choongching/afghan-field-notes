@@ -43,7 +43,9 @@ export const DEFAULTS = { // the user's pick, 2026-12-11, fourth round: + the na
   sketchMarks: 0,
   piece: 'sheet', layers: 0, lift: 0, edgeStyle: 'gilt', edgeLight: 0.3,
   az: 284, alt: 61, sunK: 4, exposure: 1.16,
-  dof: 1, stacks: 1, stackSize: 0.45,
+  dblZoom: 0.6, // a double click on the land: the camera glides there and comes this much closer (× distance, down to zoomNear)
+  zoomNear: 4.3, zoomFar: 9.8, // how close / how far the wheel and pinch may take the camera (camera distance; the whole sheet ≈ 24.4). The user's pick, 2026-12-11: never farther out than home (9.8), and no closer than 4.3
+  dof: 1, dofNear: 0.085, dofFar: 0.48, dofBlur: 7.5, stacks: 1, stackSize: 0.45, // dofNear/Far: the sharp zone and the blur ramp, as a share of the focus distance
   ci: 350, contourK: 0, surveyNames: 0,
   labelMode: 'floating', labelScale: 1.45, stemH: 0.23,
   pencil: '', rThick: -0.85, rPress: 0.65, rGrain: 0.1, rGrainSize: 0.4, rSoft: 0, rWobble: 0, rSlope: 0, rLight: 0.26, rMinE: 0, rSheen: 1, rDent: 1.5,
@@ -61,10 +63,11 @@ export const DEFAULTS = { // the user's pick, 2026-12-11, fourth round: + the na
 // createPaperMap({ canvas, names, base, settings, still, onChange, takeOver }) → the map's API (see the end).
 // canvas = the WebGL canvas; names = the element the floating names go in; base = the site root as seen from the page
 // ('./' for the site, '../' for a spike); settings = overrides on DEFAULTS; still = no motion (reduced motion, ?still);
-  // takeOver = a drag/scroll takes the camera from the opening; escOk() = may Esc step back now; avoid() = screen rects
+  // takeOver = a drag/scroll takes the camera from the opening; escOk() = may Esc step back now; avoid() = screen rects;
+  // dblOk(e) = may a double click zoom in on the land there (the page's own things, e.g. an open stack, take it first)
   // [x0, y0, x1, y1] the names keep off (the site's title block, hint, frame).
 // Nothing renders until start() (or pose(), one frame): the site keeps the GPU free while the overture writes.
-export async function createPaperMap({ canvas, names: namesEl, base = './', settings = {}, still = false, onChange = null, takeOver = true, escOk = () => true, avoid = null }) {
+export async function createPaperMap({ canvas, names: namesEl, base = './', settings = {}, still = false, onChange = null, takeOver = true, escOk = () => true, avoid = null, dblOk = () => true }) {
   const P = { ...DEFAULTS, ...settings };
   const listeners = {};
   const emit = (type, e = {}) => { for (const fn of listeners[type] || []) fn({ type, ...e }); };
@@ -893,7 +896,8 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     active = st; capProg = 0; dimTo = 1; holoKey = '';
     Object.assign(tgt, { lx: st.wx, lz: st.wz, ly: st.base + P.lift, dist: 5.5 * S, elev: 46 });
   }
-  function back() { active = null; dimTo = 0; holo.visible = false; Object.assign(tgt, REST); }
+  const restAt = () => ({ ...REST, dist: Math.min(REST.dist, P.zoomFar) }); // the whole sheet, but never farther than the zoom limit
+  function back() { active = null; dimTo = 0; holo.visible = false; Object.assign(tgt, restAt()); }
   function topView() { const top = tgt.elev < 78; active = null; dimTo = 0; holo.visible = false; Object.assign(tgt, top ? { lx: 0, lz: 0, ly: 0, dist: 25.5 * S, elev: 89.4, azim: 0 } : REST); }
 
   // input (Paper Terrain's drag/orbit/wheel, plus picking a stack)
@@ -930,12 +934,30 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     const st = pick(e); if (!st) return;
     if (st === active) emit('open', { stack: st, layer: stopOf(st) }); else focus(st); // a second click on it: the photos
   });
-  canvas.addEventListener('dblclick', () => stepBack());
+  // a double click on the land zooms in on that spot: the look point glides there and the camera comes closer
+  // (one double click = one step, P.dblZoom, down to P.zoomNear; at the closest it only recentres). Never out: the user
+  // doesn't want the whole map (2026-12-11). Esc still steps back to home. A double click on a stack is the stack's.
+  function groundAt(clientX, clientY) { // where the ray under the pointer meets the land (a march along it, then halving)
+    const r = canvas.getBoundingClientRect(); ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const o = ray.ray.origin, d = ray.ray.direction, below = (t) => o.y + d.y * t < heightAt(o.x + d.x * t, o.z + d.z * t) + P.lift;
+    const step = 0.02 * S, end = cam.dist * 4;
+    for (let t = step; t < end; t += step) if (below(t)) { let a = t - step, b = t; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (below(m)) b = m; else a = m; } return [o.x + d.x * b, o.z + d.z * b]; }
+    return null;
+  }
+  function zoomAt(clientX, clientY) {
+    const g = groundAt(clientX, clientY); if (!g || !landAt(g[0], g[1])) return false;
+    leave();
+    tgt.lx = clamp(g[0], -SW * 0.52, SW * 0.52); tgt.lz = clamp(g[1], -SH * 0.52, SH * 0.52);
+    tgt.dist = clamp(tgt.dist * P.dblZoom, P.zoomNear, P.zoomFar);
+    return true;
+  }
+  canvas.addEventListener('dblclick', (e) => { if (pick(e) || !dblOk(e)) return; zoomAt(e.clientX, e.clientY); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && escOk()) stepBack(); }, true); // escOk: the page's own layers (lightbox, lists) take Esc first
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     const sens = e.ctrlKey ? 0.0085 : 0.0012; // trackpad pinch arrives as ctrl+wheel
-    tgt.dist = clamp(tgt.dist * Math.exp(e.deltaY * sens), 2.4 * S, 34 * S);
+    tgt.dist = clamp(tgt.dist * Math.exp(e.deltaY * sens), P.zoomNear, P.zoomFar);
   }, { passive: false });
 
 
@@ -1030,11 +1052,12 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
       const from = P[`nFrom_${n.tier}`], to = P[`nTo_${n.tier}`];
       let show = !!P[`nOn_${n.tier}`] && zoomF >= from - 0.001 && (to >= ZN || zoomF < to) && count < P.nMax && i < nameGate; // the opening lets them in, most important first
       const g = heightAt(n.wx, n.wz) + P.lift, top = flags && n.point ? g + P.stemH * (0.55 + 0.45 * Math.min(1, cam.dist / REST.dist)) : g + 0.02;
-      let sx = 0, sy = 0, box = null, ang = 0;
+      let sx = 0, sy = 0, box = null, ang = 0, an = null;
       if (show) {
         v.set(n.wx, top, n.wz).project(camera);
         sx = ((v.x + 1) / 2) * w; sy = ((1 - v.y) / 2) * h;
         if (v.z > 1 || sx < -50 || sx > w + 50 || sy < -30 || sy > h + 30) show = false;
+        if (show && nameAt) an = nameAt(n); // a page can hold a name elsewhere first (a caption under its photo stack), else it sits as usual
       }
       if (show && P.nBehind && hiddenByLand(n.wx, top + 0.01 + P.nBehindLift, n.wz)) show = false; // a ridge in the way hides it (tested a little above the ground: names float)
       if (show) {
@@ -1046,10 +1069,12 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
         const tag = flags && n.point, bw = n.w, bh = n.h;
         const cs = Math.abs(Math.cos(ang)), sn = Math.abs(Math.sin(ang)), ew = bw * cs + bh * sn, eh = bw * sn + bh * cs;
         // where the name may sit: a town's name tries its right, then (P.nNudge) its left, below and above, before giving way
-        const sides = tag ? [['c', -bw / 2, -bh - 2]] : !n.point ? [['c', -bw / 2, -bh / 2]] : (P.nNudge ? [['r', 7, -bh / 2], ['l', -bw - 7, -bh / 2], ['b', -bw / 2, 4], ['t', -bw / 2, -bh - 4]] : [['r', 7, -bh / 2]]);
+        let sides = tag ? [['c', -bw / 2, -bh - 2]] : !n.point ? [['c', -bw / 2, -bh / 2]] : (P.nNudge ? [['r', 7, -bh / 2], ['l', -bw - 7, -bh / 2], ['b', -bw / 2, 4], ['t', -bw / 2, -bh - 4]] : [['r', 7, -bh / 2]]);
+        sides = sides.map((q) => [...q, sx, sy]);
+        if (an) { const all = [['r', 7, -bh / 2], ['l', -bw - 7, -bh / 2], ['b', -bw / 2, 4], ['t', -bw / 2, -bh - 4]]; sides = [...(an.sides || 'b')].map((c) => all.find((q) => q[0] === c)).filter(Boolean).map((q) => [...q, an.x, an.y]).concat(sides); }
         show = false;
-        for (const [side, ox, oy] of sides) {
-          const cx = sx + (ox + bw / 2) * Math.cos(ang), cy = sy + oy + bh / 2 + (ox + bw / 2) * Math.sin(ang);
+        for (const [side, ox, oy, ax, ay] of sides) {
+          const cx = ax + (ox + bw / 2) * Math.cos(ang), cy = ay + oy + bh / 2 + (ox + bw / 2) * Math.sin(ang);
           box = [cx - ew / 2 - P.nPad, cy - eh / 2 - P.nPad * 0.67, cx + ew / 2 + P.nPad, cy + eh / 2 + P.nPad * 0.67];
           if (box[0] < 4 || box[2] > w - 4 || placed.some((q) => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) continue;
           show = true; placed.push(box); count++;
@@ -1074,15 +1099,15 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   // ---------- tilt-shift (Paper Terrain's 12-tap pass, DoF buffer capped at 1.35× DPR) ----------
   const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const dofMat = new THREE.ShaderMaterial({
-    uniforms: { tColor: { value: null }, tDepth: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uNear: { value: camera.near }, uFar: { value: camera.far }, uFocusDist: { value: 10 }, uBlurScale: { value: 1 }, uMaxBlurPx: { value: 7.5 } },
+    uniforms: { tColor: { value: null }, tDepth: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uNear: { value: camera.near }, uFar: { value: camera.far }, uFocusDist: { value: 10 }, uBlurScale: { value: 1 }, uMaxBlurPx: { value: 7.5 }, uZ0: { value: 0.085 }, uZ1: { value: 0.48 } },
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
       uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uRes;
-      uniform float uNear, uFar, uFocusDist, uBlurScale, uMaxBlurPx; varying vec2 vUv;
+      uniform float uNear, uFar, uFocusDist, uBlurScale, uMaxBlurPx, uZ0, uZ1; varying vec2 vUv;
       float getLinearDepth(vec2 uv) { float z = texture2D(tDepth, uv).r * 2.0 - 1.0; return (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear)); }
       void main() {
         float d = getLinearDepth(vUv);
-        float coc = smoothstep(0.085, 0.48, abs(d - uFocusDist) / max(1.0, uFocusDist)) * uBlurScale;
+        float coc = smoothstep(uZ0, uZ1, abs(d - uFocusDist) / max(1.0, uFocusDist)) * uBlurScale;
         vec2 texel = 1.0 / uRes; vec3 col = texture2D(tColor, vUv).rgb;
         if (coc > 0.015) {
           float rad = coc * uMaxBlurPx; vec3 acc = col; float wSum = 1.0;
@@ -1090,7 +1115,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
             float fi = float(i); vec2 off = vec2(cos(fi * 2.39996323), sin(fi * 2.39996323)) * (sqrt(fi / 12.0) * rad) * texel;
             vec2 suv = clamp(vUv + off, vec2(0.001), vec2(0.999));
             float sd = getLinearDepth(suv);
-            float sCoc = smoothstep(0.085, 0.48, abs(sd - uFocusDist) / max(1.0, uFocusDist)) * uBlurScale;
+            float sCoc = smoothstep(uZ0, uZ1, abs(sd - uFocusDist) / max(1.0, uFocusDist)) * uBlurScale;
             float w = (sd < d) ? 1.0 : smoothstep(0.0, 0.12, sCoc + 0.04);
             acc += texture2D(tColor, suv).rgb * w; wSum += w;
           }
@@ -1208,7 +1233,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
       const top = s.prints[0]; if (top) { top.position.y = top.userData.y0 + s.lift * 0.08 * S; top.rotation.x = s.lift * 0.06; }
     }
     // camera easing (Paper Terrain: k = 1 − e^(−9 dt)); keep the look point on the ground
-    if (!active) tgt.ly = heightAt(tgt.lx, tgt.lz) * 0.6 + 0.05 + P.lift;
+    if (!active) tgt.ly = lookY ? lookY() : heightAt(tgt.lx, tgt.lz) * 0.6 + 0.05 + P.lift; // lookY: a page holding the look point (spike/photo-stacks-3d)
     const k = 1 - Math.exp(-9 * dt);
     for (const key of ['lx', 'ly', 'lz', 'dist', 'elev', 'azim']) cam[key] = lerp(cam[key], tgt[key], k);
     // the room dims while a caption is open, a small lamp lights the stack
@@ -1217,6 +1242,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     const eR = rad(cam.elev), aR = rad(cam.azim), hr = cam.dist * Math.cos(eR);
     camera.position.set(cam.lx + Math.sin(aR) * hr, cam.ly + cam.dist * Math.sin(eR), cam.lz + Math.cos(aR) * hr);
     camera.lookAt(cam.lx, cam.ly, cam.lz);
+    emit('frame', { now, dt }); // a page's own things in the scene follow the camera here, before the render
     if (active) {
       capProg = Math.min(1, capProg + dt / 0.9);
       drawCaption(`${active.title}  ×${active.n}`, capProg);
@@ -1226,7 +1252,9 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
       pinLight.position.set(active.wx, y + 0.24 * S, active.wz);
     }
     if (P.dof) {
-      dofMat.uniforms.uFocusDist.value = cam.dist;
+      const fd = focusAt ? focusAt() : null; // a page can pull focus to something else (a hovered stack)
+      dofMat.uniforms.uFocusDist.value = fd ?? cam.dist;
+      dofMat.uniforms.uZ0.value = P.dofNear; dofMat.uniforms.uZ1.value = Math.max(P.dofNear + 0.01, P.dofFar); dofMat.uniforms.uMaxBlurPx.value = P.dofBlur;
       dofMat.uniforms.uBlurScale.value = 1 - THREE.MathUtils.smoothstep(cam.elev, 58, 88); // sharp from straight above
       renderer.setRenderTarget(dofRT); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
     } else renderer.render(scene, camera);
@@ -1239,18 +1267,18 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   // ---------- for the site: start/stop, the view, events, the stacks as the trip's stops ----------
   // The view, as the flat map's two-state zoom: home = where the opening ends (P.oEnd, the north-east, the photos) ·
   // leaned in (closer, or at a stack) — and one more step out, the whole sheet (REST). "Zoomed" = closer than home.
-  // One step back = Esc / double click: a stack or leaned in → home → the whole sheet.
-  let running = false;
+  // One step back = Esc: a stack or leaned in → home, and no further (the whole sheet only by the page's own button). Double click = zoom in there.
+  let running = false, lookY = null, focusAt = null, nameAt = null;
   function start() { if (running) return; running = true; last = performance.now(); renderer.setAnimationLoop(frame); }
   function stop() { running = false; renderer.setAnimationLoop(null); }
   function pose() { playIntro(); frame(performance.now()); } // the opening's first frame, rendered once (the clock restarts at play)
   const isIn = () => !!active || tgt.dist < P.oEnd.dist * 0.85;
   const leave = () => { const was = active; active = null; dimTo = 0; holo.visible = false; if (intro) intro.cam = false; if (was) emit('photostop', { layer: null }); };
   function home() { leave(); Object.assign(tgt, { ...P.oEnd }); }
-  function whole() { leave(); Object.assign(tgt, REST); }
+  function whole() { leave(); Object.assign(tgt, restAt()); }
   function leanIn() { leave(); tgt.dist = P.oEnd.dist * 0.6; tgt.elev = Math.min(tgt.elev, P.oEnd.elev + 8); }
   const view = () => (isIn() ? home() : leanIn());
-  function stepBack() { if (isIn()) home(); else if (tgt.dist < REST.dist * 0.9) whole(); }
+  function stepBack() { if (isIn()) home(); } // Esc: back to home, never on out to the whole sheet (the user, 2026-12-11)
   // stops = the trip (frame-controls.js tripCtl): one per stack in photos.json order, each with its stack, centre() and deal()
   const STOPS = STACKS.map((st, i) => ({ s: st.s, centre: () => i, deal: () => { if (intro) intro.cam = false; if (STACKS[i]) focus(STACKS[i]); } }));
   function stopOf(st) { return STOPS[STACKS.indexOf(st)] || null; }
@@ -1278,7 +1306,11 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
       latLngToContainerPoint(i) { const st = STACKS[i]; if (!st) return new Pt(-1e4, -1e4); vp.set(st.wx, st.base + P.lift, st.wz).project(camera); return new Pt(((vp.x + 1) / 2) * canvas.clientWidth, ((1 - vp.y) / 2) * canvas.clientHeight); },
     },
     on, off, start, stop, pose, playIntro, introAt, get intro() { return intro; }, get active() { return active; }, get running() { return running; },
-    focus, back, home, whole, leanIn, view, stepBack, isIn, topView, sideView, changed,
+    focus, back, home, whole, zoomAt, groundAt, leanIn, view, stepBack, isIn, topView, sideView, changed,
+    // for a page that puts its own things on the land (spike/photo-stacks-3d.html): the ground, the projection, the look point
+    canvas, piece, geo, S, heightAt, toWorld, onLand, setLookY: (fn) => { lookY = fn; }, setFocus: (fn) => { focusAt = fn; }, setNameAt: (fn) => { nameAt = fn; }, // nameAt(n) → null or { x, y (css px), sides: 'blr' }
+    room: (v, at) => { if (active) return; dimTo = v; if (at) pinLight.position.copy(at); }, // dim the room, a small lamp at `at`
+
     buildMask, setHeights, styleEdge, syncSize,
     PENCILS, BORDERS, BCOLS, NAME_FONTS, NAME_INKS, NAME_CASES, NAME_APPEARS,
   };
