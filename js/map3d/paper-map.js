@@ -1402,6 +1402,8 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     // for a page that puts its own things on the land (spike/photo-stacks-3d.html): the ground, the projection, the look point
     canvas, piece, geo, S, heightAt, toWorld, onLand, setLookY: (fn) => { lookY = fn; }, setFocus: (fn) => { focusAt = fn; }, setNameAt: (fn) => { nameAt = fn; }, // nameAt(n) → null or { x, y (css px), sides: 'blr' }
     room: (v, at) => { if (active) return; dimTo = v; if (at) pinLight.position.copy(at); }, // dim the room, a small lamp at `at`
+    // for what lies on the table round the country (js/map3d/surround.js): the table itself and the cut, in world x/z
+    floor, edge: () => EDGE,
 
     buildMask, setHeights, styleEdge, syncSize,
     PENCILS, BORDERS, BCOLS, NAME_FONTS, NAME_INKS, NAME_CASES, NAME_APPEARS,

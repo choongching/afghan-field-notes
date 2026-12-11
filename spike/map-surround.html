@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>The table round the map (spike)</title>
+<!-- How the 3D map sits on the empty table round it. The front page runs in the frame (?nooverture); js/map3d/surround.js
+     draws on the engine's floor: water-lining, coastal hatching, diffusion, ghosted neighbours, a graticule, the table's tone.
+     Pick an option, tune, mix layers → Copy settings → SURROUND_DEFAULTS. Hold B = before (the bare table). H = hide the panel.
+     ?opt=pick|none|sketch|lining|diffuse|hatch|nbours|survey · ?bare -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b8b5af; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #site { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .panel { position: fixed; left: 26px; top: 176px; bottom: 70px; width: 300px; overflow: auto; background: rgba(28, 27, 26, .84); color: #eee9e1; border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 2; }
+  html.bare .panel, html.hide .panel { display: none; }
+  .panel.min { width: auto; bottom: auto; } .panel.min .body { display: none; }
+  .panel h1 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .panel p { margin: 0 0 8px; color: #b9b3a9; font-size: 11.5px; }
+  .panel h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+  .panel h2 input { margin: 0; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .panel button { font: inherit; font-size: 11.5px; color: #eee9e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .panel button.on { background: #eee9e1; color: #1d1c1b; }
+  .panel select { font: inherit; font-size: 11px; background: #2c2a28; color: #eee9e1; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; }
+  #desc { min-height: 30px; margin-top: 6px; }
+  .knob { display: grid; grid-template-columns: 96px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+  .knob label { font-size: 11.5px; } .knob input { width: 100%; } .knob output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  .layer.off .knob { opacity: .35; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  pre#out { white-space: pre-wrap; word-break: break-all; font: 10px/1.35 ui-monospace, Menlo, monospace; color: #a9a39a; margin: 8px 0 0; max-height: 70px; overflow: auto; }
+  #status { font: 10px ui-monospace, Menlo, monospace; color: #9a958e; margin-top: 6px; }
+  .tag { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; font: 500 11px ui-monospace, Menlo, monospace; letter-spacing: .1em; color: #fff; background: rgba(28,27,26,.8); padding: 4px 10px; border-radius: 6px; display: none; }
+  html.before .tag { display: block; }
+</style>
+</head>
+<body>
+<iframe id="site" title="The 3D map" src="../index.html?nooverture&amp;nomusic"></iframe>
+<div class="tag">BEFORE · the bare table</div>
+<aside class="panel" id="panel">
+  <h1>The table round the map <button id="min" title="fold the panel away">–</button></h1>
+  <div class="body">
+    <p>How the country sits on the empty table round it. Pick an option, then tune or mix the layers. Hold <b>B</b> for before, <b>H</b> hides this panel.</p>
+    <h2>Options</h2>
+    <div class="seg" id="opts"></div>
+    <p id="desc"></p>
+    <h2>Look from</h2>
+    <div class="seg" id="views"></div>
+    <div id="layers"></div>
+    <div class="row"><button id="reset">This option's defaults</button><button id="copy">Copy settings</button><span id="ok"></span></div>
+    <pre id="out"></pre>
+    <div id="status">loading the map…</div>
+  </div>
+</aside>
+<script type="module" src="map-surround.js"></script>
+</body>
+</html>

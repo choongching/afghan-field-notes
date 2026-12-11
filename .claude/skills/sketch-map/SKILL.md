@@ -31,6 +31,11 @@ Files and engine API: `references/files.md` → *The 3D map*. Tune on `spike/pap
   sharp wherever it is on screen, and the rest step back (names dim, a lamp on it).
 - **The opening**: the map's own dolly + rise + names, then the stacks pop up as a **trail out of Kabul** to the Wakhan
   (ends at Sarhad-e Broghil): `trailFrom`, `trail` (ms to the farthest), `trailGap`, `popTime` in `STACK_DEFAULTS`.
+- **The table round the country** (the user's pick, 2026-12-11, on `spike/map-surround.html`): `js/map3d/surround.js` draws on
+  the engine's floor from distance fields — coastal hatching, a soft shadow, the neighbours + names, a graticule (no
+  numbers), the table's tone; water-lining is there but off. `SURROUND_DEFAULTS` = their pasted settings; site-3d.js mounts
+  it before `warm()` (built in ~10 ms slices behind the overture), `window.__surround.set({...})` live. The tilt-shift blurs
+  the far table: anything new out there must sit near the land or be bold.
 - Check with `visual-check`'s `walk-3d.mjs` / `perf-3d.mjs` (real GPU); `GL=1` for software WebGL stills.
 
 The map is **generated**, not drawn by hand: real geography (Natural Earth + an elevation

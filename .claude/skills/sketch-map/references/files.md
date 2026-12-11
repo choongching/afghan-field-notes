@@ -100,6 +100,11 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   smoothing so a stack comes back exactly to rest (the engine's at-rest skipping resumes). Cost: ~1 → ~15 draws/s at rest
   with a hop every ~2.6 s. The spike runs `index.html?nooverture&nomusic` in an iframe and sets the frame's
   `__stacks.K` live; `__stacks.idleNow()` = a hop now. localStorage `fieldnotes-stack-idle-1`.
+  **The table round the map** (2026-12-11, the user's pick = `SURROUND_DEFAULTS`, mounted by site-3d.js): `js/map3d/surround.js` draws on the engine's floor
+  (`pm.floor`, `pm.edge()` — exposed for it) from distance fields: water-lining, coastal hatching, diffusion, ghosted
+  neighbours + names, graticule, table tone. `SURROUND_OPTIONS` (As now · Your sketch · Engraved water-lining · Soft
+  diffusion · Coastal hatching · Neighbours, ghosted · Survey sheet · Your pick). Spike `spike/map-surround.html` (iframe of
+  the site; it tunes the site's own `__surround`; hold B = before, H = hide the panel, `?opt=`, localStorage `fieldnotes-map-surround-2`). Notes: `research/map-surround.md` (the tilt-shift blurs the far table).
   The screen-fixed paper grain lifts away once the map flies in (it would swim over the 3D table); no soft focus (the
   engine has its own tilt-shift). Headless checks need `GL=1` (software WebGL, slow: wait for the camera to settle) or
   `GPU=1` (the real GPU: frame rates, load timings).

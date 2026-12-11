@@ -68,7 +68,7 @@ function load3d() {
     const l = document.createElement('link'); l.rel = 'preload'; l.href = href; l.as = as; if (as === 'fetch') l.crossOrigin = 'anonymous';
     document.head.append(l);
   }
-  return (engine3d = Promise.all([import('./map3d/paper-map.js'), import('./map3d/stacks.js')]));
+  return (engine3d = Promise.all([import('./map3d/paper-map.js'), import('./map3d/stacks.js'), import('./map3d/surround.js')]));
 }
 if (withOverture) overtureReady.then(() => load3d()); else load3d();
 if (music && !saveData) overtureReady.then((ov) => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => music.prepare(), { timeout: 3000 }), ov ? 8000 : 0));
@@ -151,6 +151,10 @@ window.__paper = pm; // for testing
 const [, { mountStacks }] = await load3d();
 stacks = await mountStacks(pm, { lightbox, base: './', arriving: withOpening, reduced });
 window.__stacks = stacks;
+// the table round the country: coastal hatching, a soft shadow, the neighbours, a graticule (js/map3d/surround.js, the user's
+// pick on spike/map-surround.html, 2026-12-11). Built in slices behind the story; a failure leaves the bare table.
+const [, , { mountSurround }] = await load3d();
+window.__surround = await mountSurround(pm).catch((err) => { console.warn('the table round the map:', err); return null; });
 await pm.warm(); // shaders and textures ready before the first frame, without stalling the story
 
 pm.on('zoomed', (e) => html.classList.toggle('zoomed', e.zoomed)); // the title block and hint step aside (no note on the 3D map: the user removed it, 2026-12-11)
