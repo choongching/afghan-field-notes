@@ -17,7 +17,7 @@ and check-in APIs.
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
-| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces) |
+| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note) |
 | Archived | `spike/wall.html` (the old photo wall; `js/engine.js`, `intro.js`, `focus.js`, `css/materials.css` reusable), `story/` |
 | Plans & research | `docs/*-plan.md` (hosting: Cloudflare Pages + R2), `research/*.md` |
 

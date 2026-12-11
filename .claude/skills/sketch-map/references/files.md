@@ -105,6 +105,12 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   neighbours + names, graticule, table tone. `SURROUND_OPTIONS` (As now · Your sketch · Engraved water-lining · Soft
   diffusion · Coastal hatching · Neighbours, ghosted · Survey sheet · Your pick). Spike `spike/map-surround.html` (iframe of
   the site; it tunes the site's own `__surround`; hold B = before, H = hide the panel, `?opt=`, localStorage `fieldnotes-map-surround-2`). Notes: `research/map-surround.md` (the tilt-shift blurs the far table).
+  **The sun seal's note** (2026-12-11, exploring; not in the site yet): `spike/month-note.html` + `.js` mounts
+  `js/map3d/month-note.js` on the 3D page in a frame. "This month in Afghanistan" as a journal leaf, J3 · the date in the
+  margin (the user's pick on the ideas page): the month printed in a ruled margin (Dec. · Qaws · the Bow), the overture's pen
+  (scribble.js, Patrick Hand) writes the entry and underlines the Afghan words. The leaf lies under the sun seal and comes
+  out in one of four ways (`OPENINGS`: unfold · turn · spread · drawer); closing = unwritten, then back under the seal.
+  One position p drives it all (`__note.scrub(s)`, `state`, `replay()`); `?opt=` · `?bare`. `ENTRIES` has Qaws only so far.
   **The sun seal's face** (2026-12-11, the user's pick = `SEAL_FACE_DEFAULTS` in `js/map3d/seal-face.js`, mounted by
   site-3d.js on the 3D page only): the sun and moon as engraved spheres in the frame's green, chosen by the real sun over
   Afghanistan (midday / dusk / night), tonight's real moon; drawn on a small canvas of its own inside the sun seal's ring

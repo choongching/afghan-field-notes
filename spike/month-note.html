@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>This month in Afghanistan: the sun seal's note (spike)</title>
+<!-- The 3D front page runs in the frame (?nooverture); js/map3d/month-note.js is mounted on its sun seal from here.
+     J3 · the date in the margin (the user's pick on the sun seal ideas page), with four ways to open. The user picks one
+     and tunes it → Copy settings → MONTH_NOTE_DEFAULTS. ?opt=unfold|turn|spread|drawer · ?bare (no panel) -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b8b5af; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #site { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .panel { position: fixed; left: 84px; bottom: 84px; width: 300px; max-height: calc(100% - 260px); overflow: auto; background: rgba(28, 27, 26, .82); color: #eee9e1; border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 2; }
+  html.bare .panel { display: none; }
+  .panel.min { width: auto; } .panel.min .body { display: none; }
+  .panel h1 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .panel p { margin: 0 0 8px; color: #b9b3a9; font-size: 11.5px; }
+  .panel h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 12px 0 6px; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .panel button { font: inherit; font-size: 11.5px; color: #eee9e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .panel button.on { background: #eee9e1; color: #1d1c1b; }
+  .panel button.go { background: #1aa0b4; border-color: #1aa0b4; color: #fff; }
+  #desc { min-height: 30px; margin-top: 6px; }
+  .knob { display: grid; grid-template-columns: 112px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+  .knob label { font-size: 11.5px; } .knob input { width: 100%; } .knob output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  .knob.off { opacity: .35; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  pre#out { white-space: pre-wrap; word-break: break-all; font: 10px/1.35 ui-monospace, Menlo, monospace; color: #a9a39a; margin: 8px 0 0; max-height: 70px; overflow: auto; }
+  #status { font: 10px ui-monospace, Menlo, monospace; color: #9a958e; margin-top: 6px; }
+</style>
+</head>
+<body>
+<iframe id="site" title="The 3D map" src="../index.html?nooverture&amp;nomusic"></iframe>
+<aside class="panel" id="panel">
+  <h1>This month · the sun seal's note <button id="min" title="fold the panel away">–</button></h1>
+  <div class="body">
+    <p>J3, the date in the margin. The panel stays bottom left so the leaf (top right) is clear. Click the sun seal to open and close it, or use the buttons. Esc or a click elsewhere closes it too.</p>
+    <h2>How it opens</h2>
+    <div class="seg" id="opt"></div>
+    <p id="desc"></p>
+    <h2>The page</h2>
+    <div class="seg" id="segs"></div>
+    <div id="knobs"></div>
+    <h2>Scrub</h2>
+    <div class="knob"><label>Where in it</label><input type="range" id="scrub" min="0" max="1" step="0.001" value="0"><output id="scrubv"></output></div>
+    <div class="row"><button class="go" id="play">Open / close</button><button id="replay">Replay</button><button id="reset">Defaults</button><button id="copy">Copy settings</button><span id="ok"></span></div>
+    <pre id="out"></pre>
+    <div id="status">loading the map…</div>
+  </div>
+</aside>
+<script type="module" src="month-note.js"></script>
+</body>
+</html>
