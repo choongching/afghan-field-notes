@@ -16,6 +16,14 @@ import { mountMusic } from './music.js';
 import { createPaperMap } from './map3d/paper-map.js';
 import { mountStacks } from './map3d/stacks.js';
 
+// No WebGL 2 (an old machine, a blocked or missing GPU) or the 3D map fails to start: the flat sketch map instead, with
+// the same flags (the user's call, 2026-12-11). Checked first, so the story never starts here and then jumps.
+// When 3d.html becomes the front page, FLAT_PAGE points at the flat map's new name.
+const FLAT_PAGE = './index.html';
+const toFlat = (why) => { console.warn(`3D map unavailable (${why}): the flat map instead`); location.replace(FLAT_PAGE + location.search + location.hash); return new Promise(() => {}); };
+const canGL = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; } })();
+if (!canGL) await toFlat('no WebGL 2');
+
 const html = document.documentElement;
 const qs = new URLSearchParams(location.search);
 const paper = mountPaper({ tune: qs.has('paper') });
@@ -118,7 +126,7 @@ function keepOut() {
   }
   return keepRects;
 }
-const pm = await mapReady;
+const pm = await mapReady.catch((err) => toFlat(err?.message || err));
 window.__paper = pm; // for testing
 // the photo stacks (B · Pop-up, picked on spike/photo-stacks-3d.html): a click goes straight to the close-up (the lightbox)
 stacks = await mountStacks(pm, { lightbox, base: './', arriving: withOpening, reduced });

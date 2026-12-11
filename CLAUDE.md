@@ -32,6 +32,10 @@ and check-in APIs.
   `?still`, `?nooverture` get the old preloader instead.
 - **Zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
   (1.86× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).
+- **The 3D map (`3d.html`) zooms its own way** (the user, 2026-12-11): smooth wheel/pinch between home (camera 9.8) and
+  closest 4.3, never out past home; double click on the land = closer there; Esc and the lens seal = back to home (also from
+  a view dragged or turned away); the middle of the view stays over the land. It keeps the overture's fly-in (feathered
+  edges) with the paper grain lifted off the 3D table. No WebGL 2 → the flat map (`FLAT_PAGE` in `js/site-3d.js`).
 - **New UI is designed on a spike page first** (all options + knobs + "Copy settings" over the live map); only the
   user's pick goes into the site — never one guess wired straight in.
 - **The frame**: a thin engraved border round the whole screen, after the 1939 afghani note. It must read as old Afghan
