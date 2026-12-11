@@ -1,0 +1,103 @@
+---
+name: taste
+description: The user's taste in style and execution for this project (Afghanistan photographs on a paper map) — what looks right to them, how things should move, read and behave, and how they want the work done (spike first, part by part, verify before reporting). Read it before designing, restyling, animating or writing copy for anything on the site, before choosing between options or sizes or timings, when the user says something "looks off", "feels rushed", "too much", or asks why a result isn't what they expected — and when deciding how much to ask versus just do.
+---
+
+# The user's taste — style and execution
+
+Everything here was said or chosen by the user (dates are when). It is the yardstick for any piece of work in this repo:
+the specific map rules live in `sketch-map`, this is the *why* behind them and how to work. When a new call contradicts
+something here, the new call wins — update this file in the same change.
+
+## The north star
+**A believable traveller's record of real photographs.** The photos are the content; the map, frame, writing and motion
+are the table they're laid out on. Anything that reads as *designed*, *software*, *busy* or *counting* breaks it.
+- Share copy is a photojournalist's credit line: "Afghanistan — Choong Ching, Teo" · "Photographs, Kabul to the Wakhan
+  Corridor." Never describe the map or say "travel diary" (2026-12-06: "so out of touch", "think like photojournalist").
+- The name is always **Choong Ching, Teo**, with the comma.
+- "We are not counting the days": no Day N, milestone numbers, hover tags, counters beyond a quiet "×n".
+
+## Style — how it looks
+1. **Hand-made, never clinical.** Rough, imperfect, physically plausible: pencil pressure, wobble, deckled or scalloped
+   prints, paper tooth. Perfect strokes, clean UI fonts, airbrushed blur and "perfect paper" were all rejected.
+   On the 3D map the same holds: "3D … and still looks hand-drawn" (2026-12-04).
+2. **Less is more, but no dead zones.** Clutter gets cut hard (chai doodle, "must see!!", inset boxes, the "I was here!"
+   note: "no added value"). Yet an area that looks empty gets *light, sparse* real detail. Detail arrives by zooming in,
+   never piled up at the overview.
+3. **Simple geometry for markers; ornament only from real sources.** A plain turquoise diamond / map pin (3D cairns
+   "clashing", a girih star "way too complex"). But the flat diamond on the 3D map was "lazy and half baked": simple ≠
+   unfinished — make the simple thing *properly* (thickness, light, shadow, sits on the land).
+4. **One accent colour per meaning.** Ink #37332e on paper #ebe7dd; green only for fertile valleys; turquoise only for
+   photo stops; red rare. Warmth is a *hint* ("too yellow").
+5. **Afghan graphic art, researched, not invented.** The frame follows the 1939 afghani note, stamps, Herat illumination —
+   research first; never script, numerals, emblems or a banknote look-alike.
+6. **Lettered, not boxed.** Notes look like a map legend (caps label, dotted leader, handwritten value), no cards or
+   shadows. Controls are pieces of the frame (engraved seals, tablets), never floating web buttons. Title case, not
+   caps; the current item = a soft background, never an underline ("not polished"); "×n", not "n photos" ("taking up
+   space").
+7. **Photos are prints, untouched.** Real shape, never cropped ("portrait will not be cropped"), above the paper grain,
+   never textured by it, sharp whenever they're looked at ("no matter which part" of the screen).
+8. **Legibility beats precision.** Place names can move a few km to fit ("it does not have to be precise"; "forget it if
+   it's not possible"). A stack must sit near its place ("way too far apart"), its name readable, a pin never "way too
+   tiny" up close. The user's place pick beats photo GPS.
+9. **Readable hand fonts only.** Reenie Beanie was "very difficult to read"; a title must never wrap ("the 'N' is widow").
+
+## Motion — how it moves
+1. **Physical, not digital.** Writing is written by a hand ("not robotic masking"; "word by word appearing" was wrong);
+   things leave by being rubbed out or unwritten ("rubbing and erased effect instead of fades"), quickly ("very very
+   fast"). Lifts rise eased and **fall under gravity with a small paper bounce**.
+2. **Sequential and unhurried where it matters, quick where it doesn't.** The opening draws in order (outline → rivers →
+   relief → names → notes), photos **last**, after a pause, one stack at a time (on the 3D map a trail out of Kabul to
+   the Wakhan). Opening a stack goes step by step: lift and hold first, the gallery on a second click — straight to the
+   gallery was "too hasty and rushed".
+3. **Things stay put; only the visitor moves them.** Nothing turns, shifts, resizes or merges with the camera ("shifting
+   themselves … it's just weird"). Motion *in place* is welcome when it's an invitation: the idle shuffle — "random soft
+   and quick bounce" when nobody is touching the map — paused the moment the visitor acts.
+4. **Nothing in the way of the photos.** Depth of field wide ("can we not make it too narrow"); focus = darken the rest,
+   not blur the subject. Holding a whole stack up big over the land was "too cluttered": the map must stay readable.
+5. **Playful touches, sparingly.** The snow leopard peeking from behind "snow leopards" — one surprise, quickly gone.
+6. **Glitches get noticed.** A one-frame flash, a crossfade that doubles lines, a layer on top of the wrong thing ("the
+   pin layer is on top of the photo stacks") — check transitions frame by frame.
+
+## Interaction
+- **Click to reveal, not hover** (a hover-to-arrange experiment was rolled back). Hover may *hint* (a lift, a darker name).
+- **One clear way back**: Esc / the lens seal / a double click off the land = home. Zoom never goes past home ("no
+  zooming out to the whole country"). The story is skipped only by its sketched Skip button — stray clicks never skip.
+- Laptop/desktop first; phones aren't judged yet ("forget about phone view").
+- **Keep features simple when they say simple** ("we just want a simple video upload and player"; "this is not a full
+  CRUD web app"; hosting: "keep it as it is now"). Don't re-propose what they declined.
+
+## Execution — how they want the work done
+1. **New UI → a spike page first.** All options side by side over the live site, knobs, "Copy settings"; only the pick goes
+   into the site. Wiring one guess straight in was rejected: "not a good UI, i was expecting you to do it in a separated
+   page first, to tweak and adjust" (2026-12-05). A pasted settings JSON becomes the defaults **verbatim**.
+2. **Research before a new look.** Primary references first (Paper Terrain, Out of Eden Walk, illustrated travel journals,
+   1939 banknotes), written to `research/*.md`; then options. When they say "start from anew" / "try not to re-purpose
+   old research materials", don't build on the old spike — "looks like the same old 3D map".
+3. **Scope clear before design** on big pieces ("do not start design until scope is 100% clear"); bring your own creative
+   interpretation once it is.
+4. **Part by part, with care.** "Small steps, one at a time"; "part by part with extreme caution": finish one part, check
+   it, report, then wait for "go". One focused change per request.
+5. **Sizes and timings by feel, in moderate steps.** "2× bigger" → "too big!" → 1.4×. Offer a knob rather than a guess.
+6. **Look before you report.** Screenshot it (visual-check), at the zoom it appears, and compare before/after; run the
+   e2e / walk-through for behaviour. Report what changed, what was checked, and what's still open — plainly, with no
+   hedging and no claim that wasn't verified.
+7. **Their calls stay theirs.** Push and deploy only on an explicit yes for *that* step; commit/merge when asked. Never
+   re-litigate a recorded decision (CLAUDE.md "Decisions already made"); write new decisions down there and here.
+8. **Craft.** Syntax-check every touched file; test exactly what ships; never end a line with a `//` comment when more code
+   follows on it (it silently swallowed `almanac:` and three exports on 2026-12-11). Security and privacy rules (public
+   repo, town-level places, no photo metadata) are not up for trade-offs.
+
+## Rejected → instead (quick check before proposing)
+| Rejected | Instead |
+|---|---|
+| fades, wipes, masks | written by a hand; rubbed out / unwritten |
+| strong yellow, airbrush shading | a hint of sepia; pencil hatching |
+| ornate or 3D-object markers; a flat sticker | a plain diamond / pin, made properly |
+| boxes, cards, pills, underlines, dashed selection boxes | lettering, engraved frame pieces, a soft background |
+| day numbers, milestones, hover tooltips | nothing — the photos speak |
+| one guess wired into the site | a spike page with options + knobs + Copy settings |
+| everything at once, "2× bigger" | one part at a time, moderate steps, checked |
+| camera-driven motion, merging markers | things set once; motion only in place, from the visitor or idle |
+| straight to the gallery; prints held big in the air | lift and hold first; the gallery on a second click |
+| describing the map in share copy | a photojournalist's credit line |

@@ -38,6 +38,8 @@ grid) → one coordinate system → pencil-stroke primitives → SVG layers → 
 per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 
 ## The user's taste (most important)
+The whole of it — style, motion, interaction, how to work, what was rejected — is the **`taste`** skill; below are the
+map-specific consequences.
 - It must look like a **normal traveller's pencil sketch**: rough, imperfect, never clinical.
   Stroke pressure, wobble, re-traces, pen-lifts, smudges, carbon shading are all deliberate.
 - **Tidy over decorative**: the red sample route + "Day N" notes are *hidden* (`trip: false` default in `drawMap`,

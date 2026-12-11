@@ -58,7 +58,8 @@ and check-in APIs.
   map: `SHOW_CHECKIN = false` in `js/site.js`. Pins come later; the map is pin-ready (`geo.toMap/fromMap`, tested).
 
 ## Skills
-`sketch-map` before changing anything on the page (map, overture, photos, frame, controls, music), `map-build` to
+**`taste` first** for any design, motion, copy or UI work, and before choosing between options or reporting a result:
+the user's style and how they want the work done (spike first, part by part, look before reporting). `sketch-map` before changing anything on the page (map, overture, photos, frame, controls, music), `map-build` to
 rebuild tiles/data, `visual-check` to look at a result and run the e2e/performance checks (headless Chrome; the Chrome
 extension is flaky), `merge-and-push` to commit, merge and push this public repo safely — or to check everything is saved.
 Run `npm test` after touching `js/map/geo.js` or the map's projection.
