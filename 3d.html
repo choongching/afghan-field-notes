@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://picsum.photos https://*.picsum.photos; connect-src 'self' https://api.open-meteo.com; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Afghanistan — Choong Ching, Teo</title>
+<!-- The site with the 3D map (js/map3d/paper-map.js, tuned on spike/paper-afghanistan.html) in place of the flat
+     Leaflet sheet: the same overture, frame, seals and music. Branch feature/3d-site; index.html is still the flat map. -->
+<!-- SEO + link previews. img/og.jpg = the map alone in its frame (1200×630, captured from the live drawing) -->
+<meta name="description" content="Photographs, Kabul to the Wakhan Corridor.">
+<meta name="theme-color" content="#ebe7dd">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Choong Ching, Teo">
+<meta property="og:title" content="Afghanistan — Choong Ching, Teo">
+<meta property="og:description" content="Photographs, Kabul to the Wakhan Corridor.">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://afghan-field-notes.pages.dev/">
+<link rel="canonical" href="https://afghan-field-notes.pages.dev/">
+<meta property="og:image" content="https://afghan-field-notes.pages.dev/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A map of Afghanistan">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://afghan-field-notes.pages.dev/img/og.jpg">
+<meta name="twitter:title" content="Afghanistan — Choong Ching, Teo">
+<meta name="twitter:description" content="Photographs, Kabul to the Wakhan Corridor.">
+<!-- for search engines and language models: what the page is, in data (not a script: CSP-safe) -->
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebSite", "name": "Afghanistan — Choong Ching, Teo",
+ "author": {"@type": "Person", "name": "Choong Ching, Teo"},
+ "url": "https://afghan-field-notes.pages.dev/", "inLanguage": "en", "genre": "Travel photography",
+ "description": "Photographs, Kabul to the Wakhan Corridor.",
+ "about": {"@type": "Country", "name": "Afghanistan"},
+ "contentLocation": ["Kabul", "Wardak", "Bamiyan", "Band-e Amir", "Kunduz", "Faizabad", "Baharak", "Ishkashim", "Wakhan Corridor", "Sarhad-e Broghil", "Kishim", "Salang Pass"]}
+</script>
+<link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt: the site in words">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=IM+Fell+English:ital@0;1&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<!-- Amatic SC only letters the title block: ask for just those glyphs (~5× smaller) -->
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap&text=FIELDNOTSRMAGHfieldnotsrmagh%200123456789" rel="stylesheet">
+<link rel="stylesheet" href="./css/overture.css">
+<link rel="stylesheet" href="./css/music.css">
+<link rel="stylesheet" href="./css/photos.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3 29 16 16 29 3 16Z%27 fill=%27%231aa0b4%27 stroke=%27%2337332e%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
+<!-- start every script and the first data at once instead of discovering them one import at a time -->
+<link rel="modulepreload" href="./js/site-3d.js">
+<link rel="modulepreload" href="./js/map3d/paper-map.js">
+<link rel="modulepreload" href="./vendor/three-0.187.0/three.module.js">
+<link rel="modulepreload" href="./vendor/three-0.187.0/three.core.js">
+<link rel="modulepreload" href="./js/map/terrain.js">
+<!-- the overture's code + fonts and the drawing's outline plate: only where they play (reduced motion = the finished map at once) -->
+<link rel="modulepreload" href="./js/overture.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./js/ink-drop.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./js/overture-peek.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./js/scribble.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./js/journal-camera.js" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core/index.mjs" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core-Bh1a9AZq.mjs" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/render-elements-h_jOHgVR.mjs" media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/features-EsyCjxeo.mjs" media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="./fonts/hand/kalam.json" as="fetch" crossorigin fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="./fonts/hand/kalam.ttf" as="font" type="font/ttf" crossorigin fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="./fonts/hand/patrick-hand.json" as="fetch" crossorigin media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" href="./fonts/hand/patrick-hand.ttf" as="font" type="font/ttf" crossorigin media="(prefers-reduced-motion: no-preference)">
+<link rel="modulepreload" href="./js/map/geo.js">
+<link rel="modulepreload" href="./js/map/paper.js">
+<link rel="modulepreload" href="./js/map/deco-frame.js">
+<link rel="modulepreload" href="./js/engine.js">
+<link rel="modulepreload" href="./js/map/pencil.js">
+<link rel="modulepreload" href="./js/map/photos.js">
+<link rel="modulepreload" href="./js/map/frame-controls.js">
+<link rel="modulepreload" href="./js/map/almanac.js">
+<link rel="modulepreload" href="./js/music.js">
+<link rel="preload" href="./tiles/map.json" as="fetch" crossorigin>
+<link rel="preload" href="./data/photos.json" as="fetch" crossorigin>
+<link rel="preload" href="./data/afg-elevation.json" as="fetch" crossorigin>
+<style>
+  :root { --paper: #ebe7dd; --ink: #37332e; --red: #b8432f; --green: #5f8c4e; --tile: #1aa0b4; --lz: 1; } /* tile: Blue Mosque turquoise — photo stops only */
+  html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }
+  /* the sheet: tooth + fibres (lit) and broad mottle, one paper layer over map, lettering and notes, under the
+     buttons; stuck to the map, not the screen (js/map/paper.js; ?paper = tuning panel) */
+  .paper-layer { position: fixed; inset: 0; pointer-events: none; z-index: 750; background-repeat: repeat; mix-blend-mode: soft-light; }
+  .paper-off .paper-layer { display: none; }
+  /* while the preloader or the overture is up, the sheet lies over them too (the ink drop, the title, the journal) */
+  body:has(> #overture:not([hidden])) .paper-layer, body:has(> #preload:not([hidden], .out)) .paper-layer { z-index: 1001; }
+  .paper::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 500; }
+  .paper-tune { position: fixed; left: 16px; bottom: 16px; z-index: 850; width: 250px; padding: 10px 12px 12px; background: rgb(255 255 255 / .92);
+    border: 1px solid rgb(0 0 0 / .12); border-radius: 10px; box-shadow: 0 6px 24px rgb(0 0 0 / .12); font: 12px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2d33; }
+  .paper-tune .pt-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 6px; }
+  .paper-tune .pt-head button { border: 0; background: none; font-size: 16px; cursor: pointer; padding: 0 4px; }
+  .paper-tune.folded > :not(.pt-head) { display: none; }
+  .paper-tune label { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 5px 0; }
+  .paper-tune output { color: #7a7d85; font-variant-numeric: tabular-nums; }
+  .paper-tune input[type=range] { grid-column: 1 / -1; width: 100%; margin: 2px 0 0; }
+  .paper-tune select { grid-column: 2; }
+  .paper-tune .pt-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .paper-tune .pt-btns button { font: inherit; padding: 4px 8px; border: 1px solid rgb(0 0 0 / .15); border-radius: 6px; background: #fff; cursor: pointer; }
+  /* age: the sheet browns towards its edges, with a few soft foxing spots; multiply keeps it
+     sitting in the paper rather than on top of it */
+  .paper::after {
+    background:
+      radial-gradient(18% 14% at 12% 22%, rgb(150 115 70 / .04), transparent 70%),
+      radial-gradient(10% 9% at 83% 71%, rgb(150 115 70 / .035), transparent 70%),
+      radial-gradient(115% 95% at 46% 42%, transparent 55%, rgb(110 90 60 / .10) 88%, rgb(90 72 48 / .16));
+    mix-blend-mode: multiply;
+  }
+
+  /* ---- today in Afghanistan: lettered like a map legend, on the today slip of the frame controls (js/map/frame-controls.js:
+     the sun seal, top right) ---- */
+  .alm-title { font: 14px "Architects Daughter", cursive; letter-spacing: .22em; text-transform: uppercase; -webkit-text-stroke: .03em currentColor; }
+  .alm-rule { display: block; margin: 1px 0 8px; }
+  .alm-row { display: flex; align-items: baseline; gap: 4px; line-height: 1.25; }
+  .alm-k { font: 12px "Architects Daughter", cursive; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+  .alm-dots { flex: 1; overflow: hidden; white-space: nowrap; font: 16px "Reenie Beanie", cursive; letter-spacing: .12em; opacity: .7; min-width: 16px; }
+  .alm-v { font: 22px/1 "Reenie Beanie", cursive; white-space: nowrap; }
+  .alm-v small { font: 15px "Reenie Beanie", cursive; opacity: .6; }
+  /* general details step aside while you're zoomed in, and ease back at the whole-map view */
+  .hint, .title-block { transition: opacity .45s ease, translate .45s cubic-bezier(.2,.7,.2,1); }
+  html.zoomed .title-block { opacity: 0; translate: 0 8px; }
+  html:not(.zoomed) .title-block { transition-delay: .15s; } /* let the map settle first */
+  html.zoomed .hint { opacity: 0 !important; }
+
+  /* ---- preloader: the notebook's title page, a pencil line grows as the sheets load ---- */
+  #preload { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--paper); color: var(--ink);
+    transition: opacity .55s ease, visibility 0s linear .55s; }
+  #preload.out { opacity: 0; visibility: hidden; }
+  #preload[hidden] { display: none; }
+  .pl-inner { text-align: center; transform: rotate(-1.2deg); transition: translate .55s cubic-bezier(.2,.7,.2,1); opacity: 0; }
+  .fonts-in .pl-inner { opacity: 1; transition: opacity .3s ease, translate .55s cubic-bezier(.2,.7,.2,1); }
+  #preload.out .pl-inner { translate: 0 -10px; }
+  .pl-kicker { font: 28px/1 "Reenie Beanie", cursive; opacity: .75; margin-bottom: 6px; }
+  .pl-title { font: 30px/1 "Architects Daughter", cursive; letter-spacing: .42em; margin-right: -.42em; -webkit-text-stroke: .035em currentColor; }
+  .pl-line { display: block; width: 300px; height: 16px; margin: 10px auto 0; overflow: visible; }
+  .pl-line path { fill: none; stroke: var(--ink); stroke-linecap: round; }
+  .pl-line .guide { stroke-opacity: .1; stroke-width: 1; stroke-dasharray: .012 .01; }
+  .pl-line .lead { stroke-opacity: .8; stroke-width: 2.2; stroke-dasharray: 1 1; stroke-dashoffset: var(--left, 1); transition: stroke-dashoffset .35s ease-out; }
+  .pl-note { font: 20px/1 "Reenie Beanie", cursive; opacity: .55; margin-top: 8px; min-height: 20px; }
+
+  /* without JavaScript (and for crawlers that don't run it): the diary in words, over the bare paper */
+  .nojs { position: fixed; inset: 0; z-index: 2000; overflow: auto; padding: 48px 24px; background: var(--paper); color: var(--ink);
+    font: 18px/1.5 Georgia, serif; }
+  .nojs > * { max-width: 620px; margin-left: auto; margin-right: auto; }
+  .nojs a { color: inherit; }
+  /* ---- title block: lettered onto the empty top-left of the sheet, like a travel-journal spread ---- */
+  .title-block { position: fixed; left: 38px; top: 24px; z-index: 700; color: var(--ink); pointer-events: none; transform: rotate(-1.2deg); transform-origin: 0 0; margin: 0; }
+  .tb-kicker { font: 700 30px/1 "Amatic SC", cursive; letter-spacing: .07em; }
+  .tb-title { font: 700 80px/.86 "Amatic SC", cursive; letter-spacing: .05em; margin: 2px 0 0 -2px; -webkit-text-stroke: .018em currentColor; }
+  .tb-rule { display: block; overflow: visible; }
+  .tb-rule.thin { margin: 3px 0 2px; }
+  .tb-rule.heavy { margin-top: 4px; }
+  @media (max-width: 900px) { .title-block { transform: rotate(-1.2deg) scale(.72); } }
+  @media (max-width: 600px) { .title-block { transform: rotate(-1.2deg) scale(.55); left: 18px; top: 16px; } }
+
+  /* ---- chrome ---- */
+  .ui { position: fixed; z-index: 800; font: 500 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2d33; }
+  .ui button { font: inherit; color: inherit; background: rgb(255 255 255 / .75); border: 1px solid rgb(0 0 0 / .14); border-radius: 999px; padding: 9px 13px; cursor: pointer; backdrop-filter: blur(6px); }
+  .ui button:hover { background: #fff; }
+  .ui button:focus-visible { outline: 2px solid #2b2d33; outline-offset: 2px; }
+  .hint { left: 50%; bottom: 20px; transform: translateX(-50%) rotate(-1deg); font: 24px "Reenie Beanie", cursive; color: rgb(30 32 40 / .75); transition: opacity .6s; pointer-events: none; }
+  .readout { left: 20px; bottom: 184px; font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: rgb(255 255 255 / .8); border: 1px solid rgb(0 0 0 / .12); border-radius: 8px; padding: 8px 10px; opacity: 0; transition: opacity .3s; }
+  .readout.on { opacity: 1; }
+  /* zoomed in: a lettered note pointing at the lens seal — the way back out (placed by js/map/frame-controls.js) */
+  .back-note { right: 66px; bottom: 26px; font: 22px/1 "Reenie Beanie", cursive; color: var(--ink); opacity: 0; translate: 6px 0; pointer-events: none;
+    transform: rotate(-2deg); transition: opacity .4s ease .2s, translate .4s ease .2s; white-space: nowrap; }
+  html.zoomed .back-note { opacity: .75; translate: 0 0; }
+  @media (max-width: 600px) { .back-note { bottom: 22px; font-size: 19px; } }
+  /* zoomed in, the trip (‹ ◆ Place ▾ ›) is the frame's top tablet: js/map/frame-controls.js (was the dark pill, trip-strip.js) */
+  @media (max-width: 600px) { .hint { font-size: 20px; bottom: 70px; } }
+
+
+  /* ---- the 3D map (js/map3d/paper-map.js): a WebGL table + the floating names over it ---- */
+  #map { position: fixed; inset: 0; background: #b8b5af; transform-origin: 50% 50%; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #gl.over { cursor: pointer; }
+  #gl:active { cursor: grabbing; }
+  /* flying in (the overture's release scales #map up): the table's edges are feathered into the paper, the feather
+     melting away as it lands (--m3d-fe: 0 = hard edges) */
+  @property --m3d-fe { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+  #map.flying { --m3d-fe: 16%; animation: m3d-land var(--fly, 2.8s) cubic-bezier(.4,0,.2,1) both;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--m3d-fe), #000 calc(100% - var(--m3d-fe)), transparent), linear-gradient(to bottom, transparent, #000 var(--m3d-fe), #000 calc(100% - var(--m3d-fe)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--m3d-fe), #000 calc(100% - var(--m3d-fe)), transparent), linear-gradient(to bottom, transparent, #000 var(--m3d-fe), #000 calc(100% - var(--m3d-fe)), transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
+  #map.waiting { --m3d-fe: 16%; -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  @keyframes m3d-land { from { --m3d-fe: 16%; } to { --m3d-fe: 0%; } }
+  html.opening #gl { pointer-events: none; } /* the opening plays through; nothing skips it (as the flat map) */
+  /* the sheet's grain is for the story; over the 3D table it would swim (it is fixed to the screen): it lifts away as the map
+     flies in. The frame keeps its own copy. */
+  html.m3d-live .paper-layer { filter: opacity(0); transition: filter 1.6s ease .4s; } /* (paper.js sets the opacity inline) */
+  #names { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --halo: 1; --dur: .35s; font-family: "IM Fell English", Georgia, serif; }
+  .nl { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.1; will-change: transform; transform-origin: 0 50%; }
+  .nl > span { display: inline-block; position: relative; opacity: 0; transition: opacity var(--dur), transform var(--dur), filter var(--dur);
+        text-shadow: 0 0 2px rgba(243,234,206,calc(.95 * var(--halo))), 0 0 5px rgba(243,234,206,calc(.85 * var(--halo))), 0 0 9px rgba(243,234,206,calc(.6 * var(--halo))); }
+  .nl.on > span { opacity: var(--a, 1); }
+  #names.a-rise .nl > span { transform: translateY(7px); }
+  #names.a-blur .nl > span { filter: blur(5px); }
+  #names.a-grow .nl > span { transform: scale(.82); transform-origin: 0 50%; }
+  #names .nl.on > span { transform: none; filter: none; }
+  #names.dots .nl.pt:not(.tag) > span::before { content: ""; position: absolute; left: -7px; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 1.5px rgba(243,234,206,calc(.9 * var(--halo))); }
+  #names.dots .nl.pt[data-side=l] > span::before { left: calc(100% + 7px); }
+  #names.dots .nl.pt[data-side=b] > span::before { left: 50%; top: -4px; }
+  #names.dots .nl.pt[data-side=t] > span::before { left: 50%; top: calc(100% + 4px); }
+  .nl.it { font-style: italic; }
+  .nl.tag { transform-origin: 50% 100%; }
+  .nl.tag > span { background: #f7f1df; padding: 2px 6px 3px; border: 1px solid rgba(70,58,44,.32); border-radius: 2px; box-shadow: 0 2px 5px rgba(40,30,20,.2); text-shadow: none; }
+  /* the notes settle in as the map draws, like the flat map's opening (--xd = start time) */
+  html.opening .hint, html.opening .title-block { opacity: 0; }
+  html.op-play .hint, html.op-play .title-block { animation: settle .9s ease var(--xd, 0s) both; }
+  @keyframes settle { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+</style>
+</head>
+<body class="paper">
+<noscript>
+<main class="nojs">
+  <h2>Afghanistan — Choong Ching, Teo</h2>
+  <p>Photographs, Kabul to the Wakhan Corridor. This page needs JavaScript; <a href="./llms.txt">the journal entry in words</a> does not.</p>
+  <p>The places, in trip order: Kabul, Wardak, Khar Zar, Bamiyan, Band-e Amir, Kunduz, Faizabad, Baharak, Ishkashim,
+    Uch Drag, Qala-e Panja, Khandud, Sargez, Sarhad-e Broghil, Chihil Kand, Kishim and the Salang Pass.</p>
+</main>
+</noscript>
+<section class="ov" id="overture" aria-label="Field notes from Afghanistan — an opening journal entry" hidden>
+  <div class="ov-cam">
+    <div class="ov-title">
+      <div class="ov-kicker">FIELD NOTES FROM</div>
+      <div class="ov-name">AFGHANISTAN</div>
+    </div>
+    <div class="ov-page">
+      <p>So, the plan was to find snow leopards in Badakhshan, in the far northeast corner of Wakhan.</p>
+      <p>But on the way up from Kabul, we had some trouble with the car, and then I had a few bouts of food poisoning. Eventually, the whole journey started to slow down.</p>
+      <p>They say being unwell gives rushed days some room to breathe. As I slowly recovered, we picked up the pace again, over winding passes, through countless checkpoints and detours, and the worry began to fade.</p>
+      <p>We spent long afternoons pulled over on weathered wooden takhts, sharing steaming pots of green and black chai and heavy plates of Kabuli pulao. Out in the open air, strangers quickly became hosts, and hosts became friends with stories of their own.</p>
+      <p class="ov-end first">I never did find my snow leopard.</p>
+      <p class="ov-end">This is what I found instead.</p>
+    </div>
+  </div>
+  <div class="ov-vignette" aria-hidden="true"></div>
+  <svg class="ov-loader" viewBox="0 0 140 12" aria-hidden="true"><path pathLength="1" d="M3 7 C40 4 90 9 137 5"/></svg>
+  <button class="ov-skip" id="ovSkip" type="button" hidden aria-label="Skip the intro and go to the map"><svg class="ov-skip-frame" viewBox="0 0 116 46" width="116" height="46" aria-hidden="true"></svg><span class="ov-skip-label">Skip</span><svg class="ov-skip-arrow" viewBox="0 0 21 13" aria-hidden="true"></svg></button>
+</section>
+<div id="preload" aria-live="polite" aria-label="Loading the map">
+  <div class="pl-inner">
+    <div class="pl-kicker">field notes from</div>
+    <div class="pl-title">AFGHANISTAN</div>
+    <svg class="pl-line" viewBox="0 0 300 16" aria-hidden="true"><path class="guide" pathLength="1" d="M4 9 C50 6 96 11 150 8 S246 6 296 9"/><path class="lead" pathLength="1" d="M4 9 C50 6 96 11 150 8 S246 6 296 9"/></svg>
+    <div class="pl-note" id="pl-note"></div>
+  </div>
+</div>
+<div id="map" aria-label="A paper relief map of Afghanistan. Drag to move, scroll to lean in, click a stack of photos." role="application"><canvas id="gl"></canvas><div id="names" aria-hidden="true"></div></div>
+<div class="ui hint" id="hint">drag to wander, scroll to lean in — click a stack of photos</div>
+<div class="ui back-note" aria-hidden="true">double-tap for the whole map →</div>
+<!-- the frame controls (music, view, today, the trip) are built by js/map/frame-controls.js -->
+<!-- background music (js/music.js): the YouTube player lives in .pwrap (hidden: the user's pick); its switch = the ♪ seal -->
+<div class="music" id="music" hidden>
+  <div class="mcard">
+    <div class="pwrap"></div>
+    <div class="cap"><b>Rubab from Afghanistan · Suleiman Gharanai</b><a class="mlink" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>
+  </div>
+</div>
+<header class="title-block" id="titleBlock" aria-label="Field notes from Afghanistan">
+  <div class="tb-kicker">FIELD NOTES FROM</div>
+  <svg class="tb-rule thin" width="230" height="6" aria-hidden="true"></svg>
+  <h1 class="tb-title">AFGHANISTAN</h1>
+  <svg class="tb-rule heavy" width="360" height="10" aria-hidden="true"></svg>
+</header>
+
+<script type="module" src="./js/site-3d.js"></script>
+</body>
+</html>

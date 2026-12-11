@@ -1,0 +1,175 @@
+// The site with the 3D map (3d.html): the same story as index.html, with the paper relief of js/map3d/paper-map.js
+// (tuned on spike/paper-afghanistan.html) where the flat Leaflet sheet was.
+//   preloader / overture (handwritten title + journal, Skip) → the map flies in and plays its own opening
+//   (the camera dollies into the north-east while the land rises, rivers, pencil mountains, names, then the stacks
+//   drop on in trip order) → the frame closes in, the seals settle, the music is cued.
+// The paper grain lies over the story and lifts away as the map flies in (over a moving 3D table it would swim).
+// Flags as the site: ?nooverture · ?still (no motion) · ?nomusic · ?noframe · ?ot= · ?tune · ?paper
+import { rng } from './engine.js';
+import { brush } from './map/pencil.js';
+import { createLightbox, safeUrl } from './map/photos.js';
+import { mountAlmanac } from './map/almanac.js';
+import { mountPaper } from './map/paper.js';
+import { mountFrame } from './map/deco-frame.js';
+import { mountControls } from './map/frame-controls.js';
+import { mountMusic } from './music.js';
+import { createPaperMap } from './map3d/paper-map.js';
+
+const html = document.documentElement;
+const qs = new URLSearchParams(location.search);
+const paper = mountPaper({ tune: qs.has('paper') });
+const border = qs.has('noframe') ? null : mountFrame(document);
+paper.ready.then(() => border?.render());
+const still = qs.has('still');
+if (still) html.classList.add('still');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || still;
+const saveData = navigator.connection?.saveData === true;
+const withOpening = !reduced && !saveData;
+if (withOpening) html.classList.add('opening');
+const music = !still && !qs.has('nomusic') ? mountMusic(document.getElementById('music')) : null;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const started = performance.now();
+const preload = document.getElementById('preload');
+if (still) preload.hidden = true;
+
+// ---- the overture (js/overture.js), as on index.html ----
+const tune = qs.has('tune');
+const overtureHold = qs.has('ot') ? +qs.get('ot') : null;
+const withOverture = withOpening && !qs.has('nooverture');
+const overtureEl = document.getElementById('overture');
+const stage = document.getElementById('map');
+const overtureReady = withOverture ? startOverture().catch((err) => {
+  console.error(err);
+  overtureEl.hidden = true; preload.hidden = false;
+  return null;
+}) : Promise.resolve(null);
+if (music && !saveData) overtureReady.then((ov) => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => music.prepare(), { timeout: 3000 }), ov ? 8000 : 0));
+async function startOverture() {
+  overtureEl.hidden = false; preload.hidden = true;
+  let saved = {};
+  if (tune) try { saved = JSON.parse(localStorage.getItem('fieldnotes-overture') || '{}'); } catch {}
+  const { createOverture } = await import('./overture.js');
+  const [ov] = await Promise.all([createOverture({ root: overtureEl, stage, settings: saved }), paper.ready]);
+  const go = () => { ov.play(); mountSkip(ov); };
+  if (overtureHold !== null) ov.hold(overtureHold);
+  else if (!document.hidden) go();
+  else addEventListener('visibilitychange', go, { once: true });
+  if (tune) import('./overture-tune.js').then((m) => m.mountTune(ov));
+  window.__overture = ov;
+  return ov;
+}
+function mountSkip(ov) { // the pencil-drawn Skip (same strokes as js/site.js)
+  const btn = document.getElementById('ovSkip');
+  if (!btn) return;
+  const r = rng('skip'), W = 116, H = 46, cx = W / 2, cy = H / 2;
+  const loop = (a, b, from, turn, j) => {
+    const pts = [];
+    for (let k = 0; k <= 64; k++) {
+      const th = from + (k / 64) * turn, c = Math.cos(th), s = Math.sin(th), wob = 1 + Math.sin(k * 0.35 + j) * 0.025;
+      pts.push([cx + a * wob * Math.sign(c) * Math.abs(c) ** 0.5, cy + b * wob * Math.sign(s) * Math.abs(s) ** 0.5 + k * 0.03]);
+    }
+    return pts;
+  };
+  const frame = brush(loop(52, 18, 3.5, Math.PI * 2.12, r() * 6), r, { w: 1.6, o: 0.85, taperIn: 0.04, taperOut: 0.12 })
+    + brush(loop(50.5, 17, 3.75, Math.PI * 1.7, r() * 6), r, { w: 0.9, o: 0.4, taperIn: 0.1, taperOut: 0.25 });
+  let hatch = '';
+  for (let x = 12; x < W - 18; x += 5.5) hatch += brush([[x + r() * 1.5, H - 11 - r() * 2], [x + 9 + r() * 1.5, 11 + r() * 2]], r, { w: 0.8, o: 0.32, taperIn: 0.2, taperOut: 0.3 });
+  btn.querySelector('.ov-skip-frame').innerHTML = `<g class="hatch">${hatch}</g>${frame}`;
+  btn.querySelector('.ov-skip-arrow').innerHTML = brush([[1, 6.5], [9, 5.8], [19, 6.2]], r, { w: 1.5, o: 0.85, taperIn: 0.1, taperOut: 0.05 })
+    + brush([[13, 1.5], [19.2, 6.2], [12.5, 11]], r, { w: 1.3, o: 0.85, taperIn: 0.15, taperOut: 0.25 });
+  btn.hidden = false;
+  const showAt = ((ov.schedule?.dropDur ?? 0) + 0.4) * 1000;
+  setTimeout(() => { if (!ov.released) btn.classList.add('on'); }, showAt);
+  const off = () => { btn.classList.remove('on'); setTimeout(() => { btn.hidden = true; }, 500); };
+  ov.atHandoff.then(off);
+  btn.addEventListener('click', () => { off(); ov.skipOut(); }, { once: true });
+}
+Promise.race([document.fonts.load('30px "Architects Daughter"'), sleep(500)]).then(() => preload.classList.add('fonts-in'));
+
+// ---- the 3D map ----
+// Built behind the story, but not while the ink drop and the title are written (they want the frames to themselves):
+// it waits ~9 s into the overture (or Skip / the hand-off, whichever is first). Without the overture: at once.
+const lightbox = createLightbox({ reduced });
+const buildAfter = withOverture
+  ? overtureReady.then((ov) => ov && overtureHold === null ? Promise.race([sleep(9000), ov.atHandoff]) : null)
+  : Promise.resolve();
+const mapReady = buildAfter.then(() => createPaperMap({
+  canvas: document.getElementById('gl'), names: document.getElementById('names'), base: './', still: reduced, takeOver: false,
+  // the page's own layers take Esc first: the photos held up close, then an open stop list in the frame's tablet
+  escOk: () => !document.querySelector('.pp-lightbox:not([hidden])') && !document.querySelector('.fc-slip-w.list.open'),
+  avoid: keepOut,
+}));
+// the names keep off the page's lettering and the frame's band and seals (measured at most twice a second)
+let keepRects = [], keptAt = 0;
+function keepOut() {
+  const now = performance.now();
+  if (now - keptAt < 500) return keepRects;
+  keptAt = now;
+  const W = innerWidth, H = innerHeight, b = parseFloat(getComputedStyle(html).getPropertyValue('--df-i')) || 0;
+  keepRects = [[-1e4, -1e4, W + 1e4, b], [-1e4, H - b, W + 1e4, H + 1e4], [-1e4, -1e4, b, H + 1e4], [W - b, -1e4, W + 1e4, H + 1e4]];
+  for (const el of document.querySelectorAll('.title-block, #hint, .fc-seal, .fc-seal-line, .fc-top, .back-note')) {
+    if (getComputedStyle(el).opacity < 0.05) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height) keepRects.push([r.left - 6, r.top - 4, r.right + 6, r.bottom + 4]);
+  }
+  return keepRects;
+}
+const pm = await mapReady;
+window.__paper = pm; // for testing
+
+// a stack clicked a second time (the camera is already there): its photos, held up close — the flat map's lightbox
+const num = (v) => (Number.isFinite(+v) ? +v : 0);
+const clean = (s) => ({ id: String(s.id ?? s.place ?? ''), place: String(s.place ?? ''), title: String(s.title ?? ''),
+  photos: (Array.isArray(s.photos) ? s.photos : []).map((p) => ({ img: safeUrl(p?.img), thumb: safeUrl(p?.thumb), w: num(p?.w), h: num(p?.h), caption: String(p?.caption ?? '') })) });
+pm.on('open', (e) => lightbox.viewer(clean(e.stack.s), 0));
+pm.on('zoomed', (e) => html.classList.toggle('zoomed', e.zoomed)); // the title block and hint step aside, the back note shows
+pm.on('photostop', (e) => html.classList.toggle('at-stop', !!e.layer));
+
+// the frame controls: the same seals, wired to the 3D view (lens = lean in ↔ home), the trip = the stacks
+const controlDeps = {
+  map: pm.map, stacks: pm.stops, frame: border, view: () => pm.view(), almanac: (host) => mountAlmanac(host),
+  music: music ? { el: document.getElementById('music'), toggle: () => music.toggle() } : null,
+};
+let controls = null;
+const startControls = (delay = 0, topDelay = delay) => { controls ??= mountControls(window, undefined, {}, {}, { ...controlDeps, delay, topDelay }); window.__controls = controls; };
+window.__controlDeps = controlDeps;
+{ // the title block's pencil rules
+  const tr = rng('title-block');
+  document.querySelector('.tb-rule.thin').innerHTML = brush([[1, 3], [80, 2.4], [160, 3.6], [228, 2.8]], tr, { w: 1.1, o: 0.6, taperIn: 0.05, taperOut: 0.3 });
+  document.querySelector('.tb-rule.heavy').innerHTML = brush([[1, 5], [120, 4], [240, 6], [358, 4.6]], tr, { w: 3.4, o: 0.85, taperIn: 0.04, taperOut: 0.18 }) + brush([[6, 7.5], [150, 6.6], [300, 8]], tr, { w: 1.4, o: 0.4, taperIn: 0.1, taperOut: 0.4 });
+}
+
+const overture = await overtureReady;
+if (withOpening) pm.pose(); // the opening's first frame waits behind the story (shown small as the page is rubbed out)
+if (overture) stage.classList.add('waiting'); // its edges feathered into the paper until it has flown in
+if (!overture) {
+  await sleep(Math.max(0, 900 - (performance.now() - started)));
+  preload.classList.add('out');
+  setTimeout(() => { preload.hidden = true; }, 600);
+}
+if (document.hidden && overtureHold === null) await new Promise((ok) => addEventListener('visibilitychange', ok, { once: true }));
+if (overture) { // the story's last line (or Skip): the map flies in, its feathered edges melting away as it lands
+  await overture.atHandoff;
+  const fly = overture.settings?.flySeconds ?? 2.8;
+  stage.style.setProperty('--fly', `${fly}s`); stage.classList.replace('waiting', 'flying');
+  setTimeout(() => stage.classList.remove('flying'), fly * 1000 + 100);
+  overture.release();
+}
+else if (withOpening) await sleep(250);
+
+if (!withOpening) { // reduced motion, Data Saver, ?still: the finished map at home
+  pm.playIntro(); pm.home(); Object.assign(pm.cam, pm.tgt); pm.start();
+  html.classList.add('m3d-live');
+  border?.show(); startControls(0); music?.cue();
+} else {
+  // the opening: the map's own (paper-map.js playIntro) — the notes and seals settle in on the flat map's schedule
+  html.classList.add('m3d-live', 'op-play');
+  document.getElementById('titleBlock').style.setProperty('--xd', '1.7s');
+  document.getElementById('hint').style.setProperty('--xd', '4.7s');
+  pm.playIntro(); pm.start();
+  border?.enter();
+  startControls(4.3, 1.3);
+  music?.cue();
+  await new Promise((ok) => pm.on('introend', ok));
+  html.classList.remove('opening', 'op-play');
+}

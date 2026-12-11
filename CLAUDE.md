@@ -9,6 +9,7 @@ and check-in APIs.
 | Area | Start here |
 |---|---|
 | Page logic | `index.html` (markup + CSS) + `js/site.js` (everything is mounted from here) |
+| 3D map (branch `feature/3d-site`) | `3d.html` + `js/site-3d.js`: the same overture, frame, seals, music and lightbox around `js/map3d/paper-map.js` (the Paper Terrain–style slab, tuned on `spike/paper-afghanistan.html`, which imports the same engine) |
 | Map drawing | `js/map/sketch-map.js` + `pencil.js`, `geo.js`, `terrain.js`, `relief.js`, `wakhan.js`, `tiers.js` |
 | On the map | `js/map/`: `opening.js`, `photos.js`, `frame-controls.js`, `home-view.js`, `deco-frame.js`, `almanac.js`, `soft-focus.js`, `paper.js` |
 | Overture | `js/overture.js` (+ `scribble.js`, `journal-camera.js`, `ink-drop.js`, `overture-peek.js`, `overture-tune.js`), `css/overture.css` |

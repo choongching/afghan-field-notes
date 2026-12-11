@@ -53,6 +53,16 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
 - `spike/music.html` (+ `.js`) — background music.
 - `spike/journal-camera.html`, `spike/title-scribble.html`, `spike/fonts.html`, `spike/writing.html` — see the overture.
 - 3D experiments: `spike/plan-oblique.html`, `spike/tilt-3d.html`, `spike/topo-study.html`.
+- **The 3D map** (branch `feature/3d-site`, 2026-12-11): `js/map3d/paper-map.js` = the engine (`createPaperMap({ canvas, names,
+  base, settings, still, takeOver, escOk, avoid })` → start/stop/pose, playIntro, home/whole/leanIn/view/stepBack, focus,
+  events `photostop · open · zoomed · introend · zoom · names · fps · moveend/zoomend/zoomstart`, `map` = the Leaflet subset
+  frame-controls.js needs, `stops` = the trip). `DEFAULTS` = the user's picks. `spike/paper-afghanistan.html` = the knobs over
+  the same engine (localStorage `fieldnotes-paper-af-6`; the site ignores it). `3d.html` + `js/site-3d.js` = the site with it:
+  overture → the map flies in (edges feathered) and plays its own opening (dolly + rise + names + stacks) → frame, seals
+  (lens = lean in ↔ home, the trip tablet walks the stacks), music. A stack: click = the camera goes there; click again =
+  the lightbox (`createLightbox` in photos.js, shared with the flat map). Esc / double click: stack → home → whole sheet.
+  The screen-fixed paper grain lifts away once the map flies in (it would swim over the 3D table); no soft focus (the
+  engine has its own tilt-shift). Headless checks need `GL=1` (software WebGL, slow: wait for the camera to settle).
 - `spike/map-explore.html` only redirects to the root.
 
 ## Opening overture

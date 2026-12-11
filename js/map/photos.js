@@ -321,6 +321,20 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false, pi
   map.on('zoomend', () => { mark(); if (!pane.classList.contains('close')) open?.gather(); });
   mark();
 
+  const { viewer } = createLightbox({ reduced });
+  addEventListener('keydown', (e) => { // the lightbox (registered first) takes its own keys; then an open stop list (the frame's tablet) takes Esc
+    if (e.key === 'Escape' && !document.querySelector('.pp-lightbox:not([hidden])') && !document.querySelector('.fc-slip-w.list.open')) open?.gather();
+  }, true);
+  layers.restack = (o) => layers.forEach((ly) => ly.restack(o)); // spike/pile-tidy.html
+  layers.lift = (o) => applyLift(overlay, o);
+  return layers;
+}
+
+// ---- held up close (the lightbox): one per page, shared by the flat map's piles and the 3D map's stacks ----
+// createLightbox({ reduced }) → { viewer(stack, i), close(), open }; stack = a photos.json stack ({ id, place, title, photos })
+let lightbox = null;
+export function createLightbox({ reduced = false } = {}) {
+  if (lightbox) return lightbox;
   // ---- held up close: the stack as a row of prints, the neighbours peeking in at the edges ----
   // The user's pick on spike/gallery-peek.html (2026-12-05): "film" row + scalloped frame. Click a peek, swipe or ← →
   // slides it to the middle; at the stack's first / last photo there is nothing on that side (no wrap-around).
@@ -407,14 +421,11 @@ export function addPhotoPrints({ map, geo, stacks, toLatLng, reduced = false, pi
     close();
   });
   addEventListener('keydown', (e) => {
-    if (!box.hidden) {
-      if (e.key === 'Escape') close();
-      if (e.key === 'ArrowLeft') go(idx - 1);
-      if (e.key === 'ArrowRight') go(idx + 1);
-      e.stopPropagation();
-    } else if (e.key === 'Escape' && !document.querySelector('.fc-slip-w.list.open')) open?.gather(); // an open stop list (the frame's tablet) takes Esc first
+    if (box.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') go(idx - 1);
+    if (e.key === 'ArrowRight') go(idx + 1);
+    e.stopPropagation();
   }, true);
-  layers.restack = (o) => layers.forEach((ly) => ly.restack(o)); // spike/pile-tidy.html
-  layers.lift = (o) => applyLift(overlay, o);
-  return layers;
+  return (lightbox = { viewer, close, get open() { return !box.hidden; } });
 }
