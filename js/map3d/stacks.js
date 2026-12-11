@@ -9,7 +9,10 @@
 //   a click elsewhere — the held stack drops back (the view stays) · Esc, the lens, a double click off the land — home
 // The opening: the stacks pop up as a trail out of Kabul (the user, 2026-12-11): each waits by its distance from Kabul,
 // so the wave runs north to the Wakhan and ends at Sarhad-e Broghil, when the map's own opening reaches them.
-// mountStacks(pm, { lightbox, base, settings, arriving }) → { stops, map, escOk, dblOk, rects, open, gather, holdStack, openStack }
+// Idle motion (the user's pick on spike/stack-idle.html: "shuffle"): when nobody has touched the map for 3 s, every ~2.6 s
+// a stack on screen gives a small, quick hop and the next photo comes up on top, so the piles show more of the trip.
+// Never while the camera moves, a stack is held or the gallery is open, in the opening, or with reduced motion.
+// mountStacks(pm, { lightbox, base, settings, arriving }) → { stops, map, escOk, dblOk, rects, open, gather, holdStack, openStack, idleNow }
 //   pm = createPaperMap's API (made with settings { stacks: 0 }: its own flat piles off); lightbox = createLightbox()
 // Knobs: STACK_DEFAULTS (the user's pasted settings; the spike has the other options and every knob).
 import { createMarkers } from './stop-marker.js';
@@ -26,7 +29,20 @@ export const STACK_DEFAULTS = { // the user's pick, 2026-12-11 (spike/photo-stac
   focusFollow: 1, focusDelay: 120, focusPull: 450, dofNear: 0.22, dofFar: 0.8, dofBlur: 5.5, darkName: 1, dimNames: 0.65, dimStacks: 0.45, dimRoom: 0.3,
   camMove: 'glide', flyTime: 560, flyBack: 1,
   trailFrom: 'kabul-kabul', trail: 1500, trailGap: 55, popTime: 400, // the arrival trail: ms from Kabul to the farthest stack, least ms between two pops, one pop's spring
+  // idle motion, the user's pick 2026-12-11 (spike/stack-idle.html): "shuffle", one bounce, the pin stays still
+  idle: 'shuffle', idleWhen: 'page idle', idleAfter: 3, idleEvery: 2.6, idleTime: 620, idleHeight: 0.065, idleSquash: 0.06,
+  idleBounces: 1, idlePin: 0, idleTilt: 9, idleTrail: 4, idleTrailGap: 140, // (see IDLE_STYLES)
   popFace: 0.93, layerGap: 0.085, layerUp: 0, layerSide: 0, part: 1.75, jitter: 7,
+};
+
+// idle motion: what a stack does when it's its turn (spike/stack-idle.html)
+export const IDLE_STYLES = {
+  off: 'Still: nothing moves until the visitor does.',
+  hop: 'A stack gives a small, quick hop with a little squash as it lands; its pin hops with it.',
+  pin: 'Only the pin hops (a bead on a spring); the prints stay put.',
+  flutter: 'The top print lifts off the pile as if a breath of wind caught it, and drops back with a little bounce.',
+  shuffle: 'A hop, and the top print slips to the back of the pile: the next photo comes up.',
+  trail: 'A little wave: a few stacks hop one after another along the trip.',
 };
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -37,6 +53,25 @@ const rnd = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t =
 const num = (v) => (Number.isFinite(+v) ? +v : 0);
 // springs: rise eased, fall under gravity with a little paper bounce
 function spring(v, vel, to, dt, ms, zeta) { const w = ((2 * Math.PI) / (ms / 1000)) * 0.55; const acc = w * w * (to - v) - 2 * zeta * w * vel; vel += acc * dt; v += vel * dt; return [v, vel]; }
+// a hop at u (0 … 1 of its time) → [height 0 … 1, squash: > 0 squashed, < 0 stretched]. A crouch, then arcs, each next one
+// a third as high and quicker (a paper bounce, not a ball), a short squash on each landing; every part starts and ends at 0.
+function hopAt(u, bounces = 2) {
+  if (u <= 0 || u >= 1) return [0, 0];
+  const segs = [['crouch', 1, 0.55]]; // [kind, arc height, length]
+  for (let i = 0, a = 1; i < Math.max(1, bounces); i++, a *= 0.32) segs.push(['arc', a, 2.6 * Math.sqrt(a)], ['land', a, 0.6 * Math.sqrt(a)]);
+  let t = u * segs.reduce((x, g) => x + g[2], 0);
+  for (const [kind, a, len] of segs) {
+    if (t > len) { t -= len; continue; }
+    const v = t / len, k = Math.sqrt(a);
+    if (kind === 'crouch') return [0, Math.sin(Math.PI * v) * 0.7];
+    if (kind === 'land') return [0, Math.sin(Math.PI * v) * k];
+    return [a * 4 * v * (1 - v), -0.4 * k * Math.sin(2 * Math.PI * v) ** 2]; // stretched while it moves fast
+  }
+  return [0, 0];
+}
+// the flutter: the top print lifts off the pile toward you, falls back and bounces twice on the pile, never past it
+// (a print swinging behind its rest pose went into the one under it) — 0 at both ends, never below 0
+const flutterAt = (u) => { if (u <= 0 || u >= 1) return 0; if (u < 0.25) return Math.sin((Math.PI / 2) * (u / 0.25)); const w = (u - 0.25) / 0.75; return Math.exp(-3 * w) * (1 - w) * Math.abs(Math.cos(Math.PI * 2 * w)); };
 
 export async function mountStacks(pm, { lightbox, base = './', settings = {}, arriving = false, reduced = false }) {
   const K = { ...STACK_DEFAULTS, ...settings };
@@ -116,7 +151,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     const hit = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hitMat); scene.add(hit); hit.userData.stack = i;
     prints.forEach((pr, k) => { pr.mf.userData.stack = pr.mb.userData.stack = i; pr.mf.userData.print = pr.mb.userData.print = k; });
     STACKS.push({ s, i, group, prints, rs, mk: null, hit, px, pz, fx: px, fz: pz, base: 0, fit: 1,
-      hv: 0, hvV: 0, hvT: 0, en: arriving ? 0 : 1, enV: 0, enT: arriving ? 0 : 1, enAt: 0, top: 0, flying: -1, cap: null, name: null });
+      hv: 0, hvV: 0, hvT: 0, en: arriving ? 0 : 1, enV: 0, enT: arriving ? 0 : 1, enAt: 0, top: 0, flying: -1, cap: null, name: null, idleAt: 0, idleKind: '', idleShuffled: false, onScreen: false });
   }
   // the thumbnails: the top print of each pile first, the ones under it after
   const load = (pr) => loadImg(srcOf(pr.ph)).then((im) => { if (im) { pr.img = im; paintPrint(pr); } });
@@ -284,6 +319,27 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     }
   }
 
+  // ---------- idle motion: now and then a stack on screen hops, while nobody touches the map ----------
+  let lastInput = performance.now(), nextIdle = 0, lastIdle = null;
+  for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true });
+  const camMoving = () => Math.abs(cam.dist - tgt.dist) + Math.abs(cam.lx - tgt.lx) + Math.abs(cam.lz - tgt.lz) + Math.abs(cam.elev - tgt.elev) * 0.01 + Math.abs(cam.azim - tgt.azim) * 0.01 > 2e-3;
+  function idleTick(now) {
+    const kind = K.idle;
+    if (!kind || kind === 'off' || reduced || waiting || open || lb || camMoving()) { nextIdle = Math.max(nextIdle, now + 600); return; }
+    if (K.idleWhen !== 'untouched' && now - lastInput < K.idleAfter * 1000) { nextIdle = Math.max(nextIdle, lastInput + K.idleAfter * 1000); return; }
+    if (!nextIdle) nextIdle = now + K.idleEvery * 1000 * 0.5;
+    if (now < nextIdle) return;
+    const free = STACKS.filter((st) => st.onScreen && st.en > 0.98 && st !== hover && !st.idleAt);
+    nextIdle = now + K.idleEvery * 1000 * (0.6 + Math.random() * 0.8); // a loose rhythm, never a metronome
+    if (!free.length) return;
+    const pool = free.length > 1 ? free.filter((st) => st !== lastIdle) : free;
+    const st = pool[Math.floor(Math.random() * pool.length)]; lastIdle = st;
+    if (kind === 'trail') { // this one and the next few along the trip that are on screen
+      const run = []; for (let j = 0; j < STACKS.length && run.length < K.idleTrail; j++) { const o = STACKS[(st.i + j) % STACKS.length]; if (free.includes(o)) run.push(o); }
+      run.forEach((o, j) => { o.idleAt = now + j * K.idleTrailGap; o.idleKind = 'hop'; });
+    } else { st.idleAt = now; st.idleKind = kind; st.idleShuffled = false; }
+  }
+
   // ---------- every frame (the engine calls this after it moves the camera, before it renders) ----------
   let last = performance.now(), focusK = 0, focusV = 0, focusSt = null, fDist = null, roomOn = false, rects = [];
   pm.setFocus(() => fDist); // the tilt-shift focuses where we say
@@ -304,6 +360,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
   pm.on('frame', ({ now }) => {
     const dt = clamp((now - last) / 1000, 0, 0.05); last = now;
     if (waiting) { if (pm.intro) { seenIntro = true; if (pm.intro.stacked) { waiting = false; arrive(); } } else if (seenIntro) { waiting = false; arrive(); } }
+    idleTick(now);
     // focus: the stack under the mouse (after a moment) — sharp, its name dark, the rest step back
     const fs = lb ? null : (hover && K.focusFollow && now - hoverAt > K.focusDelay ? hover : null) || open;
     [focusK, focusV] = spring(focusK, focusV, fs ? 1 : 0, dt, 420, 1);
@@ -323,7 +380,20 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
       if (st.enAt && now >= st.enAt) { st.enT = 1; st.enAt = 0; }
       [st.en, st.enV] = spring(st.en, st.enV, st.enT, dt, K.popTime, 0.5);
       const c = { hv: Math.max(0, st.hv), en: clamp(st.en, 0, 1.2), L: K.size * st.fit };
-      st.group.position.set(st.fx, st.base, st.fz); st.group.rotation.y = HOME.yaw;
+      // idle motion: this stack's turn (a hop of the whole stack, its pin, or its top print fluttering)
+      let iH = 0, iSq = 0, iPin = 0, iFl = 0;
+      if (st.idleAt && now >= st.idleAt) {
+        const kind = st.idleKind, dur = K.idleTime * (kind === 'flutter' ? 1.5 : kind === 'pin' ? 0.85 : 1), u = (now - st.idleAt) / dur;
+        if (u >= 1 || st === hover || st === open) { st.idleAt = 0; st.idleKind = ''; }
+        else if (kind === 'flutter') iFl = flutterAt(u);
+        else {
+          const [h, sq] = hopAt(u, K.idleBounces);
+          if (kind === 'pin') iPin = h * 2; else { iH = h; iSq = sq; if (K.idlePin) iPin = h * 0.6; }
+          if (kind === 'shuffle' && !st.idleShuffled && u > 0.22) { st.idleShuffled = true; st.top = (st.top + 1) % st.prints.length; } // near the top of the hop: the next photo comes up
+        }
+      }
+      const iy = iH * K.idleHeight * st.fit, isy = 1 - iSq * K.idleSquash, isx = 1 / Math.sqrt(Math.max(0.5, isy));
+      st.group.position.set(st.fx, st.base + iy, st.fz); st.group.rotation.y = HOME.yaw; st.group.scale.set(isx, isy, isx);
       const pile = pileOrder(st), n = st.prints.length;
       const top0 = K.neat && n ? popup(0, st.prints[pile[0]], st.rs[pile[0]], c) : null; // neat: the rest squared up behind the top print
       const dimK = 1 - K.dimStacks * fo * (focusSt && st !== focusSt ? 1 : 0);
@@ -338,14 +408,17 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
         for (const key of ['x', 'y', 'z', 'tilt', 'yaw', 'roll', 's']) cur[key] = lerp(cur[key], p[key], follow);
         const [w, h] = dims(pr, c.L);
         pr.mf.material.color.setScalar(dimK); pr.mb.material.color.setScalar(dimK);
-        pr.obj.visible = !p.hide; pr.obj.position.set(cur.x, cur.y, cur.z); pr.obj.rotation.set(-rad(cur.tilt), rad(cur.yaw), rad(cur.roll)); pr.obj.scale.set(w * cur.s, h * cur.s, 1);
+        const fl = r === 0 ? iFl : 0; // flutter: the top print lifts back and settles (after the smoothing, so rest is exact)
+        pr.obj.visible = !p.hide; pr.obj.position.set(cur.x, cur.y, cur.z); pr.obj.rotation.set(-rad(cur.tilt - fl * K.idleTilt), rad(cur.yaw), rad(cur.roll + fl * K.idleTilt * 0.25)); pr.obj.scale.set(w * cur.s, h * cur.s, 1);
       });
       const mkK = ({ full: 1, small: 0.8, none: 0 }[K.mkOnPile] ?? 1) * clamp01(st.en);
       st.mk.update({ fit: mkK, x: st.px, z: st.pz, hv: c.hv, open: open === st, dist: 9.8, yaw: HOME.yaw, elev: rad(HOME.elev), dt, visible: !!K.marker && mkK > 0.01, dim: dimK });
+      if (iPin && st.mk.body) st.mk.body.position.y += iPin * K.idleHeight * 0.7 * st.fit; // the pin hops too (its shadow stays on the land)
       st.hit.position.set(st.fx, st.base + c.L * 0.45, st.fz); st.hit.scale.setScalar(c.L * 0.62); st.hit.visible = c.en > 0.5;
       // the names keep off the prints, and the stack's own name sits under it as its caption
       st.cap = null;
       const b = c.en > 0.3 ? printsBox(st) : null;
+      st.onScreen = !!b && b[0] > 0 && b[1] > 0 && b[2] < canvas.clientWidth && b[3] < H;
       if (b) {
         out.push([b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3]);
         v3.set(st.px, heightAt(st.px, st.pz), st.pz).project(camera);
@@ -357,6 +430,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
 
   return {
     STACKS, stops: STOPS, map, K, arrive, holdStack, openStack, gather, get open() { return open; },
+    idleNow: () => { nextIdle = -1; lastInput = -1e9; }, // (the spike: a hop now)
     rects: () => rects,
     escOk: () => !open && !lightbox.open, // the engine's own Esc (back to home) waits while a stack is open
     dblOk: (e) => !open && !lightbox.open && !pick(e),
