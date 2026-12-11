@@ -98,6 +98,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   const SH = (SW * BH) / BW;
   const GX = 400, GZ = Math.round((GX * BH) / BW);
   const toWorld = (mx, my) => [((mx - X0) / BW - 0.5) * SW, ((my - Y0) / BH - 0.5) * SH];
+  const LAND_BOX = (() => { const w = RING.map(([x, y]) => toWorld(x, y)), xs = w.map((p) => p[0]), zs = w.map((p) => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; })(); // where the look point may go
   const gridMap = (i, j) => [X0 + (i / (GX - 1)) * BW, Y0 + (j / (GZ - 1)) * BH];
   const realW = (BW * 111320) / geo.k; // metres across the slab
 
@@ -924,8 +925,11 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     if (Math.hypot(dx, dy) > 4) drag.moved = true;
     if (drag.orbit) { tgt.azim = drag.az0 - dx * 0.35; tgt.elev = clamp(drag.el0 + dy * 0.28, 14, 89.4); return; }
     const az = rad(cam.azim), sc = cam.dist * 0.0014, rx = -dx * sc, rz = -dy * sc;
-    tgt.lx = clamp(drag.lx0 + rx * Math.cos(az) + rz * Math.sin(az), -SW * 0.52, SW * 0.52);
-    tgt.lz = clamp(drag.lz0 - rx * Math.sin(az) + rz * Math.cos(az), -SH * 0.52, SH * 0.52);
+    // the look point (the middle of the view) stays over the land: at the border it slides along it, never across, so a
+    // long drag can't take the country off the screen (2026-12-11: dragged at home, it could leave an empty table)
+    const nx = clamp(drag.lx0 + rx * Math.cos(az) + rz * Math.sin(az), LAND_BOX.x0, LAND_BOX.x1);
+    const nz = clamp(drag.lz0 - rx * Math.sin(az) + rz * Math.cos(az), LAND_BOX.z0, LAND_BOX.z1);
+    if (landAt(nx, nz)) { tgt.lx = nx; tgt.lz = nz; } else if (landAt(nx, tgt.lz)) tgt.lx = nx; else if (landAt(tgt.lx, nz)) tgt.lz = nz;
     if (active) { active = null; dimTo = 0; holo.visible = false; emit('photostop', { layer: null }); }
   });
   canvas.addEventListener('pointerup', (e) => {
@@ -1048,7 +1052,11 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     }
     if (avoid) for (const r of avoid()) placed.push(r); // the page's own lettering and frame (screen rects, css px)
     const pos = stemGeo.attributes.position.array; let k = 0;
-    NAMES.forEach((n, i) => {
+    // a name the page holds elsewhere (a stack's caption) is placed first, so its stack keeps its name (2026-12-11: Kunduz and
+    // Faizabad lost theirs to a neighbouring label)
+    const held = nameAt ? NAMES.map((n, i) => (nameAt(n) ? i : -1)).filter((i) => i >= 0) : [];
+    const order = held.length ? [...held, ...NAMES.map((_, i) => i).filter((i) => !held.includes(i))] : NAMES.map((_, i) => i);
+    order.forEach((i) => { const n = NAMES[i];
       const from = P[`nFrom_${n.tier}`], to = P[`nTo_${n.tier}`];
       let show = !!P[`nOn_${n.tier}`] && zoomF >= from - 0.001 && (to >= ZN || zoomF < to) && count < P.nMax && i < nameGate; // the opening lets them in, most important first
       const g = heightAt(n.wx, n.wz) + P.lift, top = flags && n.point ? g + P.stemH * (0.55 + 0.45 * Math.min(1, cam.dist / REST.dist)) : g + 0.02;
@@ -1071,7 +1079,11 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
         // where the name may sit: a town's name tries its right, then (P.nNudge) its left, below and above, before giving way
         let sides = tag ? [['c', -bw / 2, -bh - 2]] : !n.point ? [['c', -bw / 2, -bh / 2]] : (P.nNudge ? [['r', 7, -bh / 2], ['l', -bw - 7, -bh / 2], ['b', -bw / 2, 4], ['t', -bw / 2, -bh - 4]] : [['r', 7, -bh / 2]]);
         sides = sides.map((q) => [...q, sx, sy]);
-        if (an) { const all = [['r', 7, -bh / 2], ['l', -bw - 7, -bh / 2], ['b', -bw / 2, 4], ['t', -bw / 2, -bh - 4]]; sides = [...(an.sides || 'b')].map((c) => all.find((q) => q[0] === c)).filter(Boolean).map((q) => [...q, an.x, an.y]).concat(sides); }
+        if (an) { // an.sides: a string of single sides ('blr') or a list (['b', 'bl', 'br']: below, below shifted left / right)
+          const all = [['r', 7, -bh / 2], ['l', -bw - 7, -bh / 2], ['b', -bw / 2, 4], ['t', -bw / 2, -bh - 4], ['bl', -bw + 4, 4], ['br', -4, 4]];
+          const want = Array.isArray(an.sides) ? an.sides : [...(an.sides || 'b')];
+          sides = want.map((c) => all.find((q) => q[0] === c)).filter(Boolean).map((q) => [...q, an.x, an.y]).concat(sides);
+        }
         show = false;
         for (const [side, ox, oy, ax, ay] of sides) {
           const cx = ax + (ox + bw / 2) * Math.cos(ang), cy = ay + oy + bh / 2 + (ox + bw / 2) * Math.sin(ang);
@@ -1278,7 +1290,9 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   function whole() { leave(); Object.assign(tgt, restAt()); }
   function leanIn() { leave(); tgt.dist = P.oEnd.dist * 0.6; tgt.elev = Math.min(tgt.elev, P.oEnd.elev + 8); }
   const view = () => (isIn() ? home() : leanIn());
-  function stepBack() { if (isIn()) home(); } // Esc: back to home, never on out to the whole sheet (the user, 2026-12-11)
+  // Esc: back to home, never on out to the whole sheet (the user, 2026-12-11); also from a view dragged or turned away at home's distance
+  const awayFromHome = () => Math.hypot(tgt.lx - P.oEnd.lx, tgt.lz - P.oEnd.lz) > 0.25 || Math.abs(tgt.azim - P.oEnd.azim) > 2 || Math.abs(tgt.elev - P.oEnd.elev) > 2;
+  function stepBack() { if (isIn() || awayFromHome()) home(); }
   // stops = the trip (frame-controls.js tripCtl): one per stack in photos.json order, each with its stack, centre() and deal()
   const STOPS = STACKS.map((st, i) => ({ s: st.s, centre: () => i, deal: () => { if (intro) intro.cam = false; if (STACKS[i]) focus(STACKS[i]); } }));
   function stopOf(st) { return STOPS[STACKS.indexOf(st)] || null; }

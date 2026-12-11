@@ -119,11 +119,13 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
   Promise.all(STACKS.map((st) => load(st.prints[0]))).then(() => { for (const st of STACKS) st.prints.slice(1).forEach(load); });
 
   // each stack's own place name (the engine's floating names): the same word, else the nearest town name
+  const TOWNS = new Set(['capital', 'city', 'town', 'village']);
   const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
   for (const st of STACKS) {
     const want = [norm(st.s.place), norm(st.s.title)];
     st.name = pm.NAMES.find((n) => want.includes(norm(n.sp.textContent || n.l.text))) || null;
-    if (!st.name) { let bd = 0.35 ** 2; for (const n of pm.NAMES) { if (!n.point) continue; const d = (n.wx - st.px) ** 2 + (n.wz - st.pz) ** 2; if (d < bd) { bd = d; st.name = n; } } }
+    // (only a town's name: a peak or a pass nearby is not the place — Uch Drag once took "Noshaq 7,492 m")
+    if (!st.name) { let bd = 0.35 ** 2; for (const n of pm.NAMES) { if (!n.point || !TOWNS.has(n.tier)) continue; const d = (n.wx - st.px) ** 2 + (n.wz - st.pz) ** 2; if (d < bd) { bd = d; st.name = n; } } }
   }
   // the place markers: a map pin on each exact place
   const markers = createMarkers({ THREE, heightAt, camera });
@@ -328,7 +330,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
       if (b) {
         out.push([b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3]);
         v3.set(st.px, heightAt(st.px, st.pz), st.pz).project(camera);
-        if (v3.z < 1) st.cap = { x: ((v3.x + 1) / 2) * canvas.clientWidth, y: Math.max(b[3], ((1 - v3.y) / 2) * H + 6) + 1, sides: 'b' };
+        if (v3.z < 1) st.cap = { x: ((v3.x + 1) / 2) * canvas.clientWidth, y: Math.max(b[3], ((1 - v3.y) / 2) * H + 6) + 1, sides: ['b', 'bl', 'br'] }; // under the pile, else nudged left / right
       }
     }
     rects = out;
