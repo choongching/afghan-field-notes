@@ -158,7 +158,9 @@ pm.on('photostop', (e) => html.classList.toggle('at-stop', !!e.layer));
 
 // the frame controls: the same seals, wired to the 3D view (lens = lean in ↔ home), the trip = the stacks
 const controlDeps = {
-  map: stacks.map, stacks: stacks.stops, frame: border, view: () => (stacks?.open ? stacks.gather() : pm.view()), // the lens: a held stack drops back and the map goes home almanac: (host) => mountAlmanac(host),
+  map: stacks.map, stacks: stacks.stops, frame: border,
+  view: () => (stacks?.open ? stacks.gather() : pm.view()), // the lens: a held stack drops back and the map goes home
+  almanac: (host) => mountAlmanac(host),
   music: music ? { el: document.getElementById('music'), toggle: () => music.toggle() } : null,
 };
 let controls = null;
