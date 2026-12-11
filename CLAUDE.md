@@ -28,7 +28,7 @@ and check-in APIs.
 - The map **is** the site; the photo wall is archived (2026-09-30).
 - **Overture first**: a handwritten title + journal entry with real pen strokes (Tegaki; the title by one scribbling
   hand, unwritten on exit, never faded). Only the sketched **Skip** button skips it. Then the map flies in and draws
-  itself: outline, rivers, relief → names → notes → photo piles last in trip order. Reduced motion, Data Saver, `?f=`,
+  itself: outline, rivers, relief → names → notes → photo piles last in trip order (on the 3D map: a trail out of Kabul to the Wakhan, `trail*` in `STACK_DEFAULTS`). Reduced motion, Data Saver, `?f=`,
   `?still`, `?nooverture` get the old preloader instead.
 - **The flat map's zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
   (1.86× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).

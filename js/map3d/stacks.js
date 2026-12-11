@@ -7,7 +7,8 @@
 //   click  — straight to the close-up: the top print flies off the pile into the site's lightbox while the camera glides
 //            to the place behind it; closing flies the print you were looking at back onto the pile
 //   Esc / a click on the land — back to home
-// The opening: the stacks pop up in trip order (photos.json order) when the map's own opening reaches them.
+// The opening: the stacks pop up as a trail out of Kabul (the user, 2026-12-11): each waits by its distance from Kabul,
+// so the wave runs north to the Wakhan and ends at Sarhad-e Broghil, when the map's own opening reaches them.
 // mountStacks(pm, { lightbox, base, settings, arriving }) → { stops, map, escOk, dblOk, rects, open, gather, openStack }
 //   pm = createPaperMap's API (made with settings { stacks: 0 }: its own flat piles off); lightbox = createLightbox()
 // Knobs: STACK_DEFAULTS (the user's pasted settings; the spike has the other options and every knob).
@@ -24,6 +25,7 @@ export const STACK_DEFAULTS = { // the user's pick, 2026-12-11 (spike/photo-stac
   hoverLift: 0.08, hoverScale: 1.1, rise: 420, fall: 380, bounce: 0.45,
   focusFollow: 1, focusDelay: 120, focusPull: 450, dofNear: 0.22, dofFar: 0.8, dofBlur: 5.5, darkName: 1, dimNames: 0.65, dimStacks: 0.45, dimRoom: 0.3,
   camMove: 'glide', flyTime: 560, flyBack: 1,
+  trailFrom: 'kabul-kabul', trail: 1500, trailGap: 55, popTime: 400, // the arrival trail: ms from Kabul to the farthest stack, least ms between two pops, one pop's spring
   popFace: 0.93, layerGap: 0.085, layerUp: 0, layerSide: 0, part: 1.75, jitter: 7,
 };
 
@@ -184,14 +186,16 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
   function figRect(fig) { // where the lightbox puts a print (its own transform, without the row's entrance)
     const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(fig.style.transform) || [0, 0, 0];
     const img = fig.querySelector('img'), W = fig.offsetWidth, H = fig.offsetHeight, iw = parseFloat(img?.style.width) || W, ih = parseFloat(img?.style.height) || H;
-    return { x: +m[1], y: +m[2], W, H, inset: [(W - iw) / 2, (W - iw) / 2, iw, ih] };
+    return { x: +m[1], y: +m[2], W, H, inset: [(W - iw) / 2, (W - iw) / 2, iw, ih], clip: fig.firstElementChild?.style.clipPath || '' };
   }
-  function flyer(src, r) {
+  function flyer(src, r) { // the print in flight keeps the lightbox's scalloped cut (clip on the paper, shadow on the wrapper)
     const el = document.createElement('div'); el.className = 'fly'; el.style.width = `${r.W}px`; el.style.height = `${r.H}px`;
+    const paper = document.createElement('div'); paper.className = 'fly-paper'; if (r.clip) paper.style.clipPath = r.clip;
     const im = document.createElement('img'); im.alt = ''; if (src) im.src = src;
     Object.assign(im.style, { left: `${r.inset[0]}px`, top: `${r.inset[1]}px`, width: `${r.inset[2]}px`, height: `${r.inset[3]}px` });
-    el.append(im); document.body.append(el); return el;
+    paper.append(im); el.append(paper); document.body.append(el); return el;
   }
+  const SH_LOW = 'drop-shadow(0 1px 1.5px rgba(30,20,10,.3))', SH_HIGH = 'drop-shadow(0 14px 18px rgba(30,20,10,.32))';
   const clean = (s) => ({ id: String(s.id ?? s.place ?? ''), place: String(s.place ?? ''), title: String(s.title ?? ''),
     photos: s.photos.map((p) => ({ img: safeUrl(rel(p?.img)), thumb: safeUrl(rel(p?.thumb)), w: num(p?.w), h: num(p?.h), caption: String(p?.caption ?? '') })) });
   let lb = null; // { st } while the close-up is open
@@ -203,9 +207,9 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     const r = figRect(fig), el = flyer(srcOf(pr.ph), r);
     fig.style.visibility = 'hidden'; st.flying = k;
     const a = el.animate([
-      { transform: `translate(${from.cx - r.W / 2}px, ${from.cy - r.H / 2}px) rotate(${from.rot}deg) scale(${from.w / r.W}, ${from.h / r.H})`, boxShadow: '0 1px 2px rgba(30,20,10,.3)' },
+      { transform: `translate(${from.cx - r.W / 2}px, ${from.cy - r.H / 2}px) rotate(${from.rot}deg) scale(${from.w / r.W}, ${from.h / r.H})`, filter: SH_LOW },
       { transform: `translate(${from.cx - r.W / 2 + (r.x - from.cx + r.W / 2) * 0.35}px, ${Math.min(from.cy, r.y + r.H / 2) - r.H / 2 - 40}px) rotate(${from.rot * 0.3}deg) scale(${lerp(from.w / r.W, 1, 0.5)})`, offset: 0.45 },
-      { transform: `translate(${r.x}px, ${r.y}px) rotate(0deg) scale(1)`, boxShadow: '0 18px 40px rgba(30,20,10,.35)' },
+      { transform: `translate(${r.x}px, ${r.y}px) rotate(0deg) scale(1)`, filter: SH_HIGH },
     ], { duration: K.flyTime, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
     a.onfinish = () => { fig.style.visibility = ''; el.remove(); st.flying = -1; };
   }
@@ -220,8 +224,8 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     requestAnimationFrame(() => requestAnimationFrame(() => { // the pile has the print on top now: fly to where it stands
       const to = quadOf(pr), el = flyer(srcOf(pr.ph), r);
       el.animate([
-        { transform: `translate(${r.x}px, ${r.y}px) scale(1)`, boxShadow: '0 18px 40px rgba(30,20,10,.35)' },
-        { transform: `translate(${to.cx - r.W / 2}px, ${to.cy - r.H / 2}px) rotate(${to.rot}deg) scale(${to.w / r.W}, ${to.h / r.H})`, boxShadow: '0 1px 2px rgba(30,20,10,.3)' },
+        { transform: `translate(${r.x}px, ${r.y}px) scale(1)`, filter: SH_HIGH },
+        { transform: `translate(${to.cx - r.W / 2}px, ${to.cy - r.H / 2}px) rotate(${to.rot}deg) scale(${to.w / r.W}, ${to.h / r.H})`, filter: SH_LOW },
       ], { duration: K.flyTime * 0.8, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).onfinish = () => { st.flying = -1; el.remove(); };
     }));
   }).observe(lbBox, { attributes: true, attributeFilter: ['class'] });
@@ -264,9 +268,18 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     latLngToContainerPoint(i) { const st = STACKS[i]; if (!st) return { x: -1e4, y: -1e4, distanceTo: () => Infinity }; v3.set(st.fx, st.base, st.fz).project(camera);
       const x = ((v3.x + 1) / 2) * canvas.clientWidth, y = ((1 - v3.y) / 2) * canvas.clientHeight; return { x, y, distanceTo: (q) => Math.hypot(q.x - x, q.y - y) }; } };
 
-  // ---------- the opening: the stacks pop up in trip order once the map's own opening reaches them ----------
+  // ---------- the opening: the stacks pop up as a trail out of Kabul once the map's own opening reaches them ----------
   let waiting = arriving, seenIntro = false;
-  function arrive() { place(); const t = performance.now() + 120; STACKS.forEach((st, i) => { st.en = 0; st.enV = 0; st.enT = 0; st.enAt = t + i * 140; }); }
+  function arrive() {
+    place(); const t = performance.now() + 60;
+    const from = STACKS.find((st) => st.s.id === K.trailFrom) || STACKS[0]; if (!from) return;
+    const d = new Map(STACKS.map((st) => [st, Math.hypot(st.px - from.px, st.pz - from.pz)])), far = Math.max(1e-6, ...d.values());
+    let last = -Infinity;
+    for (const st of [...STACKS].sort((a, b) => d.get(a) - d.get(b))) {
+      last = Math.max((d.get(st) / far) * K.trail, last + K.trailGap);
+      st.en = 0; st.enV = 0; st.enT = 0; st.enAt = t + last;
+    }
+  }
 
   // ---------- every frame (the engine calls this after it moves the camera, before it renders) ----------
   let last = performance.now(), focusK = 0, focusV = 0, focusSt = null, fDist = null, roomOn = false, rects = [];
@@ -304,7 +317,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     for (const st of STACKS) {
       [st.hv, st.hvV] = spring(st.hv, st.hvV, st.hvT, dt, st.hvT > st.hv ? K.rise : K.fall, st.hvT > st.hv ? 1 : K.bounce);
       if (st.enAt && now >= st.enAt) { st.enT = 1; st.enAt = 0; }
-      [st.en, st.enV] = spring(st.en, st.enV, st.enT, dt, 520, 0.5);
+      [st.en, st.enV] = spring(st.en, st.enV, st.enT, dt, K.popTime, 0.5);
       const c = { hv: Math.max(0, st.hv), en: clamp(st.en, 0, 1.2), L: K.size * st.fit };
       st.group.position.set(st.fx, st.base, st.fz); st.group.rotation.y = HOME.yaw;
       const pile = pileOrder(st), n = st.prints.length;
