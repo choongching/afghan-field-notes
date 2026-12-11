@@ -2,18 +2,19 @@
 // (tuned on spike/paper-afghanistan.html) where the flat Leaflet sheet was.
 //   preloader / overture (handwritten title + journal, Skip) → the map flies in and plays its own opening
 //   (the camera dollies into the north-east while the land rises, rivers, pencil mountains, names, then the stacks
-//   drop on in trip order) → the frame closes in, the seals settle, the music is cued.
+//   pop up in trip order: js/map3d/stacks.js) → the frame closes in, the seals settle, the music is cued.
 // The paper grain lies over the story and lifts away as the map flies in (over a moving 3D table it would swim).
 // Flags as the site: ?nooverture · ?still (no motion) · ?nomusic · ?noframe · ?ot= · ?tune · ?paper
 import { rng } from './engine.js';
 import { brush } from './map/pencil.js';
-import { createLightbox, safeUrl } from './map/photos.js';
+import { createLightbox } from './map/photos.js';
 import { mountAlmanac } from './map/almanac.js';
 import { mountPaper } from './map/paper.js';
 import { mountFrame } from './map/deco-frame.js';
 import { mountControls } from './map/frame-controls.js';
 import { mountMusic } from './music.js';
 import { createPaperMap } from './map3d/paper-map.js';
+import { mountStacks } from './map3d/stacks.js';
 
 const html = document.documentElement;
 const qs = new URLSearchParams(location.search);
@@ -93,11 +94,14 @@ const lightbox = createLightbox({ reduced });
 const buildAfter = withOverture
   ? overtureReady.then((ov) => ov && overtureHold === null ? Promise.race([sleep(9000), ov.atHandoff]) : null)
   : Promise.resolve();
+let stacks = null; // js/map3d/stacks.js, mounted once the map is built
 const mapReady = buildAfter.then(() => createPaperMap({
   canvas: document.getElementById('gl'), names: document.getElementById('names'), base: './', still: reduced, takeOver: false,
-  // the page's own layers take Esc first: the photos held up close, then an open stop list in the frame's tablet
-  escOk: () => !document.querySelector('.pp-lightbox:not([hidden])') && !document.querySelector('.fc-slip-w.list.open'),
-  avoid: keepOut,
+  settings: { stacks: 0 }, // the engine's own flat piles off: the stacks are js/map3d/stacks.js (the user's pick, "Pop-up")
+  // the page's own layers take Esc first: the photos held up close, then an open stop list in the frame's tablet, then an open stack
+  escOk: () => !document.querySelector('.pp-lightbox:not([hidden])') && !document.querySelector('.fc-slip-w.list.open') && (stacks?.escOk() ?? true),
+  dblOk: (e) => stacks?.dblOk(e) ?? true, // a double click on the land zooms in there (not on a stack, not while one is open)
+  avoid: () => (stacks ? keepOut().concat(stacks.rects()) : keepOut()),
 }));
 // the names keep off the page's lettering and the frame's band and seals (measured at most twice a second)
 let keepRects = [], keptAt = 0;
@@ -116,18 +120,16 @@ function keepOut() {
 }
 const pm = await mapReady;
 window.__paper = pm; // for testing
+// the photo stacks (B · Pop-up, picked on spike/photo-stacks-3d.html): a click goes straight to the close-up (the lightbox)
+stacks = await mountStacks(pm, { lightbox, base: './', arriving: withOpening, reduced });
+window.__stacks = stacks;
 
-// a stack clicked a second time (the camera is already there): its photos, held up close — the flat map's lightbox
-const num = (v) => (Number.isFinite(+v) ? +v : 0);
-const clean = (s) => ({ id: String(s.id ?? s.place ?? ''), place: String(s.place ?? ''), title: String(s.title ?? ''),
-  photos: (Array.isArray(s.photos) ? s.photos : []).map((p) => ({ img: safeUrl(p?.img), thumb: safeUrl(p?.thumb), w: num(p?.w), h: num(p?.h), caption: String(p?.caption ?? '') })) });
-pm.on('open', (e) => lightbox.viewer(clean(e.stack.s), 0));
 pm.on('zoomed', (e) => html.classList.toggle('zoomed', e.zoomed)); // the title block and hint step aside, the back note shows
 pm.on('photostop', (e) => html.classList.toggle('at-stop', !!e.layer));
 
 // the frame controls: the same seals, wired to the 3D view (lens = lean in ↔ home), the trip = the stacks
 const controlDeps = {
-  map: pm.map, stacks: pm.stops, frame: border, view: () => pm.view(), almanac: (host) => mountAlmanac(host),
+  map: stacks.map, stacks: stacks.stops, frame: border, view: () => pm.view(), almanac: (host) => mountAlmanac(host),
   music: music ? { el: document.getElementById('music'), toggle: () => music.toggle() } : null,
 };
 let controls = null;

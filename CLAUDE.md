@@ -9,7 +9,7 @@ and check-in APIs.
 | Area | Start here |
 |---|---|
 | Page logic | `index.html` (markup + CSS) + `js/site.js` (everything is mounted from here) |
-| 3D map (branch `feature/3d-site`) | `3d.html` + `js/site-3d.js`: the same overture, frame, seals, music and lightbox around `js/map3d/paper-map.js` (the Paper Terrain–style slab, tuned on `spike/paper-afghanistan.html`, which imports the same engine) |
+| 3D map (branch `feature/3d-site`) | `3d.html` + `js/site-3d.js`: the same overture, frame, seals, music and lightbox around `js/map3d/paper-map.js` (the Paper Terrain–style slab, tuned on `spike/paper-afghanistan.html`, which imports the same engine); photo stacks = `js/map3d/stacks.js` ("B · Pop-up" + map pins, picked on `spike/photo-stacks-3d.html`) |
 | Map drawing | `js/map/sketch-map.js` + `pencil.js`, `geo.js`, `terrain.js`, `relief.js`, `wakhan.js`, `tiers.js` |
 | On the map | `js/map/`: `opening.js`, `photos.js`, `frame-controls.js`, `home-view.js`, `deco-frame.js`, `almanac.js`, `soft-focus.js`, `paper.js` |
 | Overture | `js/overture.js` (+ `scribble.js`, `journal-camera.js`, `ink-drop.js`, `overture-peek.js`, `overture-tune.js`), `css/overture.css` |
@@ -17,7 +17,7 @@ and check-in APIs.
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
-| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio) |
+| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d) |
 | Archived | `spike/wall.html` (the old photo wall; `js/engine.js`, `intro.js`, `focus.js`, `css/materials.css` reusable), `story/` |
 | Plans & research | `docs/*-plan.md` (hosting: Cloudflare Pages + R2), `research/*.md` |
 

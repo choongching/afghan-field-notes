@@ -53,14 +53,33 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
 - `spike/music.html` (+ `.js`) — background music.
 - `spike/journal-camera.html`, `spike/title-scribble.html`, `spike/fonts.html`, `spike/writing.html` — see the overture.
 - 3D experiments: `spike/plan-oblique.html`, `spike/tilt-3d.html`, `spike/topo-study.html`.
+- **Photo stacks in 3D** (branch `explore/3d-photo-stacks`, 2026-12-11; `research/3d-photo-stacks.md`): `spike/photo-stacks-3d.html`
+  = four ways a stack sits on the 3D land (A Picked up · B Pop-up · C Standees · D Pin & card; keys 1–4, `?opt=`) with one
+  state model for all (far → near → hover → arrive → open: row/arc/hand/wall/flat → print = the lightbox → leave; ← → walk
+  the trip; Replay arrival). Round 2: *On click* = straight to the close-up (the print flies between the land and the lightbox) ·
+  one print at a time · small fan · whole stack in the air; at rest only the top few prints show and close stacks merge. Runs the site's engine with `stacks: 0` and draws its own prints, using the engine's hooks
+  `emit('frame')`, `setLookY()`, `setFocus()` (the tilt-shift focus distance), `room(v, at)` (dim the room, a lamp at `at`),
+  `heightAt/toWorld/onLand/geo/piece/canvas/S`; tilt-shift zone = `P.dofNear / dofFar / dofBlur`. Round 3: hover pulls the
+  focus to the stack and darkens its name, the rest step back. Round 4: *Where the stack stands* (on the place, its name as a
+  caption via the engine's `setNameAt(fn)` · beside it · the flat map's offset). Round 5: the place marker, made properly, in
+  `js/map3d/stop-marker.js` (glazed tile · painted on · stone · map pin; *Compare* = one per stop). Round 6: *Stacks stay put*
+  (nothing follows the camera; no merging). Round 7–8: *Tidy where stops crowd* (neat piles, shrink by room, fixed groups,
+  a smaller marker under a pile) and *Zoom limits*. The user's picks (2026-12-11): pop-up, on the place, map pin, stay put, neat,
+  shrink 1× / 70%, zoom 4.3 … 9.8. localStorage `fieldnotes-stacks3d-3`.
 - **The 3D map** (branch `feature/3d-site`, 2026-12-11): `js/map3d/paper-map.js` = the engine (`createPaperMap({ canvas, names,
-  base, settings, still, takeOver, escOk, avoid })` → start/stop/pose, playIntro, home/whole/leanIn/view/stepBack, focus,
+  base, settings, still, takeOver, escOk, avoid, dblOk })` → start/stop/pose, playIntro, home/whole/leanIn/view/stepBack, focus,
+  zoomAt/groundAt (double click on the land = zoom in there, ×`P.dblZoom`; Esc = back to home only; wheel/pinch clamped to
+  `P.zoomNear 4.3 … P.zoomFar 9.8`, the user's pick: never out past home),
   events `photostop · open · zoomed · introend · zoom · names · fps · moveend/zoomend/zoomstart`, `map` = the Leaflet subset
   frame-controls.js needs, `stops` = the trip). `DEFAULTS` = the user's picks. `spike/paper-afghanistan.html` = the knobs over
   the same engine (localStorage `fieldnotes-paper-af-6`; the site ignores it). `3d.html` + `js/site-3d.js` = the site with it:
   overture → the map flies in (edges feathered) and plays its own opening (dolly + rise + names + stacks) → frame, seals
-  (lens = lean in ↔ home, the trip tablet walks the stacks), music. A stack: click = the camera goes there; click again =
-  the lightbox (`createLightbox` in photos.js, shared with the flat map). Esc / double click: stack → home → whole sheet.
+  (lens = lean in ↔ home, the trip tablet walks the stacks), music. The stacks are `js/map3d/stacks.js` (2026-12-11, the
+  user's pick "B · Pop-up" on spike/photo-stacks-3d.html, `STACK_DEFAULTS` = their pasted settings; the engine's own flat piles
+  are off with `stacks: 0`): prints hinged to the land facing the home view, a map pin (`js/map3d/stop-marker.js`) on each
+  place, its name as the caption; hover parts the layers + pulls focus; click = straight to the close-up (`createLightbox` in
+  photos.js, shared with the flat map; the print flies in and back); a trip stop = its close-up. Esc: close-up → stack → home.
+  Double click on the land = zoom in there (4.3 … 9.8, never out past home).
   The screen-fixed paper grain lifts away once the map flies in (it would swim over the 3D table); no soft focus (the
   engine has its own tilt-shift). Headless checks need `GL=1` (software WebGL, slow: wait for the camera to settle).
 - `spike/map-explore.html` only redirects to the root.
