@@ -17,7 +17,7 @@ and check-in APIs.
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
-| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d) |
+| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle) |
 | Archived | `spike/wall.html` (the old photo wall; `js/engine.js`, `intro.js`, `focus.js`, `css/materials.css` reusable), `story/` |
 | Plans & research | `docs/*-plan.md` (hosting: Cloudflare Pages + R2), `research/*.md` |
 
@@ -33,8 +33,9 @@ and check-in APIs.
 - **The flat map's zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
   (1.86× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).
 - **The 3D map (`index.html`) zooms its own way** (the user, 2026-12-11): smooth wheel/pinch between home (camera 9.8) and
-  closest 4.3, never out past home; double click on the land = closer there; Esc and the lens seal = back to home (also from
-  a view dragged or turned away); the middle of the view stays over the land. It keeps the overture's fly-in (feathered
+  closest 4.3, never out past home; double click on the land = closer there, off the land = home; Esc and the lens seal =
+  back to home (also from a view dragged or turned away); a click on a stack holds it (glide in, lifted), a second click =
+  the gallery; the middle of the view stays over the land. It keeps the overture's fly-in (feathered
   edges) with the paper grain lifted off the 3D table. No WebGL 2 → the flat map (`FLAT_PAGE` in `js/site-3d.js`).
 - **New UI is designed on a spike page first** (all options + knobs + "Copy settings" over the live map); only the
   user's pick goes into the site — never one guess wired straight in.

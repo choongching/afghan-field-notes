@@ -1,6 +1,6 @@
 ---
 name: sketch-map
-description: How the hand-drawn Afghanistan sketch map is built and how to change it without breaking its look, its zoom tiers or its coordinate system. Use this whenever the user asks to add, remove, move or restyle anything on the map — places, labels, mountains, hills, rivers, landmarks, doodles, notes, the Wakhan, the route, zoom reveal behaviour, pins, the opening/preloader animation, the photo stacks, the "Afghanistan, today" note, the background music, the frame controls (the seals: ♪, lens/zoom, sun/today; the trip tablet ‹ ◆ Place ▾ ›) — or mentions "the map", "sketch", "pencil", "tiers", "zoom in details", even if they just send a screenshot of the map with a comment.
+description: How the hand-drawn Afghanistan sketch map is built and how to change it without breaking its look, its zoom tiers or its coordinate system. Use this whenever the user asks to add, remove, move or restyle anything on the map (the 3D front page index.html or the flat map flat.html) — places, labels, mountains, hills, rivers, landmarks, doodles, notes, the Wakhan, the route, zoom reveal behaviour, pins, the opening/preloader animation, the photo stacks, the "Afghanistan, today" note, the background music, the frame controls (the seals: ♪, lens/zoom, sun/today; the trip tablet ‹ ◆ Place ▾ ›) — or mentions "the map", "sketch", "pencil", "tiers", "zoom in details", even if they just send a screenshot of the map with a comment.
 ---
 
 # Sketch map — architecture & conventions
@@ -9,6 +9,29 @@ description: How the hand-drawn Afghanistan sketch map is built and how to chang
 > `references/files.md`). This skill's flat sketch map — Leaflet, baked tiles, the two-state zoom — now lives at
 > **`flat.html`** + `js/site.js`, and is what the 3D page hands over to without WebGL 2 (`FLAT_PAGE` in site-3d.js). The
 > overture, frame, seals, music, paper and lightbox are shared by both pages.
+
+## The 3D page (index.html) — the user's rules
+Files and engine API: `references/files.md` → *The 3D map*. Tune on `spike/paper-afghanistan.html` (engine) and
+`spike/photo-stacks-3d.html` (stacks) first; `DEFAULTS` (paper-map.js) and `STACK_DEFAULTS` (stacks.js) are the user's picks.
+- **Zoom**: smooth wheel/pinch between home (camera 9.8) and closest 4.3, never out past home. Double click on the land =
+  closer there (×`P.dblZoom`); **off the land = home**. Esc and the lens seal = home (from a view dragged or turned away too).
+- **A stack, step by step** (the user, 2026-12-11: straight to the gallery felt "too hasty and rushed"): click a stack/pin →
+  **held** (`holdStack`: the camera glides to the closest zoom on it, the stack stays lifted and lit — the hover look, its
+  name dark, the rest dimmed) → a **second click** on it = the gallery (`openStack` → the lightbox; the top print flies off
+  the pile, keeping its scalloped cut, and flies back on close). A click elsewhere drops it, the view stays; Esc / the lens /
+  a double click off the land = home. The trip tablet ‹ › holds too (never opens the gallery by itself).
+  Never hold a stack's prints up big in the air over the land ("too cluttered": the map disappears).
+- **Things stay put**: stacks and pins never turn, rise, resize, shift or merge as the camera moves; only hover, click
+  and the idle shuffle move them. Crowding is solved by a fixed layout, never by camera-driven motion.
+- **Idle motion** (the user asked for it, 2026-12-11; picked on `spike/stack-idle.html`): after 3 s with no input, every
+  ~2.6 s a stack on screen hops once and the next photo comes up on top (`idle: 'shuffle'`); the pin stays still. Motion
+  *in place*, never with the camera; paused while the camera moves, a stack is held, the gallery is open, the opening
+  plays, or with reduced motion. Other styles (hop, pin, flutter, trail) stay in the module for the spike.
+- **Focus**: the tilt-shift sharp zone stays wide (dofNear .22 / dofFar .8 / 5.5 px); the hovered or held stack is always
+  sharp wherever it is on screen, and the rest step back (names dim, a lamp on it).
+- **The opening**: the map's own dolly + rise + names, then the stacks pop up as a **trail out of Kabul** to the Wakhan
+  (ends at Sarhad-e Broghil): `trailFrom`, `trail` (ms to the farthest), `trailGap`, `popTime` in `STACK_DEFAULTS`.
+- Check with `visual-check`'s `walk-3d.mjs` / `perf-3d.mjs` (real GPU); `GL=1` for software WebGL stills.
 
 The map is **generated**, not drawn by hand: real geography (Natural Earth + an elevation
 grid) → one coordinate system → pencil-stroke primitives → SVG layers → baked into image tiles

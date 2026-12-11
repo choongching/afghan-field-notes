@@ -82,9 +82,24 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   (lens = lean in ↔ home, the trip tablet walks the stacks), music. The stacks are `js/map3d/stacks.js` (2026-12-11, the
   user's pick "B · Pop-up" on spike/photo-stacks-3d.html, `STACK_DEFAULTS` = their pasted settings; the engine's own flat piles
   are off with `stacks: 0`): prints hinged to the land facing the home view, a map pin (`js/map3d/stop-marker.js`) on each
-  place, its name as the caption; hover parts the layers + pulls focus; click = straight to the close-up (`createLightbox` in
-  photos.js, shared with the flat map; the print flies in and back); a trip stop = its close-up. Esc: close-up → stack → home.
-  Double click on the land = zoom in there (4.3 … 9.8, never out past home).
+  place, its name as the caption; hover parts the layers + pulls focus; click = **held** (`holdStack`: glide in to the
+  closest zoom 4.3, the stack lifted and lit); a second click on the held stack = the close-up (`openStack` →
+  `createLightbox` in photos.js, shared with the flat map; the print flies in and back, keeping the lightbox's scalloped
+  `clip-path` on `.fly-paper`); a click elsewhere drops it (`gather(false)`, the view stays); a trip stop = held.
+  Esc: close-up → held → home; the lens seal: held → home (`controlDeps.view`). Double click on the land = zoom in there
+  (4.3 … 9.8, never out past home); off the land = home. The opening's stacks pop as a trail out of Kabul by distance
+  (`arrive()`; `trailFrom: 'kabul-kabul'`, `trail` 1500 ms, `trailGap` 55, `popTime` 400).
+  Test hooks: `window.__paper` (engine: `tgt.dist`…), `window.__stacks` (`open`, `STACKS`, `rects()`, `map`).
+  **Idle motion** (2026-12-11, the user's pick on `spike/stack-idle.html` = **shuffle**, idleHeight .065, squash .06,
+  1 bounce, the pin still; in STACK_DEFAULTS): while nobody touches the map, now and then a stack on screen moves — `hop` (crouch, hop, a
+  smaller bounce, squash on landing; its pin along) · `pin` (only the pin) · `flutter` (the top print lifts off the pile
+  and drops back, never past its rest pose) · `shuffle` (a hop that brings the next photo up) · `trail` (a few stacks hop
+  one after another in trip order). Knobs `idleWhen` ('page idle' after `idleAfter` s · 'untouched'), `idleEvery`,
+  `idleTime`, `idleHeight`, `idleBounces`, `idleSquash`, `idlePin`, `idleTilt`, `idleTrail*`. Paused while the camera
+  moves, a stack is held, the gallery is open, in the opening and with reduced motion; applied after the pile's
+  smoothing so a stack comes back exactly to rest (the engine's at-rest skipping resumes). Cost: ~1 → ~15 draws/s at rest
+  with a hop every ~2.6 s. The spike runs `index.html?nooverture&nomusic` in an iframe and sets the frame's
+  `__stacks.K` live; `__stacks.idleNow()` = a hop now. localStorage `fieldnotes-stack-idle-1`.
   The screen-fixed paper grain lifts away once the map flies in (it would swim over the 3D table); no soft focus (the
   engine has its own tilt-shift). Headless checks need `GL=1` (software WebGL, slow: wait for the camera to settle) or
   `GPU=1` (the real GPU: frame rates, load timings).
