@@ -81,7 +81,16 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   photos.js, shared with the flat map; the print flies in and back); a trip stop = its close-up. Esc: close-up → stack → home.
   Double click on the land = zoom in there (4.3 … 9.8, never out past home).
   The screen-fixed paper grain lifts away once the map flies in (it would swim over the 3D table); no soft focus (the
-  engine has its own tilt-shift). Headless checks need `GL=1` (software WebGL, slow: wait for the camera to settle).
+  engine has its own tilt-shift). Headless checks need `GL=1` (software WebGL, slow: wait for the camera to settle) or
+  `GPU=1` (the real GPU: frame rates, load timings).
+  **Hardening (part 3, 2026-12-11):** the engine is loaded by `load3d()` in site-3d.js (dynamic import + its data preloaded
+  from JS) once the overture plays — a static import made the story wait for three.js (slow 4G: overture 19 s → 4.8 s); the
+  3D preloads in 3d.html carry `media="(prefers-reduced-motion: reduce)"`. The build is time-sliced (`slice()`: a
+  MessageChannel yield every ~10 ms; the elevation grid, the border field as a generator, the stacks) and `pm.warm()`
+  compiles shaders in parallel + uploads textures one by one before the first frame (longest freeze 335 → ~85 ms).
+  At rest the engine doesn't draw: `sceneSig()` hashes camera + every visible object's matrix, material, texture, geometry
+  and uniform versions; same hash = same picture → skip (still draws once a second; `pm.drawn` / `pm.skipped` count).
+  `?eager` draws every frame (to tell a drawing bug from the skipping). `npm run build` copies 3d.html + the 3D data.
 - `spike/map-explore.html` only redirects to the root.
 
 ## Opening overture

@@ -2,6 +2,7 @@
 // The site is static, so this only copies a whitelist: the page, its code, fonts, the baked map tiles and the photo
 // prints that data/photos.json uses (480 + 1600 px WebP). Not copied: tooling, spikes, the upload and check-in pages,
 // raw data/tiles, the unused 2560 px prints and any photo you didn't pick.
+// The 3D map (3d.html, js/map3d/) also needs the country outline, the provinces and the elevation grid it is raised from.
 // Usage: npm run build (→ dist/) · npm run deploy (build + wrangler pages deploy)
 import { cpSync, rmSync, mkdirSync, readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -11,10 +12,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist');
 
 const COPY = [
-  'index.html', '_headers', 'robots.txt', 'llms.txt',
+  'index.html', '3d.html', '_headers', 'robots.txt', 'llms.txt',
   'css', 'js', 'fonts', 'img', 'vendor',
   'tiles/map.json', 'tiles/intro.json', 'tiles/intro', 'tiles/t0', 'tiles/t1', 'tiles/t2',
   'data/photos.json', 'data/map-style.json',
+  'data/afghanistan.json', 'data/afg-provinces.json', 'data/afg-elevation.json', // the 3D map
 ];
 
 rmSync(out, { recursive: true, force: true });

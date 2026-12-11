@@ -103,7 +103,9 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
   const photos = await fetch(`${base}data/photos.json`).then((r) => r.json()).catch(() => ({ stacks: [] }));
   const STACKS = [];
   const hitMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-  (photos.stacks || []).filter((s) => s.precision !== 'hidden' && s.photos?.length).forEach((s, i) => {
+  const slice = pm.slice ?? (async () => {}); // (the engine's: lets the story's frames through while the prints are made)
+  for (const [i, s] of (photos.stacks || []).filter((s) => s.precision !== 'hidden' && s.photos?.length).entries()) {
+    await slice();
     const [px, pz] = toWorld(...onLand(geo.toMap([num(s.lon), num(s.lat)]), [0, 0]));
     const group = new THREE.Group(); scene.add(group);
     const prints = s.photos.map((ph, k) => makePrint(ph, i * 131 + k * 17 + 5));
@@ -113,7 +115,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     prints.forEach((pr, k) => { pr.mf.userData.stack = pr.mb.userData.stack = i; pr.mf.userData.print = pr.mb.userData.print = k; });
     STACKS.push({ s, i, group, prints, rs, mk: null, hit, px, pz, fx: px, fz: pz, base: 0, fit: 1,
       hv: 0, hvV: 0, hvT: 0, en: arriving ? 0 : 1, enV: 0, enT: arriving ? 0 : 1, enAt: 0, top: 0, flying: -1, cap: null, name: null });
-  });
+  }
   // the thumbnails: the top print of each pile first, the ones under it after
   const load = (pr) => loadImg(srcOf(pr.ph)).then((im) => { if (im) { pr.img = im; paintPrint(pr); } });
   Promise.all(STACKS.map((st) => load(st.prints[0]))).then(() => { for (const st of STACKS) st.prints.slice(1).forEach(load); });

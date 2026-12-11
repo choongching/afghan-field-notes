@@ -47,12 +47,21 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3 29 16 16 29 3 16Z%27 fill=%27%231aa0b4%27 stroke=%27%2337332e%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
 <!-- start every script and the first data at once instead of discovering them one import at a time -->
 <link rel="modulepreload" href="./js/site-3d.js">
-<link rel="modulepreload" href="./js/map3d/paper-map.js">
-<link rel="modulepreload" href="./js/map3d/stacks.js">
-<link rel="modulepreload" href="./js/map3d/stop-marker.js">
-<link rel="modulepreload" href="./vendor/three-0.187.0/three.module.js">
-<link rel="modulepreload" href="./vendor/three-0.187.0/three.core.js">
-<link rel="modulepreload" href="./js/map/terrain.js">
+<!-- the 3D engine (three.js ≈ 2 MB) and its inputs: up front only without the overture (reduced motion: the finished map at
+     once). With the overture, js/site-3d.js fetches them once the story plays, so the story doesn't wait for them. -->
+<link rel="modulepreload" href="./js/map3d/paper-map.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./js/map3d/stacks.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./js/map3d/stop-marker.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./vendor/three-0.187.0/three.module.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./vendor/three-0.187.0/three.core.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./js/map/terrain.js" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./data/afg-elevation.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./data/afghanistan.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./data/afg-provinces.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./tiles/intro/outline.webp" as="image" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./tiles/intro/water.webp" as="image" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./tiles/intro/relief.webp" as="image" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./tiles/intro/marks.webp" as="image" media="(prefers-reduced-motion: reduce)">
 <!-- the overture's code + fonts and the drawing's outline plate: only where they play (reduced motion = the finished map at once) -->
 <link rel="modulepreload" href="./js/overture.js" media="(prefers-reduced-motion: no-preference)">
 <link rel="modulepreload" href="./js/ink-drop.js" media="(prefers-reduced-motion: no-preference)">
@@ -78,7 +87,6 @@
 <link rel="modulepreload" href="./js/music.js">
 <link rel="preload" href="./tiles/map.json" as="fetch" crossorigin>
 <link rel="preload" href="./data/photos.json" as="fetch" crossorigin>
-<link rel="preload" href="./data/afg-elevation.json" as="fetch" crossorigin>
 <style>
   :root { --paper: #ebe7dd; --ink: #37332e; --red: #b8432f; --green: #5f8c4e; --tile: #1aa0b4; --lz: 1; } /* tile: Blue Mosque turquoise — photo stops only */
   html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }

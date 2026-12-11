@@ -13,6 +13,11 @@ const clamp01 = (x) => clamp(x, 0, 1);
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeInOut = (t) => { const u = clamp01(t); return u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2; };
 const rad = (d) => (d * Math.PI) / 180;
+// The build shares the main thread with the story on top of it (the overture writes at 60 fps while the map is built
+// behind it): every ~10 ms of work it lets a frame through. A message, not a timer: timers crawl in a background tab.
+const yieldNow = (() => { const ch = new MessageChannel(), q = []; ch.port1.onmessage = () => q.shift()?.(); return () => new Promise((ok) => { q.push(ok); ch.port2.postMessage(0); }); })();
+let sliceAt = 0;
+const slice = async () => { if (performance.now() - sliceAt < 10) return; await yieldNow(); sliceAt = performance.now(); };
 const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const rnd = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
@@ -67,7 +72,8 @@ export const DEFAULTS = { // the user's pick, 2026-12-11, fourth round: + the na
   // dblOk(e) = may a double click zoom in on the land there (the page's own things, e.g. an open stack, take it first)
   // [x0, y0, x1, y1] the names keep off (the site's title block, hint, frame).
 // Nothing renders until start() (or pose(), one frame): the site keeps the GPU free while the overture writes.
-export async function createPaperMap({ canvas, names: namesEl, base = './', settings = {}, still = false, onChange = null, takeOver = true, escOk = () => true, avoid = null, dblOk = () => true }) {
+// lazy (default on): a frame that would look exactly like the last one drawn is not drawn (see "at rest" below).
+export async function createPaperMap({ canvas, names: namesEl, base = './', settings = {}, still = false, onChange = null, takeOver = true, escOk = () => true, avoid = null, dblOk = () => true, lazy = true }) {
   const P = { ...DEFAULTS, ...settings };
   const listeners = {};
   const emit = (type, e = {}) => { for (const fn of listeners[type] || []) fn({ type, ...e }); };
@@ -78,6 +84,8 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = P.exposure;
 
   // ---------- our data ----------
+  // the lettering's fonts are asked for now, alongside the data (they were only found once it was all in: ~0.7 s on slow 4G)
+  const fontsIn = Promise.all(['20px "Architects Daughter"', '20px "Reenie Beanie"', '20px "IM Fell English"', 'italic 20px "IM Fell English"'].map((f) => document.fonts.load(f))).catch(() => []);
   const [terrain, map, country, photos, provinces, ...plates] = await Promise.all([
     loadTerrain(`${base}data/afg-elevation.json`),
     fetch(`${base}tiles/map.json`).then((r) => r.json()),
@@ -105,8 +113,10 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   // ---------- the elevation grid, smoothed twice (Paper Terrain's DEM step) ----------
   const height = terrain.smoothed(1);
   let E = new Float32Array(GX * GZ);
-  for (let j = 0; j < GZ; j++) for (let i = 0; i < GX; i++) {
-    E[j * GX + i] = Math.max(0, height(...geo.fromMap(gridMap(i, j))) || 0);
+  sliceAt = performance.now();
+  for (let j = 0; j < GZ; j++) {
+    for (let i = 0; i < GX; i++) E[j * GX + i] = Math.max(0, height(...geo.fromMap(gridMap(i, j))) || 0);
+    await slice();
   }
   for (let p = 0; p < 2; p++) {
     const sm = Float32Array.from(E);
@@ -133,7 +143,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
       M[j * GX + i] = d[(y * MW + x) * 4] / 255;
     }
   }
-  buildMask();
+  buildMask(); await slice();
 
   // ---------- scene ----------
   const scene = new THREE.Scene();
@@ -222,7 +232,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     }
     surfTex.needsUpdate = true;
   }
-  await Promise.race([Promise.all([document.fonts.load(`20px ${AD}`), document.fonts.load(`20px ${RB}`), document.fonts.load('20px "IM Fell English"'), document.fonts.load('italic 20px "IM Fell English"')]), new Promise((r) => setTimeout(r, 3000))]);
+  await Promise.race([fontsIn, new Promise((r) => setTimeout(r, 3000))]);
 
 
   // ---------- "Survey 1886": the surface redrawn as an old survey sheet, after the 1886 USGS sheet Paper Terrain lays
@@ -408,7 +418,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     ringPts().forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x - X0) * k, (y - Y0) * k)); g.closePath(); g.fill();
     cutTex.needsUpdate = true; landC = g.getImageData(0, 0, cutC.width, cutC.height).data;
   }
-  drawCut();
+  await slice(); drawCut(); await slice();
   Object.assign(slab.material, { alphaMap: cutTex, alphaTest: 0.5, alphaToCoverage: true });
   // the shadow pass gets its own cut (alpha-to-coverage there would drop the whole slab's shadow)
   slab.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: cutTex, alphaTest: 0.5 });
@@ -661,7 +671,8 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   const bordTex = new THREE.DataTexture(new Uint16Array(BF_NX * BF_NZ * 2), BF_NX, BF_NZ, THREE.RGFormat, THREE.HalfFloatType);
   Object.assign(bordTex, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
   ENG_U.uBord.value = bordTex;
-  function buildBorderField() {
+  function buildBorderField() { for (const _ of borderFieldSteps()); } // (all at once: a knob moved on the spike)
+  function* borderFieldSteps() { // (yields now and then: the first build lets frames through)
     const d2 = new Float32Array(BF_NX * BF_NZ).fill(BF_MAX * BF_MAX), arc = new Float32Array(BF_NX * BF_NZ), cx = BF_NX / SW, cz = BF_NZ / SH;
     for (let k = 0; k < EDGE.length - 1; k++) {
       const [ax, az] = EDGE[k], [bx, bz] = EDGE[k + 1], ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez || 1e-9;
@@ -674,12 +685,14 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
           const dx = x - ax - t * ex, dz = z - az - t * ez, q = dx * dx + dz * dz, n = j * BF_NX + i; if (q < d2[n]) { d2[n] = q; arc[n] = k + t; }
         }
       }
+      if (k % 8 === 7) yield;
     }
     const out = bordTex.image.data;
     for (let j = 0; j < BF_NZ; j++) for (let i = 0; i < BF_NX; i++) {
       const n = j * BF_NX + i, x = (i + 0.5) / cx - SW / 2, z = (j + 0.5) / cz - SH / 2;
       out[n * 2] = THREE.DataUtils.toHalfFloat(Math.sqrt(d2[n]) * (landAt(x, z) ? 1 : -1));
       out[n * 2 + 1] = THREE.DataUtils.toHalfFloat(bothWays(arc[n] / (EDGE.length - 1)));
+      if (i === BF_NX - 1 && j % 16 === 15) yield;
     }
     bordTex.needsUpdate = true;
   }
@@ -1231,7 +1244,49 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   function sideView() { active = null; dimTo = 0; holo.visible = false; Object.assign(tgt, { lx: 0.2, lz: 0.5, dist: 13 * S, elev: 12, azim: -24 }); } // low, from the south-south-west: the whole border's edge in view
 
   // ---------- go ----------
-  placeSun(); applySurface(); styleEdge(); smoothLines(); styleEngrave(); stylePencil(); buildBorderField(); styleBorder(); buildStacks(); setHeights(); syncSize(); styleNames();
+  placeSun(); applySurface(); styleEdge(); smoothLines(); styleEngrave(); stylePencil(); await slice();
+  for (const _ of borderFieldSteps()) await slice();
+  styleBorder(); buildStacks(); await slice(); setHeights(); await slice(); syncSize(); styleNames();
+  // ---------- at rest: no drawing ----------
+  // Every frame the scene is boiled down to one number (a hash): the camera, the canvas size, and for everything visible its place,
+  // colour, opacity, textures, geometry and uniforms (rounded far below a pixel, so easing that never quite ends still
+  // comes to rest). The same number as the last frame drawn = the same picture: the GPU is left alone (laptop fans and
+  // batteries). The page's own things (the stacks, markers) live in the scene, so they are summed up too. Safety net: it
+  // still draws once a second, and at once after the GPU context comes back.
+  let acc = 0, lastSig = NaN, drawnAt = -1e9, skipped = 0, drawn = 0;
+  const put = (x) => { const q = Math.round((+x || 0) * 1e5); acc = Math.imul(acc ^ (q | 0) ^ ((q / 4294967296) | 0), 16777619); }; // (FNV-style hash; ∞ → 0)
+  const putV = (v) => {
+    if (v == null) return;
+    if (typeof v !== 'object') put(v);
+    else if (v.isTexture) { put(v.version); put(v.id); }
+    else if (v.isColor) { put(v.r); put(v.g); put(v.b); }
+    else if (v.elements) { for (const e of v.elements) put(e); }
+    else if ('x' in v) { put(v.x); put(v.y); put(v.z); put(v.w); }
+  };
+  const putM = (m) => {
+    put(m.id); put(m.version); put(m.opacity); put(m.visible); putV(m.color); putV(m.emissive);
+    putV(m.map); putV(m.alphaMap); putV(m.emissiveMap);
+    if (m.uniforms) for (const u of Object.values(m.uniforms)) putV(u?.value);
+  };
+  function sceneSig() {
+    acc = 2166136261 | 0;
+    scene.updateMatrixWorld(); if (camera.parent === null) camera.updateMatrixWorld();
+    put(canvas.width); put(canvas.height); put(renderer.toneMappingExposure);
+    putV(camera.matrixWorld); putV(camera.projectionMatrix);
+    scene.traverseVisible((o) => {
+      put(o.id); putV(o.matrixWorld);
+      if (o.isLight) { put(o.intensity); putV(o.color); }
+      if (o.isInstancedMesh) { put(o.count); put(o.instanceMatrix.version); }
+      const g = o.geometry;
+      if (g) { put(g.id); put(g.drawRange.count); put(g.index?.version); for (const a of Object.values(g.attributes)) put(a.version); }
+      if (o.material) for (const m of [].concat(o.material)) putM(m);
+    });
+    for (const u of Object.values(ENG_U)) putV(u?.value);
+    putM(dofMat);
+    return acc;
+  }
+  canvas.addEventListener('webglcontextrestored', () => { lastSig = NaN; });
+
   let last = performance.now(), frames = 0, fpsT = last, fps = 0;
   function frame(now) {
     const dt = clamp((now - last) / 1000, 0, 0.05); last = Math.max(last, now); // (a rAF time can be older than the clock read at start())
@@ -1269,8 +1324,14 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
       dofMat.uniforms.uFocusDist.value = fd ?? cam.dist;
       dofMat.uniforms.uZ0.value = P.dofNear; dofMat.uniforms.uZ1.value = Math.max(P.dofNear + 0.01, P.dofFar); dofMat.uniforms.uMaxBlurPx.value = P.dofBlur;
       dofMat.uniforms.uBlurScale.value = 1 - THREE.MathUtils.smoothstep(cam.elev, 58, 88); // sharp from straight above
-      renderer.setRenderTarget(dofRT); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
-    } else renderer.render(scene, camera);
+    }
+    const sig = lazy ? sceneSig() + (P.dof ? 1 : 0) : NaN;
+    if (sig === lastSig && now - drawnAt < 1000) skipped++;
+    else {
+      lastSig = sig; drawnAt = now; drawn++;
+      if (P.dof) { renderer.setRenderTarget(dofRT); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
+      else renderer.render(scene, camera);
+    }
     placeNames();
     if (++frames >= 30) { fps = Math.round((frames * 1000) / (now - fpsT)); fpsT = now; frames = 0; emit('fps', { fps, text: `${GX}×${GZ} slab · ${STACKS.length} stacks · ${fps} fps` }); }
     tickSite(now);
@@ -1285,6 +1346,22 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   function start() { if (running) return; running = true; last = performance.now(); renderer.setAnimationLoop(frame); }
   function stop() { running = false; renderer.setAnimationLoop(null); }
   function pose() { playIntro(); frame(performance.now()); } // the opening's first frame, rendered once (the clock restarts at play)
+  // warm(): before the first frame, compile every shader without waiting on it (KHR_parallel_shader_compile) and send the
+  // textures to the GPU one at a time, letting frames through — else the first frame stalls the page for ~150 ms.
+  // Call it once the scene is complete (the page's own stacks added); the shadow pass still compiles on the first frame.
+  async function warm() {
+    sliceAt = performance.now();
+    const target = P.dof ? dofRT : null, was = renderer.getRenderTarget();
+    renderer.setRenderTarget(target); const ready = renderer.compileAsync(scene, camera); renderer.setRenderTarget(was);
+    await slice();
+    await renderer.compileAsync(postScene, postCam);
+    const texs = new Set();
+    const add = (t) => { if (t?.isTexture && !t.isRenderTargetTexture && !t.isDepthTexture) texs.add(t); };
+    scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const v of Object.values(m)) { add(v); } for (const m of [].concat(o.material || [])) for (const u of Object.values(m.uniforms || {})) add(u?.value); });
+    for (const u of Object.values(ENG_U)) add(u?.value);
+    for (const t of texs) { renderer.initTexture(t); await slice(); }
+    await ready;
+  }
   const isIn = () => !!active || tgt.dist < P.oEnd.dist * 0.85;
   const leave = () => { const was = active; active = null; dimTo = 0; holo.visible = false; if (intro) intro.cam = false; if (was) emit('photostop', { layer: null }); };
   function home() { leave(); Object.assign(tgt, { ...P.oEnd }); }
@@ -1320,7 +1397,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
       getSize: () => new Pt(canvas.clientWidth, canvas.clientHeight),
       latLngToContainerPoint(i) { const st = STACKS[i]; if (!st) return new Pt(-1e4, -1e4); vp.set(st.wx, st.base + P.lift, st.wz).project(camera); return new Pt(((vp.x + 1) / 2) * canvas.clientWidth, ((1 - vp.y) / 2) * canvas.clientHeight); },
     },
-    on, off, start, stop, pose, playIntro, introAt, get intro() { return intro; }, get active() { return active; }, get running() { return running; },
+    on, off, start, stop, pose, warm, slice, playIntro, get skipped() { return skipped; }, get drawn() { return drawn; }, introAt, get intro() { return intro; }, get active() { return active; }, get running() { return running; },
     focus, back, home, whole, zoomAt, groundAt, leanIn, view, stepBack, isIn, topView, sideView, changed,
     // for a page that puts its own things on the land (spike/photo-stacks-3d.html): the ground, the projection, the look point
     canvas, piece, geo, S, heightAt, toWorld, onLand, setLookY: (fn) => { lookY = fn; }, setFocus: (fn) => { focusAt = fn; }, setNameAt: (fn) => { nameAt = fn; }, // nameAt(n) → null or { x, y (css px), sides: 'blr' }

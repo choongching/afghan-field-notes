@@ -5,6 +5,7 @@
 //   pop up in trip order: js/map3d/stacks.js) → the frame closes in, the seals settle, the music is cued.
 // The paper grain lies over the story and lifts away as the map flies in (over a moving 3D table it would swim).
 // Flags as the site: ?nooverture · ?still (no motion) · ?nomusic · ?noframe · ?ot= · ?tune · ?paper
+// · ?eager (draw every frame, even at rest: to tell a drawing bug from the engine's at-rest skipping)
 import { rng } from './engine.js';
 import { brush } from './map/pencil.js';
 import { createLightbox } from './map/photos.js';
@@ -13,8 +14,7 @@ import { mountPaper } from './map/paper.js';
 import { mountFrame } from './map/deco-frame.js';
 import { mountControls } from './map/frame-controls.js';
 import { mountMusic } from './music.js';
-import { createPaperMap } from './map3d/paper-map.js';
-import { mountStacks } from './map3d/stacks.js';
+// (the 3D engine itself, js/map3d/, is imported below by load3d(): the story must not wait for three.js)
 
 // No WebGL 2 (an old machine, a blocked or missing GPU) or the 3D map fails to start: the flat sketch map instead, with
 // the same flags (the user's call, 2026-12-11). Checked first, so the story never starts here and then jumps.
@@ -52,6 +52,25 @@ const overtureReady = withOverture ? startOverture().catch((err) => {
   overtureEl.hidden = true; preload.hidden = false;
   return null;
 }) : Promise.resolve(null);
+
+// ---- the 3D engine and its inputs, on their own ----
+// three.js is ≈ 2 MB: imported with this file, the whole story waited for it (slow 4G: the overture started at 19 s, the flat
+// map's at 6 s). Now the story starts on its own and the engine + the map's data are fetched once it plays (without the
+// overture: at once; reduced motion also has them preloaded in 3d.html). The map is still built ~9 s in, as before.
+let engine3d = null;
+function load3d() {
+  if (engine3d) return engine3d;
+  const inputs = [['./data/afg-elevation.json', 'fetch'], ['./data/afghanistan.json', 'fetch'], ['./data/afg-provinces.json', 'fetch'],
+    ...['outline', 'water', 'relief', 'marks'].map((p) => [`./tiles/intro/${p}.webp`, 'image'])];
+  for (const [href, as] of inputs) { // the engine's own fetches then find them on their way (as a preload in the page would)
+    const had = document.head.querySelector(`link[rel=preload][href="${href}"]`);
+    if (had && (!had.media || matchMedia(had.media).matches)) continue;
+    const l = document.createElement('link'); l.rel = 'preload'; l.href = href; l.as = as; if (as === 'fetch') l.crossOrigin = 'anonymous';
+    document.head.append(l);
+  }
+  return (engine3d = Promise.all([import('./map3d/paper-map.js'), import('./map3d/stacks.js')]));
+}
+if (withOverture) overtureReady.then(() => load3d()); else load3d();
 if (music && !saveData) overtureReady.then((ov) => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => music.prepare(), { timeout: 3000 }), ov ? 8000 : 0));
 async function startOverture() {
   overtureEl.hidden = false; preload.hidden = true;
@@ -103,8 +122,8 @@ const buildAfter = withOverture
   ? overtureReady.then((ov) => ov && overtureHold === null ? Promise.race([sleep(9000), ov.atHandoff]) : null)
   : Promise.resolve();
 let stacks = null; // js/map3d/stacks.js, mounted once the map is built
-const mapReady = buildAfter.then(() => createPaperMap({
-  canvas: document.getElementById('gl'), names: document.getElementById('names'), base: './', still: reduced, takeOver: false,
+const mapReady = buildAfter.then(() => load3d()).then(([{ createPaperMap }]) => createPaperMap({
+  canvas: document.getElementById('gl'), names: document.getElementById('names'), base: './', still: reduced, takeOver: false, lazy: !qs.has('eager'),
   settings: { stacks: 0 }, // the engine's own flat piles off: the stacks are js/map3d/stacks.js (the user's pick, "Pop-up")
   // the page's own layers take Esc first: the photos held up close, then an open stop list in the frame's tablet, then an open stack
   escOk: () => !document.querySelector('.pp-lightbox:not([hidden])') && !document.querySelector('.fc-slip-w.list.open') && (stacks?.escOk() ?? true),
@@ -129,8 +148,10 @@ function keepOut() {
 const pm = await mapReady.catch((err) => toFlat(err?.message || err));
 window.__paper = pm; // for testing
 // the photo stacks (B · Pop-up, picked on spike/photo-stacks-3d.html): a click goes straight to the close-up (the lightbox)
+const [, { mountStacks }] = await load3d();
 stacks = await mountStacks(pm, { lightbox, base: './', arriving: withOpening, reduced });
 window.__stacks = stacks;
+await pm.warm(); // shaders and textures ready before the first frame, without stalling the story
 
 pm.on('zoomed', (e) => html.classList.toggle('zoomed', e.zoomed)); // the title block and hint step aside (no note on the 3D map: the user removed it, 2026-12-11)
 pm.on('photostop', (e) => html.classList.toggle('at-stop', !!e.layer));

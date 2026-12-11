@@ -111,6 +111,15 @@ for t0); overture visitors: story plays 5.91 s, map drawing 0.77 s after Skip; r
 Photos: top print of each pile first, the rest after the plates (relief plate lands 1.46 s into the drawing, wanted 1.6).
 Every module site.js imports needs a modulepreload in index.html — a missing one is found seconds late on slow 4G.
 
+## The 3D page (3d.html)
+Needs the real GPU (no WebGL 2 → it jumps to the flat map), so `perf.mjs` can't measure it: use `scripts/perf-3d.mjs`
+(GPU on; load marks, failed requests, rAF gaps = hitches in the story, fps) and `scripts/walk-3d.mjs` (real input through
+hover/open/Esc/zoom/drag/resize; frames drawn per stage + screenshots; repeat with `?eager` and diff). `live.mjs` stills: `GPU=1`.
+Baseline 2026-12-11 (local server, no compression, slow 4G): overture starts 4.8 s (was 19.3 s; the flat page 6.0 s), map-only
+live 25.3 s (three.js is 2 MB raw: ~410 KB gzipped on Cloudflare), longest freeze while the map builds ≈ 85 ms (was 335);
+at rest ~1 draw/s, GPU process 0 % (was 18 %). Idle CPU: sample `ps` for the `live-chrome` processes while a page waits.
+A one-off rAF gap of 150–300 ms can appear when the machine is busy: re-run before chasing it.
+
 ## Check-ins
 `npm run dev` serves the site + check-in API on :5174. For tests, run it with `FIELD_NOTES_HOME=<scratchpad dir> PORT=5199` so
 the user's real `~/.field-notes` history is never touched, and delete `local-r2/` afterwards, or test pins show on the map.
