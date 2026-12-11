@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>3D sheet — the map as an object (spike, Part 1)</title>
+<!-- docs/3d-map-plan.md, Part 1 "The sheet as an object" (D1 object, D2 what rises, D3 tilt/height, D4 light,
+     D5 drawn mountains). Not linked from the site. Builds on spike/tilt-3d.js.
+     ?preset=paper|journal|plaster|folded · ?bare (no panel) · ?frame=object|home|close · ?still (no rise animation) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #37332e; --paper: #ebe7dd; --w: 300px; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b9b4aa; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2824; }
+  #gl { position: fixed; inset: 0; display: block; cursor: grab; touch-action: none; }
+  html.dragging #gl { cursor: grabbing; }
+  #labels { position: fixed; inset: 0; pointer-events: none; }
+  html.nolabels #labels { display: none; }
+  .lbl { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--ink); line-height: 1; will-change: transform; transition: opacity .2s, visibility 0s; }
+  .lbl span { display: inline-block; } .lbl i { display: inline-block; width: .35em; }
+  .lbl.hide { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+  .AD { font-family: "Architects Daughter", cursive; } .RB { font-family: "Reenie Beanie", cursive; }
+  .heavy { -webkit-text-stroke: .5px var(--ink); }
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--w); box-sizing: border-box; overflow-y: auto; padding: 12px 14px 22px;
+    background: rgb(246 243 236 / .94); border-left: 1px solid #d3cbbb; backdrop-filter: blur(6px); }
+  html.bare .panel, html.bare #status { display: none; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  .lede { margin: 0 0 10px; color: #6d665b; font-size: 12px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #7a7265; margin: 14px 0 4px; font-weight: 600; }
+  .knob { display: grid; grid-template-columns: 96px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+  .knob label { font-size: 12px; } .knob output { font-variant-numeric: tabular-nums; text-align: right; font-size: 12px; }
+  .knob input[type=range] { width: 100%; }
+  .check { display: flex; gap: 6px; align-items: center; font-size: 12px; margin: 4px 0; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  button, select { font: inherit; font-size: 12px; padding: 5px 8px; border-radius: 6px; border: 1px solid #c9c1b1; background: #fff; color: inherit; cursor: pointer; }
+  button.on { background: #37332e; color: #f6f3ec; border-color: #37332e; }
+  .hint { font-size: 11px; color: #8a8274; margin: 4px 0 0; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  pre { margin: 8px 0 0; padding: 8px; background: #fff; border: 1px solid #ddd5c6; border-radius: 6px; font-size: 10.5px; white-space: pre-wrap; word-break: break-all; max-height: 160px; overflow: auto; }
+  .ok { color: #4f7741; font-size: 11px; margin-left: 4px; }
+  #status { position: fixed; left: 14px; bottom: 10px; font: 600 11px system-ui; color: #5f594f; letter-spacing: .08em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<aside class="panel" id="panel">
+  <h1>The map as an object</h1>
+  <p class="lede">Part 1 of the 3D plan. Pick an object, then tune. Drag = move · wheel = zoom · right-drag = peek · click = lean in · Esc = back.</p>
+  <h2>Object (D1)</h2>
+  <div class="presets" id="presets"></div>
+  <h2>Frame</h2>
+  <div class="seg" id="frames"></div>
+  <div id="knobs"></div>
+  <div class="row"><button id="rise">Replay the rise</button><button id="reset">Reset preset</button><button id="copy">Copy settings</button><span class="ok" id="ok"></span></div>
+  <pre id="out"></pre>
+</aside>
+<div id="status">loading…</div>
+<script type="module" src="3d-sheet.js"></script>
+</body>
+</html>
