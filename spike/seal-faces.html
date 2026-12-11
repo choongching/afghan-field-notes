@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>The sun seal's face: dither and engraving (spike)</title>
+<!-- The sun seal (top right of the frame) drawn live with three.js shaders: a scene (what the face shows: the sun and
+     moon as spheres, a window onto the Hindu Kush sky, the shamsa) × an effect (how it is inked: engraved lines,
+     stipple, ordered dither). Hover = the light follows the cursor; click = an ink ripple from the press.
+     The big faces are midday / dusk / tonight; the strip below shows them at the site's size (R 25).
+     ?opt=A..F · ?bare (no panel) -->
+<style>
+  html, body { margin: 0; background: #ebe7dd; color: #37332e; font: 16px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 36px 340px 60px 32px; }
+  html.bare main { padding-right: 32px; }
+  h1 { font-weight: 400; font-size: 34px; line-height: 1.1; margin: 0 0 6px; }
+  h2 { font-weight: 400; font-size: 22px; margin: 34px 0 10px; }
+  p { margin: 0 0 10px; max-width: 70ch; }
+  .lede { color: #5d574e; }
+  .faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 24px; }
+  figure { margin: 0; text-align: center; }
+  figcaption { font-style: italic; color: #6d665c; margin-top: 8px; }
+  .seal { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; margin: 0 auto; cursor: pointer; border-radius: 50%; }
+  .seal svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .seal .face { position: absolute; inset: 13.4%; border-radius: 50%; }
+  .seal:focus-visible { outline: 2px solid #5b7360; outline-offset: 4px; }
+  /* the frame at the site's size: a strip of the band with the seals on it */
+  .strip { position: relative; height: 120px; background: #e7e4dc; border-radius: 3px; box-shadow: 0 0 0 1px #cfc7b8; overflow: hidden; }
+  .strip .band { position: absolute; left: 0; right: 0; top: 0; height: 15px; background:
+      linear-gradient(#37332e,#37332e) 0 2px/100% 1px no-repeat, linear-gradient(#37332e,#37332e) 0 12px/100% 1px no-repeat,
+      repeating-linear-gradient(90deg,#37332e 0 1px,transparent 1px 4px) 0 4px/100% 7px no-repeat, #ebe7dd; }
+  .strip .seal { position: absolute; top: -4px; width: 54px; max-width: none; margin: 0; }
+  .strip .tag { position: absolute; top: 62px; width: 120px; margin-left: -60px; text-align: center; font-style: italic; font-size: 13px; color: #6d665c; }
+  #about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 36px; margin-top: 8px; }
+  #about div { border-top: 1px solid #cfc7b8; padding-top: 8px; }
+  #about b { display: block; font-weight: 400; font-size: 13px; letter-spacing: .08em; color: #6d665c; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .src { font-size: 14px; color: #6d665c; }
+  .src a { color: inherit; }
+
+  .panel { position: fixed; right: 16px; top: 16px; width: 300px; max-height: calc(100% - 32px); overflow: auto; background: rgba(28, 27, 26, .86); color: #eee9e1; border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 3; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html.bare .panel { display: none; }
+  .panel h1 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; }
+  .panel p { margin: 0 0 8px; color: #b9b3a9; font-size: 11.5px; }
+  .panel h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 12px 0 6px; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .panel button { font: inherit; font-size: 11.5px; color: #eee9e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .panel button.on { background: #eee9e1; color: #1d1c1b; }
+  .panel button.go { background: #1aa0b4; border-color: #1aa0b4; color: #fff; }
+  .knob { display: grid; grid-template-columns: 96px 1fr 40px; gap: 6px; align-items: center; margin: 3px 0; }
+  .knob label { font-size: 11.5px; } .knob input { width: 100%; } .knob output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  .knob.off { opacity: .35; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  pre#out { white-space: pre-wrap; word-break: break-all; font: 10px/1.35 ui-monospace, Menlo, monospace; color: #a9a39a; margin: 8px 0 0; max-height: 70px; overflow: auto; }
+  #status { font: 10px ui-monospace, Menlo, monospace; color: #9a958e; margin-top: 6px; }
+  @media (max-width: 900px) { main { padding-right: 32px; } .panel { position: static; width: auto; max-height: none; margin: 16px; } .faces { grid-template-columns: minmax(0, 1fr); } #about { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>The sun seal's face</h1>
+  <p class="lede">The seal top right, drawn live: what it shows (the scene) inked one of three ways (the effect). The faces below are midday, dusk and tonight. Hover one: its light follows your cursor. Click: the ink ripples out from the press.</p>
+  <div class="faces">
+    <figure><div class="seal" tabindex="0" role="button" aria-label="Midday face"><div class="face" data-face="0"></div></div><figcaption>midday</figcaption></figure>
+    <figure><div class="seal" tabindex="0" role="button" aria-label="Dusk face"><div class="face" data-face="1"></div></div><figcaption>dusk</figcaption></figure>
+    <figure><div class="seal" tabindex="0" role="button" aria-label="Tonight's face"><div class="face" data-face="2"></div></div><figcaption id="moonCap">tonight's moon</figcaption></figure>
+  </div>
+
+  <h2>At the site's size</h2>
+  <div class="strip">
+    <div class="band"></div>
+    <div class="seal" style="left:calc(22% - 27px)"><div class="face" data-face="0"></div></div><div class="tag" style="left:22%">midday</div>
+    <div class="seal" style="left:calc(46% - 27px)"><div class="face" data-face="1"></div></div><div class="tag" style="left:46%">dusk</div>
+    <div class="seal" style="left:calc(70% - 27px)"><div class="face" data-face="2"></div></div><div class="tag" style="left:70%">tonight</div>
+    <div class="seal" style="left:calc(92% - 27px)"><div class="face" data-face="now"></div></div><div class="tag" style="left:92%" id="nowTag">now</div>
+  </div>
+
+  <h2 id="optTitle">Option</h2>
+  <div id="about"></div>
+
+  <h2>Where the techniques come from</h2>
+  <p class="src">Ordered (Bayer) and blue-noise dithering as real-time shaders: <a href="https://blog.maximeheckel.com/posts/the-art-of-dithering-and-retro-shading-web">Maxime Heckel, The Art of Dithering and Retro Shading for the Web</a>; <a href="https://tympanus.net/codrops/2025/06/04/building-a-real-time-dithering-shader/">Codrops, Building a Real-Time Dithering Shader</a>; <a href="https://github.com/mblode/dither-3d">mblode/dither-3d</a> (Obra Dinn style). Engraved line shading: <a href="https://tympanus.net/codrops/2026/12/03/procedural-organic-texture/">Codrops, a procedural ink/engraving shader</a>; <a href="https://github.com/spite/sketch">spite/sketch</a> (cross-hatching and engraving in three.js).</p>
+</main>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<aside class="panel">
+  <h1>Seal faces</h1>
+  <p>Pick an option, tune it, then Copy settings.</p>
+  <h2>Option</h2><div class="seg" id="opts"></div>
+  <h2>Scene · what it shows</h2><div class="seg" id="scenes"></div>
+  <h2>Effect · how it's inked</h2><div class="seg" id="effects"></div>
+  <h2>Knobs</h2><div id="knobs"></div>
+  <h2>Now</h2><div id="nowKnobs"></div>
+  <div class="row"><button class="go" id="copy">Copy settings</button><button id="reset">Reset option</button></div>
+  <pre id="out"></pre>
+  <div id="status"></div>
+</aside>
+<script type="module" src="./seal-faces.js"></script>
+</body>
+</html>

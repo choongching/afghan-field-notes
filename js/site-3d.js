@@ -68,7 +68,7 @@ function load3d() {
     const l = document.createElement('link'); l.rel = 'preload'; l.href = href; l.as = as; if (as === 'fetch') l.crossOrigin = 'anonymous';
     document.head.append(l);
   }
-  return (engine3d = Promise.all([import('./map3d/paper-map.js'), import('./map3d/stacks.js'), import('./map3d/surround.js')]));
+  return (engine3d = Promise.all([import('./map3d/paper-map.js'), import('./map3d/stacks.js'), import('./map3d/surround.js'), import('./map3d/seal-face.js')]));
 }
 if (withOverture) overtureReady.then(() => load3d()); else load3d();
 if (music && !saveData) overtureReady.then((ov) => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => music.prepare(), { timeout: 3000 }), ov ? 8000 : 0));
@@ -156,6 +156,10 @@ window.__stacks = stacks;
 const [, , { mountSurround }] = await load3d();
 window.__surround = await mountSurround(pm).catch((err) => { console.warn('the table round the map:', err); return null; });
 await pm.warm(); // shaders and textures ready before the first frame, without stalling the story
+// the sun seal's face: the sun and moon as engraved spheres, chosen by the real sun over Afghanistan (js/map3d/seal-face.js,
+// the user's pick on spike/seal-faces.html, 2026-12-11). It waits for the frame controls' sun seal and draws inside its ring.
+const [, , , { mountSealFace }] = await load3d();
+try { window.__sealFace = mountSealFace(window, undefined, { reduced }); } catch (err) { console.warn('the sun seal\'s face:', err); }
 
 pm.on('zoomed', (e) => html.classList.toggle('zoomed', e.zoomed)); // the title block and hint step aside (no note on the 3D map: the user removed it, 2026-12-11)
 pm.on('photostop', (e) => html.classList.toggle('at-stop', !!e.layer));

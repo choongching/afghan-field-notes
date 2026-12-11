@@ -105,6 +105,16 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   neighbours + names, graticule, table tone. `SURROUND_OPTIONS` (As now · Your sketch · Engraved water-lining · Soft
   diffusion · Coastal hatching · Neighbours, ghosted · Survey sheet · Your pick). Spike `spike/map-surround.html` (iframe of
   the site; it tunes the site's own `__surround`; hold B = before, H = hide the panel, `?opt=`, localStorage `fieldnotes-map-surround-2`). Notes: `research/map-surround.md` (the tilt-shift blurs the far table).
+  **The sun seal's face** (2026-12-11, the user's pick = `SEAL_FACE_DEFAULTS` in `js/map3d/seal-face.js`, mounted by
+  site-3d.js on the 3D page only): the sun and moon as engraved spheres in the frame's green, chosen by the real sun over
+  Afghanistan (midday / dusk / night), tonight's real moon; drawn on a small canvas of its own inside the sun seal's ring
+  (`.has-face` hides the rosette and icon), ~15 fps at rest, every frame on hover / the click ripple, one still frame with
+  reduced motion. `window.__sealFace` (`set(patch)`, `sky`, `preview(0|1|2|null)`). The module holds the shader and the sky
+  maths; `spike/seal-faces.html` + `.js` imports them and draws every face with one renderer scissored into each face box: a scene (Sun & moon spheres · a window onto the
+  Hindu Kush sky · the shamsa) × an effect (engraved lines · stipple · Bayer dither · grain · dashes). Options A–J,
+  knobs, Copy settings, `?opt=`, `?bare`, localStorage `fieldnotes-seal-faces-1`; midday / dusk / tonight big, the same at
+  the site's size (R 25) + a "now" seal from the real sun altitude over Afghanistan, tonight's moon phase and the Afghan
+  month. Hover = the light follows the cursor; click = an ink ripple. `window.__seal`. Notes: `research/seal-faces.md`.
   The screen-fixed paper grain lifts away once the map flies in (it would swim over the 3D table); no soft focus (the
   engine has its own tilt-shift). Headless checks need `GL=1` (software WebGL, slow: wait for the camera to settle) or
   `GPU=1` (the real GPU: frame rates, load timings).
