@@ -2,7 +2,7 @@
 // expression, optionally save a screenshot. Captures what is actually painted after the
 // wait (unlike `chrome --screenshot`, which can shoot before async work has finished).
 //   node live.mjs <path-or-url> [waitMs=5000] [expr=1]
-//   SHOT=/tmp/x.png DPR=2 SIZE=1440x860 node live.mjs "index.html?t=2.5&still=1" 5000
+//   SHOT=/tmp/x.png DPR=2 SIZE=1440x860 node live.mjs "flat.html?t=2.5&still=1" 5000
 //   GPU=1 node live.mjs … : real GPU — needed to measure frame rates of blur / backdrop-filter effects
 // Prints the expression's value (JSON) and any console errors/exceptions from the page.
 import { spawn } from 'node:child_process';

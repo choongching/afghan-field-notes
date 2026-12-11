@@ -1,4 +1,4 @@
-// End-to-end checks for the site, driven over the DevTools protocol with REAL mouse/key input (Input.dispatch*),
+// End-to-end checks for the flat map (flat.html; the 3D front page has walk-3d.mjs), driven over the DevTools protocol with REAL mouse/key input (Input.dispatch*),
 // so :hover, Leaflet clicks and double clicks behave as for a person. Prints PASS/FAIL per check + info lines
 // (frame pacing, tile requests, long tasks); exits 1 if anything failed.
 //
@@ -7,7 +7,7 @@
 //                           the usual hand-off (fly-in + drawing) → finished map → zoom area → zoom → photos
 //   node e2e.mjs full       the whole story without Skip (~85 s): reaches the hand-off on its own → finished map
 //
-// env: BASE=http://127.0.0.1:5178/ (default http://localhost:5173/) · DPR=2 (retina path: other tile zooms)
+// env: BASE=http://127.0.0.1:5178/ (default http://localhost:5173/flat.html) · DPR=2 (retina path: other tile zooms)
 //      SHOTS=<dir> (save screenshots there) · Q='&x=1' (extra query)
 // Serve with scripts/serve.py, not `python3 -m http.server`: its accept queue of 5 resets connections on the
 // burst of tile requests at the 3× zoom (ERR_CONNECTION_RESET — a test-server artefact, not a site bug).
@@ -52,7 +52,7 @@ await send('Network.setCacheDisabled', { cacheDisabled: true });
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__lt = 0; window.__ltN = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__lt += e.duration - 50; window.__ltN++; } }).observe({ type: 'longtask', buffered: true });
   window.__csp = []; addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));` });
 
-const base = process.env.BASE || 'http://localhost:5173/';
+const base = process.env.BASE || 'http://localhost:5173/flat.html';
 const url = `${base}${base.includes('?') ? '&' : '?'}e2e=${Date.now()}${which === 'map' ? '&nooverture' : ''}${process.env.Q || ''}`;
 const t0 = Date.now();
 await send('Page.navigate', { url });

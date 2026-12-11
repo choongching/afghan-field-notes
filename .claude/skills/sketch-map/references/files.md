@@ -2,8 +2,13 @@
 
 Moved here from CLAUDE.md (2026-12-05), which keeps only the one-line version. Update this file when a file's role changes.
 
-## The site page
-- `index.html` (markup + CSS) + `js/site.js` (all page logic: Leaflet, preloader, opening, zoom; mounts everything below).
+## The site pages
+Since 2026-12-11 (part 4 of the 3D migration) **`index.html` is the 3D map** (below, *The 3D map*) and the flat map is
+`flat.html`, where the 3D page hands over without WebGL 2. Spikes that embed the live flat map load `../flat.html`; the
+ones that read the overture's words fetch `../index.html` (both pages carry the same overture markup).
+
+## The flat map page
+- `flat.html` (markup + CSS) + `js/site.js` (all page logic: Leaflet, preloader, opening, zoom; mounts everything below).
 - `js/map/opening.js` — the drawn-in opening.
 - `js/map/photos.js` — the photo stacks; opening one at 3× glides it to the middle (`glide()`); the lightbox = `G`
   (the "film" + scallop settings picked on `spike/gallery-peek.html`).
@@ -66,13 +71,13 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   (nothing follows the camera; no merging). Round 7–8: *Tidy where stops crowd* (neat piles, shrink by room, fixed groups,
   a smaller marker under a pile) and *Zoom limits*. The user's picks (2026-12-11): pop-up, on the place, map pin, stay put, neat,
   shrink 1× / 70%, zoom 4.3 … 9.8. localStorage `fieldnotes-stacks3d-3`.
-- **The 3D map** (branch `feature/3d-site`, 2026-12-11): `js/map3d/paper-map.js` = the engine (`createPaperMap({ canvas, names,
+- **The 3D map** (the front page, `index.html`, since 2026-12-11; built on branch `feature/3d-site`): `js/map3d/paper-map.js` = the engine (`createPaperMap({ canvas, names,
   base, settings, still, takeOver, escOk, avoid, dblOk })` → start/stop/pose, playIntro, home/whole/leanIn/view/stepBack, focus,
   zoomAt/groundAt (double click on the land = zoom in there, ×`P.dblZoom`; Esc = back to home only; wheel/pinch clamped to
   `P.zoomNear 4.3 … P.zoomFar 9.8`, the user's pick: never out past home),
   events `photostop · open · zoomed · introend · zoom · names · fps · moveend/zoomend/zoomstart`, `map` = the Leaflet subset
   frame-controls.js needs, `stops` = the trip). `DEFAULTS` = the user's picks. `spike/paper-afghanistan.html` = the knobs over
-  the same engine (localStorage `fieldnotes-paper-af-6`; the site ignores it). `3d.html` + `js/site-3d.js` = the site with it:
+  the same engine (localStorage `fieldnotes-paper-af-6`; the site ignores it). `index.html` (was `3d.html`) + `js/site-3d.js` = the site with it:
   overture → the map flies in (edges feathered) and plays its own opening (dolly + rise + names + stacks) → frame, seals
   (lens = lean in ↔ home, the trip tablet walks the stacks), music. The stacks are `js/map3d/stacks.js` (2026-12-11, the
   user's pick "B · Pop-up" on spike/photo-stacks-3d.html, `STACK_DEFAULTS` = their pasted settings; the engine's own flat piles
@@ -85,12 +90,12 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   `GPU=1` (the real GPU: frame rates, load timings).
   **Hardening (part 3, 2026-12-11):** the engine is loaded by `load3d()` in site-3d.js (dynamic import + its data preloaded
   from JS) once the overture plays — a static import made the story wait for three.js (slow 4G: overture 19 s → 4.8 s); the
-  3D preloads in 3d.html carry `media="(prefers-reduced-motion: reduce)"`. The build is time-sliced (`slice()`: a
+  3D preloads in index.html carry `media="(prefers-reduced-motion: reduce)"`. The build is time-sliced (`slice()`: a
   MessageChannel yield every ~10 ms; the elevation grid, the border field as a generator, the stacks) and `pm.warm()`
   compiles shaders in parallel + uploads textures one by one before the first frame (longest freeze 335 → ~85 ms).
   At rest the engine doesn't draw: `sceneSig()` hashes camera + every visible object's matrix, material, texture, geometry
   and uniform versions; same hash = same picture → skip (still draws once a second; `pm.drawn` / `pm.skipped` count).
-  `?eager` draws every frame (to tell a drawing bug from the skipping). `npm run build` copies 3d.html + the 3D data.
+  `?eager` draws every frame (to tell a drawing bug from the skipping). `npm run build` copies index.html (3D), flat.html + the 3D data.
 - `spike/map-explore.html` only redirects to the root.
 
 ## Opening overture

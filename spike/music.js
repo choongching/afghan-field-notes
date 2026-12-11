@@ -45,7 +45,7 @@ function loadFrame() {
   stopNow();
   phase = 'loading'; fired = false;
   music.classList.remove('shown', 'invite');
-  frame.src = `../index.html${opening === 'map' ? '?nooverture' : ''}`;
+  frame.src = `../flat.html${opening === 'map' ? '?nooverture' : ''}`;
 }
 frame.addEventListener('load', () => {
   clearInterval(poll);

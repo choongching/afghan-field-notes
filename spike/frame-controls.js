@@ -14,7 +14,7 @@ const OPTIONS = {
 
 const KEY = 'fieldnotes-framectl';
 const VIEWPORTS = { desktop: ['100%', '100%'], tablet: ['820px', '1100px'], phone: ['390px', '780px'] };
-const SITES = { 'whole map': '../index.html?nooverture&f=1', '3×': '../index.html?nooverture&f=3&at=1300,420' };
+const SITES = { 'whole map': '../flat.html?nooverture&f=1', '3×': '../flat.html?nooverture&f=3&at=1300,420' };
 
 // per-option knobs: [kind, key, label, ...]
 const KNOBS = {

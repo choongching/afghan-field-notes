@@ -1,8 +1,8 @@
 // Background music (js/music.js) in headless Chrome: real clicks (sticky user activation), then the player's state
 // every 2.5 s — music classes, on, activation, YouTube state (1 = playing, 5 = cued, -1 = unstarted), time, volume.
 //   node music-check.mjs <url> <clickSkip 0|1> <secs>
-//   node music-check.mjs "http://localhost:5173/index.html" 1 20            # Skip clicked → fades in by itself
-//   CLICKMUSIC=1 node music-check.mjs "http://localhost:5173/index.html?nooverture" 0 12   # "Play music?" → press ♪
+//   node music-check.mjs "http://localhost:5173/flat.html" 1 20            # Skip clicked → fades in by itself
+//   CLICKMUSIC=1 node music-check.mjs "http://localhost:5173/flat.html?nooverture" 0 12   # "Play music?" → press ♪
 //   SHOT=<scratchpad>/m.png …  saves a screenshot before the ♪ press
 // Use localhost (not 127.0.0.1) and keep the normal-Chrome user agent below: YouTube answers the headless UA / an IP
 // origin with error 150 ("embedding not allowed") and nothing plays.

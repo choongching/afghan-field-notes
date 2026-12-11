@@ -5,7 +5,7 @@ description: Rebuild the Afghanistan sketch map's generated assets — baked zoo
 
 # Map build
 
-The explore viewer (`index.html`) shows **pre-baked tiles**, so edits to the drawing code
+The flat map (`flat.html`; the 3D front page doesn't use the tiles) shows **pre-baked tiles**, so edits to the drawing code
 are invisible until you rebuild. (`spike/map-lab.html` renders live and needs no rebuild.)
 
 ## One command

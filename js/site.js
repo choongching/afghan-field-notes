@@ -1,4 +1,4 @@
-// The site: the sketch map page (index.html). Moved out of the page so a strict Content-Security-Policy
+// The flat sketch map page (flat.html; the front page until the 3D map, index.html, took over on 2026-12-11). Moved out of the page so a strict Content-Security-Policy
 // can forbid inline scripts. Imports are relative to js/; fetches stay relative to the page.
 
 import { createGeo } from './map/geo.js';

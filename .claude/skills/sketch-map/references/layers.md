@@ -17,7 +17,7 @@ compass/scale, terrain (DEM hachures), towns (minor cities + PASSES), wakhan (de
 Flaws (flaws: true): hand warp in geo.js, erased ghosts (never in the Wakhan), smudges, pencil-pause blobs,
 misspelt 'JALALABD' with correction, squeezed HINDU KUSH.
 
-## Label classes → viewer fonts (index.html FONT)
+## Label classes → viewer fonts (js/site.js FONT)
 AD = Architects Daughter (caps, places), RB = Reenie Beanie (handwriting, notes).
 t-place, t-place--big, t-place--small, t-region, t-region--soft, t-region--wakhan, t-river, t-note, t-note--small,
 t-landmark, t-trip (red), t-compass, t-scale, t-town, t-pass, t-country (neighbours: NEIGHBOURS in sketch-map.js, faint .45), w-place, w-small, w-note, w-peak, w-region, w-country, w-river.

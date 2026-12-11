@@ -25,7 +25,7 @@ const live = () => win()?.__view;
 // ---- the frame: the live site at a chosen screen size, scaled to fit the stage ----
 function siteUrl(full = false) {
   const v = [state.zoom, Math.round(state.x), Math.round(state.y), state.close].join(',');
-  return `../index.html?${full ? '' : 'nooverture&'}nomusic&view=${v}`;
+  return `../flat.html?${full ? '' : 'nooverture&'}nomusic&view=${v}`;
 }
 function layoutVp() {
   const sw = stage.clientWidth - 40, sh = stage.clientHeight - 50;

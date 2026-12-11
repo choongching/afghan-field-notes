@@ -68,7 +68,7 @@ function load() {
   const [vw, vh] = VIEWPORTS[vpMode];
   vp.style.setProperty('--vpw', vw); vp.style.setProperty('--vph', vh);
   const fr = document.createElement('iframe');
-  fr.title = 'The live map'; fr.src = `../index.html${QS[play]}`;
+  fr.title = 'The live map'; fr.src = `../flat.html${QS[play]}`;
   fr.addEventListener('load', () => attach(fr, o, { live: true }));
   vp.append(fr);
 }
@@ -77,7 +77,7 @@ function loadCompare() {
   const grid = document.createElement('div'); grid.className = 'grid'; vp.append(grid);
   for (const [id, p] of Object.entries(PRESETS)) {
     const cell = document.createElement('div'); cell.className = 'cell';
-    const fr = document.createElement('iframe'); fr.src = `../index.html${QS.still}`; fr.tabIndex = -1;
+    const fr = document.createElement('iframe'); fr.src = `../flat.html${QS.still}`; fr.tabIndex = -1;
     const b = document.createElement('button'); b.type = 'button'; b.textContent = p.label;
     b.onclick = () => { usePreset(id); compare = false; renderPanel(); load(); };
     cell.append(fr, b); grid.append(cell);

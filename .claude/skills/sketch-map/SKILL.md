@@ -5,6 +5,11 @@ description: How the hand-drawn Afghanistan sketch map is built and how to chang
 
 # Sketch map — architecture & conventions
 
+> **Since 2026-12-11 the front page `index.html` is the 3D map** (`js/site-3d.js` + `js/map3d/`; see
+> `references/files.md`). This skill's flat sketch map — Leaflet, baked tiles, the two-state zoom — now lives at
+> **`flat.html`** + `js/site.js`, and is what the 3D page hands over to without WebGL 2 (`FLAT_PAGE` in site-3d.js). The
+> overture, frame, seals, music, paper and lightbox are shared by both pages.
+
 The map is **generated**, not drawn by hand: real geography (Natural Earth + an elevation
 grid) → one coordinate system → pencil-stroke primitives → SVG layers → baked into image tiles
 per zoom tier → shown in Leaflet with live hand-lettered labels on top.
@@ -37,13 +42,13 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 - Labels must never collide or cross borders; the Wakhan must read as a long, narrow corridor.
 - **Colour**: aged paper, but only a *hint* of warmth — "too yellow" was rejected. Palette (travel-journal reference:
   pencil + two crayons) ink `#37332e`, paper `#ebe7dd`, red `#b8432f`, **green `#5f8c4e`** (crayon, for fertile valleys
-  only), **turquoise `--tile` #1aa0b4** (Blue Mosque tiles — photo-stop diamonds only, so stops pop; index.html only),
-  defined in places that must match: `COLORS` in `tools/build-tiles.mjs`, `:root` in `index.html`,
+  only), **turquoise `--tile` #1aa0b4** (Blue Mosque tiles — photo-stop diamonds only, so stops pop; flat.html only),
+  defined in places that must match: `COLORS` in `tools/build-tiles.mjs`, `:root` in `flat.html`,
   `spike/map-lab.html` and `checkin/index.html` (paper is baked into tiles as the fill that lets near peaks hide far ones).
 - **Green = life along water**: layer `oases` (t0, plate `water`, drawn under the rivers) = soft broad green crayon ribbons
   (4 offset waxy passes) along the `OASES` stretches; the t2 oasis fields and poplars are green too. Don't spread green
   elsewhere — it's an accent, not a fill colour.
-- **Title block** (index.html, screen-fixed top-left; the green "2026 / a traveller's sketchbook"
+- **Title block** (flat.html, screen-fixed top-left; the green "2026 / a traveller's sketchbook"
   line was removed at the user's request):  Amatic SC 700 kicker "FIELD NOTES FROM", "AFGHANISTAN" in Amatic SC 700 80px with a text-stroke, pencil
   rules from `brush()` (thin + heavy). Fades with `html.zoomed`; settles in at 1.7 s in the opening.
 - **Shading is pencil, never airbrush**: carbon tones render as the `#graphite` diagonal-hatch
@@ -76,7 +81,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
 | `js/map/relief.js` | DEM hachures (tier 1) |
 | `js/map/wakhan.js` | Wakhan detail (tier 2): valley line, peaks, passes, lakes, doodles, label placer |
 | `js/map/tiers.js` | `TIERS` (layers per zoom tier + reveal range + baked zooms), `labelRule()` |
-| `index.html` + `js/site.js` | **the whole site** (markup/CSS in index.html; all logic in js/site.js — no inline scripts, CSP): Leaflet `CRS.Simple`, tier fades, live labels, declutter, two-state zoom, `html.zoomed` class |
+| `flat.html` + `js/site.js` | **the flat map page** (markup/CSS in flat.html; all logic in js/site.js — no inline scripts, CSP): Leaflet `CRS.Simple`, tier fades, live labels, declutter, two-state zoom, `html.zoomed` class |
 | `js/map/photos.js` + `data/photos.json` | photo **stacks** per place (`stacks[].photos[]` = `{img, thumb?, caption}`; deckle-edged prints, map units, scale with zoom): messy pile → hover only loosens → **click** (pile or diamond) deals a tidy grid (zooms to 3× first at the overview) → click a print = held up close (a row of scalloped prints, neighbours peeking in; see **Lightbox** below) → Esc / map click gathers. At 3× opening a stack glides it to the middle (`glide()`). Placed via `geo.toMap`; `dx/dy` offset + pencil leader to the stop's turquoise diamond; `precision: hidden` skips a stack. All JSON input is sanitised (`esc`, `num`, `safeUrl`) |
 | `js/map/frame-controls.js` | the **frame controls** (2026-12-05, user's pick B "Corner seals" on `spike/frame-controls.html`; see *The frame controls*): ♪ / view / today / trip built into the frame as engraved pieces. `mountControls(win, kind, opts, common, deps)`; defaults `CONTROLS` / `COMMON` / `OPTIONS.seals.o`; the other five options (crown, foot, tabs, band, rail) live here for the spike. Replaced `trip-strip.js` (dark pill), the ♪ paper note, the fixed today note and + − ⤢ |
 | `js/map/opening.js` | opening scene: reveals 4 baked **plates** (`tiles/intro/*.webp`) on a canvas through brush masks that follow real geometry (`tiles/intro.json` from `introGuides()` in sketch-map.js); `SCHEDULE` = timings |
@@ -106,7 +111,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
     Collision footprint = circles of 0.5 × font size along the baseline; priority 0 wins.
 10. Use `pointInRings(lon, lat, data.afghanistan)` to keep marks inside the country.
 
-## Page UI conventions (index.html = markup/CSS · js/site.js = logic)
+## Page UI conventions (flat.html = markup/CSS · js/site.js = logic)
 - **Overlays are lettered, not boxed**: notes on the paper follow the hand-drawn map-legend reference — caps label,
   dotted leader, handwritten value; no card, frame or shadow. Controls are the exception: they are **pieces of the frame**
   (engraved seals/tablets, green wash + hatching), never floating web buttons.
@@ -253,7 +258,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   with `media="(prefers-reduced-motion: no-preference)"`, and site.js `await import('./overture.js')` only when it plays
   (slow 4G, reduced motion: 6.70 → 3.98 s, 2.8 → 2.0 MB). A new overture-only module → modulepreload with that `media`.
 - WebP: `alpha_quality=70, method=6` for tiles and plates (alpha was half of every file; visually identical).
-- index.html head: Leaflet **self-hosted** in `vendor/leaflet-1.9.4/` (SRI kept), `modulepreload` for site.js + its
+- flat.html head: Leaflet **self-hosted** in `vendor/leaflet-1.9.4/` (SRI kept), `modulepreload` for site.js + its
   imports, `preload` for map.json / photos.json / outline plate. New module imported by site.js → add a modulepreload.
 - Fonts: no Inter (system-ui for UI); Amatic SC requested with `&text=` (only the title glyphs).
   Using Amatic for new text with other letters → extend that `text=` list or the glyphs fall back.
@@ -281,7 +286,7 @@ per zoom tier → shown in Leaflet with live hand-lettered labels on top.
   arrives **exactly as after the last line** — user asked to reuse the drone fly-in + drawing, not write a new fade-in.
 - **One paper texture, from the first frame** (2026-12-05): `js/map/paper.js` is mounted at the top of site.js
   (`mountPaper({ tune })`, fixed to the screen) and lies over the preloader and the whole overture — ink drop, title,
-  journal — at z 1001 (index.html: `body:has(> #overture:not([hidden]))`), then drops back to z 750 under the buttons.
+  journal — at z 1001 (flat.html: `body:has(> #overture:not([hidden]))`), then drops back to z 750 under the buttons.
   `paper.attach(map, …)` sticks it to the map *without moving it* (keeps the screen offset), so nothing shifts at the
   hand-off; the fly-in is a CSS transform on `#map`, which the sheet ignores. The overture waits for `paper.ready`
   before it plays. The overture has no grain of its own any more (`.ov::after` / `--tex-paper` / the `grain` knob are

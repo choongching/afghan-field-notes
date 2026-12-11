@@ -2,8 +2,8 @@
 # Headless-Chrome screenshot of a local page, optionally cropped — cheap, reliable visual checks.
 #   shot.sh <path-or-url> <out.png> [WxH=1440x860] [scale=1] [crop=W,H,X,Y]
 # Examples:
-#   shot.sh "index.html" /tmp/over.png
-#   shot.sh "index.html?f=3&at=1500,300" /tmp/wakhan.png 1440x860 2
+#   shot.sh "flat.html" /tmp/over.png
+#   shot.sh "flat.html?f=3&at=1500,300" /tmp/wakhan.png 1440x860 2
 #   shot.sh "spike/map-lab.html" /tmp/crop.png 1500x860 2 1000,700,400,900
 # Needs the dev server: python3 -m http.server 5173 (started automatically if missing).
 set -euo pipefail

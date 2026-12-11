@@ -11,6 +11,10 @@ but every place sits where it really is.
 
 ![Zoomed in around Kabul and Bamiyan: towns, passes, river names, oasis fields and a milestone tag](docs/images/zoomed.jpg)
 
+**Two pages.** The front page (`index.html`) raises the country as a 3D paper relief (three.js, `js/map3d/`) with the photo
+stacks standing on the land. The flat sketch map described below lives at `flat.html`; the 3D page hands over to it on a
+machine without WebGL 2. Both share the opening journal entry, the frame, the music and the photo close-up.
+
 ## What's on the page
 
 - **An opening that draws itself.** The border is traced in, then the rivers and mountains, then the names, letter by
@@ -83,7 +87,7 @@ flowchart TD
         PLATES["intro/*<br/>opening plates"]
     end
 
-    subgraph WEB["In the browser — index.html + js/site.js"]
+    subgraph WEB["In the browser — flat.html + js/site.js"]
         LEAF["Leaflet (CRS.Simple)<br/>two-state zoom · tier fades"]
         LIVE["live hand-lettered labels"]
         OPEN["opening: the map draws itself"]
@@ -124,7 +128,8 @@ flowchart LR
 
 | Path | What it is |
 |---|---|
-| `index.html`, `js/site.js` | The site: page markup and styles, and all page logic |
+| `index.html`, `js/site-3d.js`, `js/map3d/` | The front page: the 3D map (three.js) |
+| `flat.html`, `js/site.js` | The flat sketch map: page markup and styles, and all its logic (the 3D page's fallback) |
 | `js/map/` | Drawing (`sketch-map.js`, `pencil.js`, `wakhan.js`, `relief.js`), coordinates (`geo.js`), zoom tiers (`tiers.js`), opening (`opening.js`), photo stops (`photos.js`), check-in note (`checkin-pin.js`), today legend (`almanac.js`) |
 | `data/photos.json` | The photo stops: place, coordinates, day, title, photos (placeholders for now) |
 | `checkin/` | The private check-in page (place name, coordinates or a Google Maps link → pin → submit) |

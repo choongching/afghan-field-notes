@@ -1,4 +1,4 @@
-// node perf-3d.mjs <url> <fast|slow4g|none> → for 3d.html (real GPU: the 3D page needs WebGL 2, perf.mjs runs without):
+// node perf-3d.mjs <url> <fast|slow4g|none> → for index.html, the 3D front page (real GPU: the 3D page needs WebGL 2, perf.mjs runs without):
 //   every failed request, marks (overture_plays · skip_clicked · engine_built · stacks_mounted · map_live · opening_done),
 //   long tasks, rAF frame gaps > 40 ms (= visible hitches in the story), fps idle/moving, request KB by category.
 // env: REDUCED=1 · SKIP=1 (click Skip the moment it shows) · EARLY=1 (stop once the overture plays: its start time) ·

@@ -6,6 +6,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Afghanistan — Choong Ching, Teo</title>
+<!-- The site with the 3D map (js/map3d/paper-map.js, tuned on spike/paper-afghanistan.html) in place of the flat
+     Leaflet sheet: the same overture, frame, seals and music. The front page since 2026-12-11; without WebGL 2 it hands over
+     to the flat map, flat.html. -->
 <!-- SEO + link previews. img/og.jpg = the map alone in its frame (1200×630, captured from the live drawing) -->
 <meta name="description" content="Photographs, Kabul to the Wakhan Corridor.">
 <meta name="theme-color" content="#ebe7dd">
@@ -15,6 +18,7 @@
 <meta property="og:description" content="Photographs, Kabul to the Wakhan Corridor.">
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://afghan-field-notes.pages.dev/">
+<link rel="canonical" href="https://afghan-field-notes.pages.dev/">
 <meta property="og:image" content="https://afghan-field-notes.pages.dev/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -35,17 +39,30 @@
 <link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt: the site in words">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=IM+Fell+English:ital@0;1&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <!-- Amatic SC only letters the title block: ask for just those glyphs (~5× smaller) -->
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap&text=FIELDNOTSRMAGHfieldnotsrmagh%200123456789" rel="stylesheet">
 <link rel="stylesheet" href="./css/overture.css">
 <link rel="stylesheet" href="./css/music.css">
 <link rel="stylesheet" href="./css/photos.css">
-<link rel="stylesheet" href="./vendor/leaflet-1.9.4/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3 29 16 16 29 3 16Z%27 fill=%27%231aa0b4%27 stroke=%27%2337332e%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
 <!-- start every script and the first data at once instead of discovering them one import at a time -->
-<link rel="preload" href="./vendor/leaflet-1.9.4/leaflet.js" as="script" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=">
-<link rel="modulepreload" href="./js/site.js">
+<link rel="modulepreload" href="./js/site-3d.js">
+<!-- the 3D engine (three.js ≈ 2 MB) and its inputs: up front only without the overture (reduced motion: the finished map at
+     once). With the overture, js/site-3d.js fetches them once the story plays, so the story doesn't wait for them. -->
+<link rel="modulepreload" href="./js/map3d/paper-map.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./js/map3d/stacks.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./js/map3d/stop-marker.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./vendor/three-0.187.0/three.module.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./vendor/three-0.187.0/three.core.js" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./js/map/terrain.js" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./data/afg-elevation.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./data/afghanistan.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./data/afg-provinces.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./tiles/intro/outline.webp" as="image" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./tiles/intro/water.webp" as="image" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./tiles/intro/relief.webp" as="image" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" href="./tiles/intro/marks.webp" as="image" media="(prefers-reduced-motion: reduce)">
 <!-- the overture's code + fonts and the drawing's outline plate: only where they play (reduced motion = the finished map at once) -->
 <link rel="modulepreload" href="./js/overture.js" media="(prefers-reduced-motion: no-preference)">
 <link rel="modulepreload" href="./js/ink-drop.js" media="(prefers-reduced-motion: no-preference)">
@@ -62,48 +79,18 @@
 <link rel="preload" href="./fonts/hand/patrick-hand.ttf" as="font" type="font/ttf" crossorigin media="(prefers-reduced-motion: no-preference)">
 <link rel="modulepreload" href="./js/map/geo.js">
 <link rel="modulepreload" href="./js/map/paper.js">
-<link rel="modulepreload" href="./js/map/soft-focus.js">
 <link rel="modulepreload" href="./js/map/deco-frame.js">
 <link rel="modulepreload" href="./js/engine.js">
 <link rel="modulepreload" href="./js/map/pencil.js">
 <link rel="modulepreload" href="./js/map/photos.js">
 <link rel="modulepreload" href="./js/map/frame-controls.js">
 <link rel="modulepreload" href="./js/map/almanac.js">
-<link rel="modulepreload" href="./js/map/opening.js">
-<link rel="modulepreload" href="./js/map/home-view.js">
 <link rel="modulepreload" href="./js/music.js">
 <link rel="preload" href="./tiles/map.json" as="fetch" crossorigin>
 <link rel="preload" href="./data/photos.json" as="fetch" crossorigin>
-<link rel="preload" href="./tiles/intro/outline.webp" as="image" fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
 <style>
   :root { --paper: #ebe7dd; --ink: #37332e; --red: #b8432f; --green: #5f8c4e; --tile: #1aa0b4; --lz: 1; } /* tile: Blue Mosque turquoise — photo stops only */
   html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }
-  #map { position: fixed; inset: 0; background: var(--paper); }
-  /* cursors say what a click does: at the whole map a pencil magnifier (+) — click to lean in; zoomed in the
-     hand — drag to wander. Set on the container itself to beat Leaflet's own .leaflet-grab rule. */
-  html:not(.zoomed) #map.leaflet-container { cursor: var(--cur-in), zoom-in; }
-  html:not(.zoomed) #map.leaflet-container.out-of-area { cursor: default; } /* outside the zoom area (site.js inArea) */
-  html.zoomed #map.leaflet-container { cursor: grab; }
-  html #map.leaflet-container.leaflet-dragging { cursor: grabbing; }
-  html.opening #map.leaflet-container { cursor: default; }
-  /* the lens: a small pencil ring drifting after the pointer at the whole map — "this can be looked at closer" —
-     noticeable through its gentle motion, quiet in itself; a one-time lettered tip on a first visit */
-  .lens { position: fixed; left: 0; top: 0; z-index: 455; pointer-events: none; opacity: 0; transition: opacity .3s ease; will-change: transform; }
-  .lens.on { opacity: 1; }
-  .lens svg { position: absolute; left: -40px; top: -40px; overflow: visible; }
-  .lens path { fill: none; stroke: var(--ink); stroke-linecap: round; }
-  .lens .rim { stroke-width: 1.4; stroke-opacity: .42; }
-  .lens .glint { stroke-width: 1.1; stroke-opacity: .3; }
-  .lens-tip { position: absolute; left: 38px; top: 18px; white-space: nowrap; font: 20px/1 "Reenie Beanie", cursive; color: var(--ink);
-    opacity: 0; transform: rotate(-4deg); transition: opacity .5s ease; }
-  .lens-tip.on { opacity: .8; }
-  html.zoomed .lens, html.opening .lens { display: none; }
-  @media (pointer: coarse) { .lens { display: none; } }
-  .leaflet-container { background: var(--paper); font: inherit; outline: none; }
-  .leaflet-tile { filter: none; }
-  /* tiers fade in/out during the jump instead of switching */
-  .leaflet-tile-pane .leaflet-layer { transition: opacity .45s ease; }
-  .still .leaflet-tile-pane .leaflet-layer { transition: none; }
   /* the sheet: tooth + fibres (lit) and broad mottle, one paper layer over map, lettering and notes, under the
      buttons; stuck to the map, not the screen (js/map/paper.js; ?paper = tuning panel) */
   .paper-layer { position: fixed; inset: 0; pointer-events: none; z-index: 750; background-repeat: repeat; mix-blend-mode: soft-light; }
@@ -122,27 +109,6 @@
   .paper-tune select { grid-column: 2; }
   .paper-tune .pt-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .paper-tune .pt-btns button { font: inherit; padding: 4px 8px; border: 1px solid rgb(0 0 0 / .15); border-radius: 6px; background: #fff; cursor: pointer; }
-  /* soft focus (js/map/soft-focus.js): zoomed in, the view's edges go soft like a camera viewfinder. Fixed layers over
-     the sheet and the prints, under the buttons; each blurs what is behind it, shown through its own mask. --sf-k is
-     the focus (0 → 1), animated per layer (no shared parent: a parent with opacity/filter would cut off the backdrop). */
-  @property --sf-k { syntax: '<number>'; inherits: false; initial-value: 0; }
-  .sf-layer { position: fixed; inset: 0; z-index: 770; pointer-events: none; --sf-k: 0; visibility: hidden;
-    mask-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
-    transition: --sf-k .3s cubic-bezier(.4, 0, .6, 1), visibility 0s linear .3s; }
-  html.zoomed:not(:has(.ps.open)) .sf-layer, html.sf-preview .sf-layer {
-    --sf-k: 1; visibility: visible; transition: --sf-k var(--sf-dur, .7s) cubic-bezier(.2, .6, .2, 1) var(--sf-delay, .25s), visibility 0s; }
-  html.sf-bypass .sf-layer, html.opening .sf-layer { --sf-k: 0; visibility: hidden; transition: none; }
-  .sf-blur { -webkit-backdrop-filter: blur(calc(var(--sf-b) * var(--sf-k) * 1px)); backdrop-filter: blur(calc(var(--sf-b) * var(--sf-k) * 1px)); }
-  .sf-desat { -webkit-backdrop-filter: saturate(calc(1 - var(--sf-d) * var(--sf-k))); backdrop-filter: saturate(calc(1 - var(--sf-d) * var(--sf-k))); }
-  .sf-shade { background: rgb(96 78 54); mix-blend-mode: multiply; opacity: calc(var(--sf-a) * var(--sf-k)); }
-  .sf-wash { background: var(--paper); opacity: calc(var(--sf-a) * var(--sf-k)); }
-  html.still .sf-layer { transition: none; }
-  @media (prefers-reduced-motion: reduce) { .sf-layer { transition: none !important; } }
-  .sf-guides { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 771; pointer-events: none; }
-  .sf-guides[hidden] { display: none; }
-  .paper-tune.sf-tune { left: auto; bottom: auto; right: 16px; top: 16px; width: 270px; max-height: calc(100vh - 190px); overflow: auto; } /* clear of the zoom buttons */
-  .sf-tune .sf-sec { margin: 10px 0 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8a8d95; }
-  .sf-tune .sf-tip { margin-top: 8px; color: #7a7d85; font-size: 11px; }
   /* age: the sheet browns towards its edges, with a few soft foxing spots; multiply keeps it
      sitting in the paper rather than on top of it */
   .paper::after {
@@ -152,21 +118,6 @@
       radial-gradient(115% 95% at 46% 42%, transparent 55%, rgb(110 90 60 / .10) 88%, rgb(90 72 48 / .16));
     mix-blend-mode: multiply;
   }
-
-  /* ---- live hand lettering ---- */
-  .lbl { opacity: 0; position: absolute; left: 0; bottom: 0; white-space: nowrap; color: var(--ink); transform-origin: 0 100%;
-         transition: opacity .35s ease; pointer-events: none; font-size: calc(var(--fs) * var(--lz)); line-height: 1; }
-  .lbl.mid { transform-origin: 50% 100%; }
-  .lbl.end { transform-origin: 100% 100%; }
-  .lbl span { display: inline-block; }
-  .lbl i { display: inline-block; width: .32em; }
-  .lbl.is-hidden { opacity: 0 !important; }
-  .lbl.ci-cover { opacity: 0 !important; } /* a minor name under the check-in's lettering steps aside */
-  .AD { font-family: "Architects Daughter", cursive; }
-  /* Architects Daughter has no bold: main cities are 'pressed harder' — a same-colour outline thickens the strokes */
-  .lbl.heavy { -webkit-text-stroke: .045em currentColor; paint-order: stroke fill; }
-  .lbl.heavy.big { -webkit-text-stroke-width: .055em; }
-  .RB { font-family: "Reenie Beanie", cursive; }
 
   /* ---- today in Afghanistan: lettered like a map legend, on the today slip of the frame controls (js/map/frame-controls.js:
      the sun seal, top right) ---- */
@@ -199,46 +150,6 @@
   .pl-line .lead { stroke-opacity: .8; stroke-width: 2.2; stroke-dasharray: 1 1; stroke-dashoffset: var(--left, 1); transition: stroke-dashoffset .35s ease-out; }
   .pl-note { font: 20px/1 "Reenie Beanie", cursive; opacity: .55; margin-top: 8px; min-height: 20px; }
 
-  /* ---- opening: the drawing is revealed on a canvas (js/map/opening.js); lettering is written
-     letter by letter; stacks, the today note and controls settle in last. --d / --xd = start times ---- */
-  .tier-t0 { transition: none !important; } /* the base drawing is always fully on: no fade, so the swap below is instant */
-  html.op-drawing .tier-t0 { opacity: 0 !important; } /* the canvas stands in for it until the drawing is complete */
-  .opening-canvas { pointer-events: none; }
-  /* before the drawing starts everything waits hidden; html.op-play (added when it starts) runs the
-     animations, so their delays count from that moment — not from when the elements were created */
-  html.opening .lbl span { clip-path: inset(-40% 105% -40% -10%); }
-  html.opening .ps .pp-lead, html.opening .ps .ps-stop, html.opening .ps .ps-pile, html.opening .hint, html.opening .title-block { opacity: 0; }
-  html.op-play .lbl span { animation: write .11s linear calc(var(--d, 0s) + var(--i, 0) * 42ms) both; }
-  /* each stack: its pencil leader + ring first, then the pile is dropped onto the paper */
-  html.op-play .ps .pp-lead, html.op-play .ps .ps-stop { animation: settle .45s ease var(--xd, 0s) both; }
-  html.op-play .ps .ps-pile { animation: drop .6s cubic-bezier(.2,.7,.2,1) calc(var(--xd, 0s) + .18s) both; }
-  html.op-play .hint, html.op-play .title-block { animation: settle .9s ease var(--xd, 0s) both; }
-  @keyframes write { to { clip-path: inset(-40% -25% -40% -10%); } }
-  @keyframes drop { from { opacity: 0; translate: 0 -18px; scale: 1.06; } to { opacity: 1; translate: 0 0; scale: 1; } }
-  @keyframes settle { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
-  html.op-frozen *, html.op-frozen *::before { animation-play-state: paused !important; }
-
-  /* ---- last check-in: red pencil ring (looser = less exact) + a lettered note; constant screen size ---- */
-  .ci-icon { width: 0; height: 0; }
-  .ci { position: absolute; left: 0; top: 0; pointer-events: none; }
-  .ci-mark { position: absolute; left: 0; top: 0; overflow: visible; }
-  .ci-arrow, .ci-head { fill: none; stroke: var(--red); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .ci-arrow { stroke-width: 1.8; stroke-opacity: .9; transition: stroke-dashoffset .7s cubic-bezier(.4,.1,.3,1) .5s; }
-  .ci-head { stroke-width: 2; transition: stroke-dashoffset .25s ease 1.15s; }
-  .ci-text { position: absolute; display: flex; flex-direction: column; gap: 1px; line-height: 1; color: var(--red); white-space: nowrap;
-    transform: rotate(-3deg); opacity: 0; transition: opacity .5s ease; }
-  .ci-text.end { align-items: flex-end; text-align: right; }
-  .ci-k { font: 26px/0.9 "Reenie Beanie", cursive; -webkit-text-stroke: .02em currentColor; }
-  .ci-when { font: 19px "Reenie Beanie", cursive; opacity: .85; }
-  .ci-name { font: 13px "Architects Daughter", cursive; letter-spacing: .05em; margin-top: 2px; }
-  .ci-note { font: 19px "Reenie Beanie", cursive; color: var(--ink); white-space: normal; width: max-content; max-width: 220px; }
-  .ci-name:empty, .ci-note:empty { display: none; }
-  /* overview: just "I was here! · 5 days ago"; the place and the note join it once you lean in */
-  html:not(.zoomed) .ci-name, html:not(.zoomed) .ci-note { display: none; }
-  .ci.in .ci-arrow, .ci.in .ci-head { stroke-dashoffset: 0; }
-  .ci.in .ci-text { opacity: 1; }
-  .still .ci *, .still .ci { transition: none !important; }
-
   /* without JavaScript (and for crawlers that don't run it): the diary in words, over the bare paper */
   .nojs { position: fixed; inset: 0; z-index: 2000; overflow: auto; padding: 48px 24px; background: var(--paper); color: var(--ink);
     font: 18px/1.5 Georgia, serif; }
@@ -260,17 +171,61 @@
   .ui button:hover { background: #fff; }
   .ui button:focus-visible { outline: 2px solid #2b2d33; outline-offset: 2px; }
   .hint { left: 50%; bottom: 20px; transform: translateX(-50%) rotate(-1deg); font: 24px "Reenie Beanie", cursive; color: rgb(30 32 40 / .75); transition: opacity .6s; pointer-events: none; }
+  /* on the 3D map the land's south edge passes under the hint: a soft paper halo keeps it readable (the floating names have the same) */
+  .hint { text-shadow: 0 0 2px rgb(236 231 220 / .95), 0 0 6px rgb(236 231 220 / .9), 0 0 12px rgb(236 231 220 / .7); }
   .readout { left: 20px; bottom: 184px; font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: rgb(255 255 255 / .8); border: 1px solid rgb(0 0 0 / .12); border-radius: 8px; padding: 8px 10px; opacity: 0; transition: opacity .3s; }
   .readout.on { opacity: 1; }
-  /* zoomed in: a lettered note pointing at the lens seal — the way back out (placed by js/map/frame-controls.js) */
-  .back-note { right: 66px; bottom: 26px; font: 22px/1 "Reenie Beanie", cursive; color: var(--ink); opacity: 0; translate: 6px 0; pointer-events: none;
-    transform: rotate(-2deg); transition: opacity .4s ease .2s, translate .4s ease .2s; white-space: nowrap; }
-  html.zoomed .back-note { opacity: .75; translate: 0 0; }
-  @media (max-width: 600px) { .back-note { bottom: 22px; font-size: 19px; } }
   /* zoomed in, the trip (‹ ◆ Place ▾ ›) is the frame's top tablet: js/map/frame-controls.js (was the dark pill, trip-strip.js) */
   @media (max-width: 600px) { .hint { font-size: 20px; bottom: 70px; } }
 
-  #map { transform-origin: 50% 50%; }
+
+  /* ---- the 3D map (js/map3d/paper-map.js): a WebGL table + the floating names over it ---- */
+  #map { position: fixed; inset: 0; background: #b8b5af; transform-origin: 50% 50%; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #gl.over { cursor: pointer; }
+  #gl:active { cursor: grabbing; }
+  /* flying in (the overture's release scales #map up): the table's edges are feathered into the paper, the feather
+     melting away as it lands (--m3d-fe: 0 = hard edges) */
+  @property --m3d-fe { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+  #map.flying { --m3d-fe: 16%; animation: m3d-land var(--fly, 2.8s) cubic-bezier(.4,0,.2,1) both;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--m3d-fe), #000 calc(100% - var(--m3d-fe)), transparent), linear-gradient(to bottom, transparent, #000 var(--m3d-fe), #000 calc(100% - var(--m3d-fe)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--m3d-fe), #000 calc(100% - var(--m3d-fe)), transparent), linear-gradient(to bottom, transparent, #000 var(--m3d-fe), #000 calc(100% - var(--m3d-fe)), transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
+  #map.waiting { --m3d-fe: 16%; -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  @keyframes m3d-land { from { --m3d-fe: 16%; } to { --m3d-fe: 0%; } }
+  html.opening #gl { pointer-events: none; } /* the opening plays through; nothing skips it (as the flat map) */
+  /* the sheet's grain is for the story; over the 3D table it would swim (it is fixed to the screen): it lifts away as the map
+     flies in. The frame keeps its own copy. */
+  html.m3d-live .paper-layer { filter: opacity(0); transition: filter 1.6s ease .4s; } /* (paper.js sets the opacity inline) */
+  #names { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --halo: 1; --dur: .35s; font-family: "IM Fell English", Georgia, serif; }
+  .nl { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.1; will-change: transform; transform-origin: 0 50%; }
+  .nl > span { display: inline-block; position: relative; opacity: 0; transition: opacity var(--dur), transform var(--dur), filter var(--dur);
+        text-shadow: 0 0 2px rgba(243,234,206,calc(.95 * var(--halo))), 0 0 5px rgba(243,234,206,calc(.85 * var(--halo))), 0 0 9px rgba(243,234,206,calc(.6 * var(--halo))); }
+  .nl.on > span { opacity: var(--a, 1); }
+  /* the photo stacks (js/map3d/stacks.js): a hovered stack's place name darkens, the other names fade */
+  #names { --dimN: 1; }
+  #names.focusing .nl.on:not(.focus) > span { opacity: calc(var(--a, 1) * var(--dimN)); }
+  #names .nl.focus > span { color: #14110d; -webkit-text-stroke: .4px currentColor; opacity: 1;
+        text-shadow: 0 0 2px rgba(243,234,206,1), 0 0 6px rgba(243,234,206,1), 0 0 12px rgba(243,234,206,.9); }
+  /* the print flying between the land and the close-up */
+  .fly { position: fixed; left: 0; top: 0; z-index: 950; background: #fbf9f4; transform-origin: 50% 50%; pointer-events: none; will-change: transform; }
+  .fly img { position: absolute; display: block; filter: contrast(.95) saturate(.9) sepia(.08); }
+  #names.a-rise .nl > span { transform: translateY(7px); }
+  #names.a-blur .nl > span { filter: blur(5px); }
+  #names.a-grow .nl > span { transform: scale(.82); transform-origin: 0 50%; }
+  #names .nl.on > span { transform: none; filter: none; }
+  #names.dots .nl.pt:not(.tag) > span::before { content: ""; position: absolute; left: -7px; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 1.5px rgba(243,234,206,calc(.9 * var(--halo))); }
+  #names.dots .nl.pt[data-side=l] > span::before { left: calc(100% + 7px); }
+  #names.dots .nl.pt[data-side=b] > span::before { left: 50%; top: -4px; }
+  #names.dots .nl.pt[data-side=t] > span::before { left: 50%; top: calc(100% + 4px); }
+  .nl.it { font-style: italic; }
+  .nl.tag { transform-origin: 50% 100%; }
+  .nl.tag > span { background: #f7f1df; padding: 2px 6px 3px; border: 1px solid rgba(70,58,44,.32); border-radius: 2px; box-shadow: 0 2px 5px rgba(40,30,20,.2); text-shadow: none; }
+  /* the notes settle in as the map draws, like the flat map's opening (--xd = start time) */
+  html.opening .hint, html.opening .title-block { opacity: 0; }
+  html.op-play .hint, html.op-play .title-block { animation: settle .9s ease var(--xd, 0s) both; }
+  @keyframes settle { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 </style>
 </head>
 <body class="paper">
@@ -309,11 +264,8 @@
     <div class="pl-note" id="pl-note"></div>
   </div>
 </div>
-<div id="map" aria-label="Hand-drawn map of Afghanistan. Scroll or pinch to zoom, drag to move." role="application"></div>
-<div class="ui hint" id="hint">click, scroll or pinch to lean in — the map reveals more</div>
-<div class="ui back-note" aria-hidden="true">double-tap for the whole map →</div>
-<div class="lens" id="lens" aria-hidden="true"><svg width="80" height="80" viewBox="-40 -40 80 80"></svg><span class="lens-tip">click to look closer</span></div>
-<div class="ui readout" id="readout" aria-live="polite"></div>
+<div id="map" aria-label="A paper relief map of Afghanistan. Drag to move, scroll to lean in, click a stack of photos." role="application"><canvas id="gl"></canvas><div id="names" aria-hidden="true"></div></div>
+<div class="ui hint" id="hint">drag to wander, scroll to lean in — click a stack of photos</div>
 <!-- the frame controls (music, view, today, the trip) are built by js/map/frame-controls.js -->
 <!-- background music (js/music.js): the YouTube player lives in .pwrap (hidden: the user's pick); its switch = the ♪ seal -->
 <div class="music" id="music" hidden>
@@ -329,7 +281,6 @@
   <svg class="tb-rule heavy" width="360" height="10" aria-hidden="true"></svg>
 </header>
 
-<script src="./vendor/leaflet-1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
-<script type="module" src="./js/site.js"></script>
+<script type="module" src="./js/site-3d.js"></script>
 </body>
 </html>

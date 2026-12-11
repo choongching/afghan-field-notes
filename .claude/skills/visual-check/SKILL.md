@@ -24,14 +24,14 @@ failing, fall back to headless for whatever headless can show.
 
 ```bash
 L=.claude/skills/visual-check/scripts/live.mjs
-SHOT=/tmp/a.png node $L "index.html?still=1" 8000                     # whole map
-SHOT=/tmp/b.png DPR=2 node $L "index.html?f=3&at=1120,570&still=1" 8000 # 3× retina
-SHOT=/tmp/c.png node $L "index.html?t=2.6&still=1" 8000                # opening held at 2.6 s
-SHOT=/tmp/d.png SIZE=1920x1080 node $L "index.html?still=1" 8000       # another viewport
-node $L "index.html" 3000 "document.documentElement.className"         # just evaluate (prints errors too)
+SHOT=/tmp/a.png node $L "flat.html?still=1" 8000                     # whole map
+SHOT=/tmp/b.png DPR=2 node $L "flat.html?f=3&at=1120,570&still=1" 8000 # 3× retina
+SHOT=/tmp/c.png node $L "flat.html?t=2.6&still=1" 8000                # opening held at 2.6 s
+SHOT=/tmp/d.png SIZE=1920x1080 node $L "flat.html?still=1" 8000       # another viewport
+node $L "flat.html" 3000 "document.documentElement.className"         # just evaluate (prints errors too)
 S=.claude/skills/visual-check/scripts/shot.sh
-$S "index.html" /tmp/map.png                              # whole map (1×)
-$S "index.html?f=3&at=1500,300" /tmp/wakhan.png           # 3× at map px (1500,300)
+$S "flat.html" /tmp/map.png                              # whole map (1×)
+$S "flat.html?f=3&at=1500,300" /tmp/wakhan.png           # 3× at map px (1500,300)
 $S "spike/map-lab.html" /tmp/lab.png 1500x860 2 1000,700,400,900      # 2× detail crop W,H,X,Y
 $S "spike/wall.html?intro=0" /tmp/wall.png                           # archived photo wall
 ```
@@ -47,12 +47,13 @@ the today slip opens with `document.querySelector('.fc-sealbox .fc-seal').click(
 ## End-to-end test (`scripts/e2e.mjs`)
 Real mouse/key input over DevTools; PASS/FAIL per check, exit 1 on any failure. **Strict**: every failed request fails
 the run (only the check-in feed `latest.json` may 404) — blank map tiles are never requested any more.
+It drives the **flat map** (`flat.html`, the default BASE); the 3D front page (`index.html`) has `walk-3d.mjs` / `perf-3d.mjs` below.
 ```bash
 E=.claude/skills/visual-check/scripts
 python3 $E/serve.py "$PWD" 5178 &                          # NOT python -m http.server (see below)
-BASE=http://127.0.0.1:5178/ node $E/e2e.mjs map            # 28 checks: opening, finished sheet + frame controls, zoom area, zoom, photos, trip tablet, lightbox row
-BASE=http://127.0.0.1:5178/ node $E/e2e.mjs overture       # 28: intro, Skip appears, title rubbed out, Skip → hand-off, + map
-BASE=http://127.0.0.1:5178/ node $E/e2e.mjs full           # 15: whole story untouched (~85 s): hand-off on its own
+BASE=http://127.0.0.1:5178/flat.html node $E/e2e.mjs map            # 28 checks: opening, finished sheet + frame controls, zoom area, zoom, photos, trip tablet, lightbox row
+BASE=http://127.0.0.1:5178/flat.html node $E/e2e.mjs overture       # 28: intro, Skip appears, title rubbed out, Skip → hand-off, + map
+BASE=http://127.0.0.1:5178/flat.html node $E/e2e.mjs full           # 15: whole story untouched (~85 s): hand-off on its own
 DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path; SHOTS=<scratchpad> saves screenshots
 ```
 - **Use `serve.py`** (deep accept queue). `python3 -m http.server` queues 5 connections and resets the rest when the 3×
@@ -72,8 +73,8 @@ DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path;
 ## Background music (`scripts/music-check.mjs`)
 ```bash
 M=.claude/skills/visual-check/scripts/music-check.mjs
-node $M "http://localhost:5173/index.html" 1 20                          # real click on Skip → music fades in by itself
-CLICKMUSIC=1 node $M "http://localhost:5173/index.html?nooverture" 0 12  # nobody clicked → "play music?" → real click on the ♪ seal (.fc-music)
+node $M "http://localhost:5173/flat.html" 1 20                          # real click on Skip → music fades in by itself
+CLICKMUSIC=1 node $M "http://localhost:5173/flat.html?nooverture" 0 12  # nobody clicked → "play music?" → real click on the ♪ seal (.fc-music)
 ```
 Expect `yt: 1` (playing), `at` moving, `vol` rising to 35. Gotchas:
 - **YouTube error 150 in headless** = the headless user agent and/or a `127.0.0.1` origin, not the video: the script
@@ -109,9 +110,9 @@ Baseline 2026-12-05 (perf/load, slow 4G, local server = no compression): map-onl
 for t0); overture visitors: story plays 5.91 s, map drawing 0.77 s after Skip; reduced motion: map shown 3.98 s, 2.0 MB
 (6.70 s / 2.8 MB before: overture preloads + outline plate carry `media="(prefers-reduced-motion: no-preference)"`).
 Photos: top print of each pile first, the rest after the plates (relief plate lands 1.46 s into the drawing, wanted 1.6).
-Every module site.js imports needs a modulepreload in index.html — a missing one is found seconds late on slow 4G.
+Every module site.js imports needs a modulepreload in flat.html (site-3d.js: in index.html) — a missing one is found seconds late on slow 4G.
 
-## The 3D page (3d.html)
+## The 3D page (index.html, the front page; the flat map = flat.html)
 Needs the real GPU (no WebGL 2 → it jumps to the flat map), so `perf.mjs` can't measure it: use `scripts/perf-3d.mjs`
 (GPU on; load marks, failed requests, rAF gaps = hitches in the story, fps) and `scripts/walk-3d.mjs` (real input through
 hover/open/Esc/zoom/drag/resize; frames drawn per stage + screenshots; repeat with `?eager` and diff). `live.mjs` stills: `GPU=1`.

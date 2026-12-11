@@ -1,4 +1,4 @@
-// node walk-3d.mjs <url> [shotPrefix] → a walk through 3d.html with real input (opening, rest, hover a stack, leave, click it
+// node walk-3d.mjs <url> [shotPrefix] → a walk through index.html (the 3D front page) with real input (opening, rest, hover a stack, leave, click it
 //   open, Esc, wheel in, drag, Esc home, resize): per stage the frames drawn per second early (first 0.6 s) and late (last
 //   1 s), and a screenshot at each stage end. Moving = ~60 draws/s; at rest = ~1/s (the engine skips unchanged frames).
 //   Run it again with ?eager and compare the screenshots (only names mid-fade and the Kabul clock may differ).

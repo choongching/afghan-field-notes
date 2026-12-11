@@ -1,4 +1,4 @@
-// The site with the 3D map (3d.html): the same story as index.html, with the paper relief of js/map3d/paper-map.js
+// The site with the 3D map (index.html, the front page): the same story as the flat map (flat.html), with the paper relief of js/map3d/paper-map.js
 // (tuned on spike/paper-afghanistan.html) where the flat Leaflet sheet was.
 //   preloader / overture (handwritten title + journal, Skip) → the map flies in and plays its own opening
 //   (the camera dollies into the north-east while the land rises, rivers, pencil mountains, names, then the stacks
@@ -18,8 +18,8 @@ import { mountMusic } from './music.js';
 
 // No WebGL 2 (an old machine, a blocked or missing GPU) or the 3D map fails to start: the flat sketch map instead, with
 // the same flags (the user's call, 2026-12-11). Checked first, so the story never starts here and then jumps.
-// When 3d.html becomes the front page, FLAT_PAGE points at the flat map's new name.
-const FLAT_PAGE = './index.html';
+// The flat map lives at flat.html since the 3D map became the front page (2026-12-11).
+const FLAT_PAGE = './flat.html';
 const toFlat = (why) => { console.warn(`3D map unavailable (${why}): the flat map instead`); location.replace(FLAT_PAGE + location.search + location.hash); return new Promise(() => {}); };
 const canGL = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; } })();
 if (!canGL) await toFlat('no WebGL 2');

@@ -1,15 +1,15 @@
 # Field Notes — Afghanistan photo diary
 
-**The site is one page: `index.html` — the hand-drawn sketch map of Afghanistan.** Real geography drawn as a traveller's
-pencil sketch inside a printed frame, photo piles pinned to places, a handwritten overture before it, background music,
-and a two-state zoom. Serve with `python3 -m http.server 5173` from the repo root; `npm run dev` (:5174) adds the upload
+**The site is one page: `index.html` — the 3D paper map of Afghanistan** (since 2026-12-11; the hand-drawn flat sketch
+map it grew from is `flat.html`, which the 3D page hands over to without WebGL 2). A printed frame, photo stacks pinned to
+places, a handwritten overture before it, background music. Serve with `python3 -m http.server 5173` from the repo root; `npm run dev` (:5174) adds the upload
 and check-in APIs.
 
 ## Where things live
 | Area | Start here |
 |---|---|
-| Page logic | `index.html` (markup + CSS) + `js/site.js` (everything is mounted from here) |
-| 3D map (branch `feature/3d-site`) | `3d.html` + `js/site-3d.js`: the same overture, frame, seals, music and lightbox around `js/map3d/paper-map.js` (the Paper Terrain–style slab, tuned on `spike/paper-afghanistan.html`, which imports the same engine); photo stacks = `js/map3d/stacks.js` ("B · Pop-up" + map pins, picked on `spike/photo-stacks-3d.html`) |
+| Page logic (front page, 3D) | `index.html` + `js/site-3d.js`: the same overture, frame, seals, music and lightbox around `js/map3d/paper-map.js` (the Paper Terrain–style slab, tuned on `spike/paper-afghanistan.html`, which imports the same engine); photo stacks = `js/map3d/stacks.js` ("B · Pop-up" + map pins, picked on `spike/photo-stacks-3d.html`) |
+| Flat map (fallback) | `flat.html` (markup + CSS) + `js/site.js` (everything is mounted from here); spikes that embed the live map load `../flat.html` |
 | Map drawing | `js/map/sketch-map.js` + `pencil.js`, `geo.js`, `terrain.js`, `relief.js`, `wakhan.js`, `tiers.js` |
 | On the map | `js/map/`: `opening.js`, `photos.js`, `frame-controls.js`, `home-view.js`, `deco-frame.js`, `almanac.js`, `soft-focus.js`, `paper.js` |
 | Overture | `js/overture.js` (+ `scribble.js`, `journal-camera.js`, `ink-drop.js`, `overture-peek.js`, `overture-tune.js`), `css/overture.css` |
@@ -30,9 +30,9 @@ and check-in APIs.
   hand, unwritten on exit, never faded). Only the sketched **Skip** button skips it. Then the map flies in and draws
   itself: outline, rivers, relief → names → notes → photo piles last in trip order. Reduced motion, Data Saver, `?f=`,
   `?still`, `?nooverture` get the old preloader instead.
-- **Zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
+- **The flat map's zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
   (1.86× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).
-- **The 3D map (`3d.html`) zooms its own way** (the user, 2026-12-11): smooth wheel/pinch between home (camera 9.8) and
+- **The 3D map (`index.html`) zooms its own way** (the user, 2026-12-11): smooth wheel/pinch between home (camera 9.8) and
   closest 4.3, never out past home; double click on the land = closer there; Esc and the lens seal = back to home (also from
   a view dragged or turned away); the middle of the view stays over the land. It keeps the overture's fly-in (feathered
   edges) with the paper grain lifted off the 3D table. No WebGL 2 → the flat map (`FLAT_PAGE` in `js/site-3d.js`).
