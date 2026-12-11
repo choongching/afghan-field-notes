@@ -330,7 +330,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
       if (b) {
         out.push([b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3]);
         v3.set(st.px, heightAt(st.px, st.pz), st.pz).project(camera);
-        if (v3.z < 1) st.cap = { x: ((v3.x + 1) / 2) * canvas.clientWidth, y: Math.max(b[3], ((1 - v3.y) / 2) * H + 6) + 1, sides: ['b', 'bl', 'br'] }; // under the pile, else nudged left / right
+        if (v3.z < 1) st.cap = { x: ((v3.x + 1) / 2) * canvas.clientWidth, y: Math.max(b[3], ((1 - v3.y) / 2) * H + 6) + 1, sides: ['b', 'bl', 'br', 'bL', 'bR', 'T'], top: b[1] - 3 }; // under the pile, else nudged left / right, else just clear of it (a neighbour's pile below), else above it
       }
     }
     rects = out;

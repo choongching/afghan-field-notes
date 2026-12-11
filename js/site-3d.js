@@ -119,7 +119,7 @@ function keepOut() {
   keptAt = now;
   const W = innerWidth, H = innerHeight, b = parseFloat(getComputedStyle(html).getPropertyValue('--df-i')) || 0;
   keepRects = [[-1e4, -1e4, W + 1e4, b], [-1e4, H - b, W + 1e4, H + 1e4], [-1e4, -1e4, b, H + 1e4], [W - b, -1e4, W + 1e4, H + 1e4]];
-  for (const el of document.querySelectorAll('.title-block, #hint, .fc-seal, .fc-seal-line, .fc-top, .back-note')) {
+  for (const el of document.querySelectorAll('.title-block, #hint, .fc-seal, .fc-seal-line, .fc-top')) {
     if (getComputedStyle(el).opacity < 0.05) continue;
     const r = el.getBoundingClientRect();
     if (r.width && r.height) keepRects.push([r.left - 6, r.top - 4, r.right + 6, r.bottom + 4]);
@@ -132,7 +132,7 @@ window.__paper = pm; // for testing
 stacks = await mountStacks(pm, { lightbox, base: './', arriving: withOpening, reduced });
 window.__stacks = stacks;
 
-pm.on('zoomed', (e) => html.classList.toggle('zoomed', e.zoomed)); // the title block and hint step aside, the back note shows
+pm.on('zoomed', (e) => html.classList.toggle('zoomed', e.zoomed)); // the title block and hint step aside (no note on the 3D map: the user removed it, 2026-12-11)
 pm.on('photostop', (e) => html.classList.toggle('at-stop', !!e.layer));
 
 // the frame controls: the same seals, wired to the 3D view (lens = lean in ↔ home), the trip = the stacks

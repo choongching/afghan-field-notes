@@ -1079,10 +1079,11 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
         // where the name may sit: a town's name tries its right, then (P.nNudge) its left, below and above, before giving way
         let sides = tag ? [['c', -bw / 2, -bh - 2]] : !n.point ? [['c', -bw / 2, -bh / 2]] : (P.nNudge ? [['r', 7, -bh / 2], ['l', -bw - 7, -bh / 2], ['b', -bw / 2, 4], ['t', -bw / 2, -bh - 4]] : [['r', 7, -bh / 2]]);
         sides = sides.map((q) => [...q, sx, sy]);
-        if (an) { // an.sides: a string of single sides ('blr') or a list (['b', 'bl', 'br']: below, below shifted left / right)
-          const all = [['r', 7, -bh / 2], ['l', -bw - 7, -bh / 2], ['b', -bw / 2, 4], ['t', -bw / 2, -bh - 4], ['bl', -bw + 4, 4], ['br', -4, 4]];
+        if (an) { // an.sides: a string of single sides ('blr') or a list (['b', 'bl', 'br', 'bL', 'bR']: below; shifted left / right; clear of it)
+          const all = [['r', 7, -bh / 2], ['l', -bw - 7, -bh / 2], ['b', -bw / 2, 4], ['t', -bw / 2, -bh - 4], ['bl', -bw + 4, 4], ['br', -4, 4], ['bL', -bw - 10, 4], ['bR', 10, 4]];
           const want = Array.isArray(an.sides) ? an.sides : [...(an.sides || 'b')];
-          sides = want.map((c) => all.find((q) => q[0] === c)).filter(Boolean).map((q) => [...q, an.x, an.y]).concat(sides);
+          // 'T' = above the thing it captions (an.top = its top edge): the last resort when everything below is taken
+          sides = want.map((c) => (c === 'T' ? ['t', -bw / 2, -bh - 4, an.x, an.top ?? an.y] : all.find((q) => q[0] === c)?.concat([an.x, an.y]))).filter(Boolean).concat(sides);
         }
         show = false;
         for (const [side, ox, oy, ax, ay] of sides) {
