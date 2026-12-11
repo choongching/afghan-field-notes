@@ -4,12 +4,12 @@
 // once as seen from home, and only hover and a click move it (the user: stacks "shifting themselves" with the camera is weird).
 //   hover  — the layers part and stand, the pile lifts; after a moment the focus pulls to it (sharp, its name darkens,
 //            the other stacks and names step back, a lamp on it)
-//   click  — straight to the close-up: the top print flies off the pile into the site's lightbox while the camera glides
+//   click  — held (glide in to the closest, the stack lifted and lit); a second click — the close-up: the top print flies off the pile into the site's lightbox while the camera glides
 //            to the place behind it; closing flies the print you were looking at back onto the pile
-//   Esc / a click on the land — back to home
+//   a click elsewhere — the held stack drops back (the view stays) · Esc, the lens, a double click off the land — home
 // The opening: the stacks pop up as a trail out of Kabul (the user, 2026-12-11): each waits by its distance from Kabul,
 // so the wave runs north to the Wakhan and ends at Sarhad-e Broghil, when the map's own opening reaches them.
-// mountStacks(pm, { lightbox, base, settings, arriving }) → { stops, map, escOk, dblOk, rects, open, gather, openStack }
+// mountStacks(pm, { lightbox, base, settings, arriving }) → { stops, map, escOk, dblOk, rects, open, gather, holdStack, openStack }
 //   pm = createPaperMap's API (made with settings { stacks: 0 }: its own flat piles off); lightbox = createLightbox()
 // Knobs: STACK_DEFAULTS (the user's pasted settings; the spike has the other options and every knob).
 import { createMarkers } from './stop-marker.js';
@@ -162,12 +162,16 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
   }
   const pileOrder = (st) => { const n = st.prints.length, out = []; for (let j = 0; j < n; j++) out.push((st.top + j) % n); return out; };
 
-  // ---------- open (straight to the close-up) · gather ----------
+  // ---------- hold (a first click: the camera glides in to the closest, the stack lifts and stays lit) · the gallery
+  // (a second click on the held stack) · gather. The user, 2026-12-11: the straight-to-gallery click felt rushed.
   let open = null;
   const emitStop = (st) => pm.map.fire('photostop', { layer: st ? STOPS[st.i] : null });
-  function openStack(st) {
+  function holdStack(st) {
     if (open !== st) { open = st; emitStop(st); }
-    if (K.camMove === 'glide') { pm.setLookY(null); Object.assign(tgt, { lx: st.fx, lz: st.fz, dist: Math.min(tgt.dist, 7) }); }
+    if (K.camMove === 'glide') { pm.setLookY(null); Object.assign(tgt, { lx: st.fx, lz: st.fz, dist: pm.P.zoomNear ?? 4.3 }); }
+  }
+  function openStack(st) { // the gallery (the lightbox)
+    if (open !== st) holdStack(st);
     closeUp(st, st.top);
   }
   function gather(home = true) {
@@ -244,18 +248,17 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
   canvas.addEventListener('pointermove', (e) => {
     if (down) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down.moved = true; return; }
     const h = pick(e); if (h !== hover) hoverAt = performance.now(); hover = h;
-    for (const s of STACKS) s.hvT = s === hover ? 1 : 0;
     canvas.classList.toggle('over', !!h);
   });
-  canvas.addEventListener('pointerleave', () => { hover = null; for (const s of STACKS) s.hvT = 0; canvas.classList.remove('over'); });
+  canvas.addEventListener('pointerleave', () => { hover = null; canvas.classList.remove('over'); });
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, moved: false }; });
   canvas.addEventListener('pointerup', (e) => {
     const d = down; down = null; if (!d || d.moved || e.button !== 0) return;
     const st = pick(e);
-    if (!st) { if (open) gather(); return; }
-    openStack(st);
+    if (!st) { if (open) gather(false); return; } // elsewhere: the held stack drops back, the view stays
+    if (open === st) openStack(st); else holdStack(st);
   });
-  canvas.addEventListener('dblclick', (e) => { if (open && !pick(e)) gather(); }); // (with nothing open the engine zooms in there)
+  // (a double click: on the land the engine comes closer there, off the land it goes back to home)
   addEventListener('keydown', (e) => {
     if (lightbox.open || e.key !== 'Escape' || !open) return;
     if (document.querySelector('.fc-slip-w.list.open')) return; // the frame's stop list closes first
@@ -263,7 +266,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
   });
 
   // ---------- the trip (the frame's top tablet): one stop per stack, in photos.json order ----------
-  const STOPS = STACKS.map((st) => ({ s: st.s, centre: () => st.i, deal: () => { if (pm.intro) pm.intro.cam = false; openStack(st); } }));
+  const STOPS = STACKS.map((st) => ({ s: st.s, centre: () => st.i, deal: () => { if (pm.intro) pm.intro.cam = false; holdStack(st); } }));
   const map = { ...pm.map, // the engine's map, with the stops where these stacks stand
     latLngToContainerPoint(i) { const st = STACKS[i]; if (!st) return { x: -1e4, y: -1e4, distanceTo: () => Infinity }; v3.set(st.fx, st.base, st.fz).project(camera);
       const x = ((v3.x + 1) / 2) * canvas.clientWidth, y = ((1 - v3.y) / 2) * canvas.clientHeight; return { x, y, distanceTo: (q) => Math.hypot(q.x - x, q.y - y) }; } };
@@ -302,7 +305,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     const dt = clamp((now - last) / 1000, 0, 0.05); last = now;
     if (waiting) { if (pm.intro) { seenIntro = true; if (pm.intro.stacked) { waiting = false; arrive(); } } else if (seenIntro) { waiting = false; arrive(); } }
     // focus: the stack under the mouse (after a moment) — sharp, its name dark, the rest step back
-    const fs = lb ? null : hover && K.focusFollow && now - hoverAt > K.focusDelay ? hover : null;
+    const fs = lb ? null : (hover && K.focusFollow && now - hoverAt > K.focusDelay ? hover : null) || open;
     [focusK, focusV] = spring(focusK, focusV, fs ? 1 : 0, dt, 420, 1);
     if (fs) focusSt = fs;
     const fo = clamp01(focusK);
@@ -315,6 +318,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     if (!fs && fo < 0.001) focusSt = null;
     const out = [], H = canvas.clientHeight, follow = 1 - Math.exp(-22 * dt);
     for (const st of STACKS) {
+      st.hvT = st === hover || st === open ? 1 : 0; // hovered, or held
       [st.hv, st.hvV] = spring(st.hv, st.hvV, st.hvT, dt, st.hvT > st.hv ? K.rise : K.fall, st.hvT > st.hv ? 1 : K.bounce);
       if (st.enAt && now >= st.enAt) { st.enT = 1; st.enAt = 0; }
       [st.en, st.enV] = spring(st.en, st.enV, st.enT, dt, K.popTime, 0.5);
@@ -352,7 +356,7 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
   });
 
   return {
-    STACKS, stops: STOPS, map, K, arrive, openStack, gather, get open() { return open; },
+    STACKS, stops: STOPS, map, K, arrive, holdStack, openStack, gather, get open() { return open; },
     rects: () => rects,
     escOk: () => !open && !lightbox.open, // the engine's own Esc (back to home) waits while a stack is open
     dblOk: (e) => !open && !lightbox.open && !pick(e),

@@ -969,7 +969,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     tgt.dist = clamp(tgt.dist * P.dblZoom, P.zoomNear, P.zoomFar);
     return true;
   }
-  canvas.addEventListener('dblclick', (e) => { if (pick(e) || !dblOk(e)) return; zoomAt(e.clientX, e.clientY); });
+  canvas.addEventListener('dblclick', (e) => { if (pick(e) || !dblOk(e)) return; if (!zoomAt(e.clientX, e.clientY)) home(); }); // off the land: back to home (the user, 2026-12-11)
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && escOk()) stepBack(); }, true); // escOk: the page's own layers (lightbox, lists) take Esc first
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();

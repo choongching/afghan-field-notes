@@ -1,5 +1,5 @@
 // node walk-3d.mjs <url> [shotPrefix] → a walk through index.html (the 3D front page) with real input (opening, rest, hover a stack, leave, click it
-//   open, Esc, wheel in, drag, Esc home, resize): per stage the frames drawn per second early (first 0.6 s) and late (last
+//   (held: glide in + lift), click it again (the gallery), Esc, wheel in, drag, Esc home, resize): per stage the frames drawn per second early (first 0.6 s) and late (last
 //   1 s), and a screenshot at each stage end. Moving = ~60 draws/s; at rest = ~1/s (the engine skips unchanged frames).
 //   Run it again with ?eager and compare the screenshots (only names mid-fade and the Kabul clock may differ).
 import { spawn } from 'node:child_process';
@@ -34,11 +34,19 @@ const at = await ev(`(() => { const r = window.__stacks.rects(); const b = r.fin
 await stage('hover', async () => { await mouse('mouseMoved', at[0] - 40, at[1] + 60); await sleep(40); await mouse('mouseMoved', at[0], at[1]); });
 await stage('leave', async () => { await mouse('mouseMoved', 1300, 700); });
 await stage('click-stack', async () => { await mouse('mouseMoved', at[0], at[1]); await sleep(300); await mouse('mousePressed', at[0], at[1], { button: 'left', buttons: 1, clickCount: 1 }); await mouse('mouseReleased', at[0], at[1], { button: 'left', clickCount: 1 }); }, 3200);
+// the held stack (glided in, lifted): a second click on it opens the gallery
+const click = async ([x, y]) => { await mouse('mouseMoved', x, y); await sleep(300); await mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }); await mouse('mouseReleased', x, y, { button: 'left', clickCount: 1 }); };
+console.log('held:', await ev('window.__stacks.open?.s.place ?? null'), '· gallery:', await ev('!!document.querySelector(".pp-lightbox:not([hidden])")'));
+const at2 = await ev(`(() => { const st = window.__stacks.open; const i = window.__stacks.STACKS.indexOf(st); const p = window.__stacks.map.latLngToContainerPoint(i); return [Math.round(p.x), Math.round(p.y - 40)]; })()`);
+await stage('click-held', () => click(at2), 2500);
+console.log('gallery after the 2nd click:', await ev('!!document.querySelector(".pp-lightbox:not([hidden])")'));
 const key = async (k, code) => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: 27 }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: 27 }); };
 await stage('esc', async () => { await key('Escape', 'Escape'); await sleep(400); if (await ev('!!document.querySelector(".pp-lightbox:not([hidden])")')) await key('Escape', 'Escape'); }, 3000);
 await stage('wheel-in', async () => { await mouse('mouseMoved', 760, 430); for (let i = 0; i < 6; i++) { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 760, y: 430, deltaX: 0, deltaY: -120 }); await sleep(30); } }, 3000);
 await stage('drag', async () => { await mouse('mousePressed', 700, 500, { button: 'left', buttons: 1, clickCount: 1 }); for (let i = 1; i <= 15; i++) { await mouse('mouseMoved', 700 + i * 14, 500 + i * 4, { buttons: 1 }); await sleep(30); } await mouse('mouseReleased', 910, 560, { button: 'left', clickCount: 1 }); await mouse('mouseMoved', 1300, 760); }, 3000);
 await stage('esc-home', async () => { await key('Escape', 'Escape'); }, 3200);
+await stage('dbl-off-land', async () => { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 760, y: 430, deltaX: 0, deltaY: -600 }); await sleep(1500); for (const n of [1, 2]) { await mouse('mousePressed', 1400, 700, { button: 'left', buttons: 1, clickCount: n }); await mouse('mouseReleased', 1400, 700, { button: 'left', clickCount: n }); } }, 2500);
+console.log('dist after the double click off the land:', await ev('window.__paper.tgt.dist.toFixed(2)'));
 await stage('resize', async () => { await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 760, deviceScaleFactor: 1, mobile: false }); }, 2000);
 const rec = await ev('window.__rec');
 const rate = (a, b) => { const r = rec.filter((x) => x[0] >= a && x[0] <= b); if (r.length < 2) return null; const f = r[0], l = r.at(-1); const s = (l[0] - f[0]) / 1000; return [Math.round((l[1] - f[1]) / s), Math.round((l[2] - f[2]) / s)]; };

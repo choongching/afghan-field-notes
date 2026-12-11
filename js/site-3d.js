@@ -2,7 +2,7 @@
 // (tuned on spike/paper-afghanistan.html) where the flat Leaflet sheet was.
 //   preloader / overture (handwritten title + journal, Skip) → the map flies in and plays its own opening
 //   (the camera dollies into the north-east while the land rises, rivers, pencil mountains, names, then the stacks
-//   pop up in trip order: js/map3d/stacks.js) → the frame closes in, the seals settle, the music is cued.
+//   pop up as a trail out of Kabul: js/map3d/stacks.js) → the frame closes in, the seals settle, the music is cued.
 // The paper grain lies over the story and lifts away as the map flies in (over a moving 3D table it would swim).
 // Flags as the site: ?nooverture · ?still (no motion) · ?nomusic · ?noframe · ?ot= · ?tune · ?paper
 // · ?eager (draw every frame, even at rest: to tell a drawing bug from the engine's at-rest skipping)
@@ -158,7 +158,7 @@ pm.on('photostop', (e) => html.classList.toggle('at-stop', !!e.layer));
 
 // the frame controls: the same seals, wired to the 3D view (lens = lean in ↔ home), the trip = the stacks
 const controlDeps = {
-  map: stacks.map, stacks: stacks.stops, frame: border, view: () => pm.view(), almanac: (host) => mountAlmanac(host),
+  map: stacks.map, stacks: stacks.stops, frame: border, view: () => (stacks?.open ? stacks.gather() : pm.view()), // the lens: a held stack drops back and the map goes home almanac: (host) => mountAlmanac(host),
   music: music ? { el: document.getElementById('music'), toggle: () => music.toggle() } : null,
 };
 let controls = null;
