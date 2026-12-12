@@ -170,12 +170,14 @@ export function createPageAsk(page, settings = {}) {
       const over = waiting && k >= 0.6 && (btn.matches(':hover') || btn.matches(':focus-visible'));
       const drawn = S.mark === 'drawn' && k >= 1;
       const want = pressed || over || drawn ? 1 : 0;
-      const nl = want > loop ? Math.min(1, loop + dt / (drawn && !over && !pressed ? 0.6 : 0.35)) : Math.max(0, loop - dt / 0.25);
+      // (only toward the target: once there it stays — it used to step back from 1 every other frame, and the loop and its
+      // hatching flickered as they were rubbed out a little and drawn again, several times a second; 2026-12-12)
+      const nl = want > loop ? Math.min(1, loop + dt / (drawn && !over && !pressed ? 0.6 : 0.35)) : want < loop ? Math.max(0, loop - dt / 0.25) : loop;
       if (nl !== loop) { loop = nl; changed = true; }
       // the hatching ('hatch': on hover · 'drawn': light once the loop is round it, darker on hover)
       const hatchOn = S.mark !== 'loop' && (over || pressed || (drawn && loop > 0.9)); // (not 1: at rest the page draws few frames)
       const hkT = hatchOn ? 1 : 0, haT = over || pressed ? S.hatch : S.mark === 'drawn' ? S.hatch * S.hatchRest : S.hatch;
-      const nhk = hkT > hk ? Math.min(1, hk + dt / 0.45) : Math.max(0, hk - dt / 0.3), nha = ha + (haT - ha) * Math.min(1, dt / 0.12);
+      const nhk = hkT > hk ? Math.min(1, hk + dt / 0.45) : hkT < hk ? Math.max(0, hk - dt / 0.3) : hk, nha = ha + (haT - ha) * Math.min(1, dt / 0.12);
       if (nhk !== hk || Math.abs(nha - ha) > 1e-3) { hk = nhk; ha = nha; changed = true; }
       if (pressed && closing > 0) { closing -= dt; if (closing <= 0) press?.(); }
       btn.hidden = !(waiting && k >= 0.6 && !pressed);
