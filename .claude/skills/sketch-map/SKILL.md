@@ -49,7 +49,16 @@ Files and engine API: `references/files.md` → *The 3D map*. Tune on `spike/pap
   2026-12-12: "remove the 'Skip' action"; `mountSkip` is gone from `index.html` / `site-3d.js`): the story plays and the
   letter waits for "continue". `flight.skip()` (a quick landing: the clock 4× in the air, 1.8× down) stays for tests
   (`walk-3d.mjs SKIP=1`). The frame, seals, title lettering and music come in at `flight.mapStart` (the land rising).
-- **In progress (2026-12-12, no pick yet): the title and the letter in one sky.** The title's paper page with the sky
+- **The opening is the Preface** (the default since 2026-12-12; the user's pick B · crane straight down, tuned, on
+  `spike/preface.html` = `PREFACE_DEFAULTS` in `js/map3d/preface.js`): its own renderer on `canvas#preface` (z 1005, over
+  the paper grain; its "continue" `.fp-hit` above it, `html.preface`) in the overture's place — the title written in the
+  sky and left hanging, the crane down through the bank to the letter, open → "continue" → fold → down into its sea of
+  cloud. The map is built once the letter is open (`prefaceAt('openEnd')`); at `downEnd + PREFACE_HANDOVER` the map's
+  flight starts with no letter, already on its way down (`flight.start({ inCloud: PREFACE_IN_CLOUD })`, seated on its 2nd
+  frame by the top of the clouds) and the Preface's canvas fades out over it (.8 s), then is disposed. The colours of the two
+  whiteouts match within a few levels: re-check that seam after any colour/grade change on either side. `?nopreface`,
+  `?sky=`, `?entry=`, `?journal` = the old overture path below (the spikes opening-sky / letter-entry rely on it).
+- **(Superseded by the Preface, 2026-12-12) the title and the letter in one sky.** The title's paper page with the sky
   flying in as a feathered picture read as "a window entering another new world"; the user wants one world. Two spikes
   play the live site in a frame and patch it through the query string — the site without the param is unchanged:
   `spike/opening-sky.html` → `?sky=<json>` → `js/map3d/opening-sky.js` (`SKY_DEFAULTS`: the hand-off, the sky's colour,

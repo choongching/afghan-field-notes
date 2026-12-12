@@ -10,8 +10,7 @@ The user's picks that are still only on a spike page. **Read this list out in ev
 take an item off only once it plays on the front page by default (the user, 2026-12-12, after the Preface sat unshipped
 while the live site still opened with the ink drop). Never defer wiring in a pick on your own: ask, and write the
 reason here.
-- **The Preface** (B · crane straight down, tuned: the user's settings, 2026-12-12; `spike/preface.html`): the title in the sky, left hanging; no ink drop. Being wired
-  in on `feature/preface-in-site` behind `?preface` (2026-12-12); the default once the user says yes.
+- (none — the Preface went in as the default on 2026-12-12)
 
 ## Where things live
 | Area | Start here |
@@ -34,13 +33,14 @@ reason here.
 
 ## Decisions already made (don't re-litigate)
 - The map **is** the site; the photo wall is archived (2026-09-30).
-- **Overture first**: a handwritten title with real pen strokes (the title by one scribbling hand, unwritten on exit,
-  never faded), then the journal as the folded letter in the sky (below; since 2026-12-12; `?journal` = the journal
-  written on the page as before). **No Skip** on the 3D site (the user, 2026-12-12: "remove the 'Skip' action"): the
+- **Overture first** — since 2026-12-12 **the Preface** (below): the title written by the hand in the sky and left
+  hanging, the camera down through the clouds to the folded letter, then down into the map's clouds onto the land
+  (`?nopreface` = the old overture: the ink drop, the title on its paper page unwritten on exit, then the letter;
+  `?journal` = the journal written on the page as before). **No Skip** on the 3D site (the user, 2026-12-12: "remove the 'Skip' action"): the
   story plays and the letter waits for "continue" (flat.html keeps its own Skip). Then the map draws
   itself: outline, rivers, relief → names → notes → photo piles last in trip order (on the 3D map: a trail out of Kabul to the Wakhan, `trail*` in `STACK_DEFAULTS`). Reduced motion, Data Saver, `?f=`,
   `?still`, `?nooverture` get the old preloader instead.
-- **The title and the letter in one sky** (in progress, 2026-12-12, `spike/letter-entry.html`, no pick yet): the title's
+- **The title and the letter in one sky** (2026-12-12, `spike/letter-entry.html`; overtaken by the Preface, which answers it): the title's
   paper page with the sky flying in as a feathered picture looked like "a window entering another new world"; the user
   wants the title "part of the paper folding scene … same universe and same sky", **no ink drop** ("remove this ink drop
   effect entirely, just make the sky scene appear then the big title comes in"), the letter entering by a **camera
@@ -50,13 +50,15 @@ reason here.
   the camera pans and dollies straight down — the paper stays where it hangs, only the camera moves ("no pause"); the land
   starts rising ≈ 1 s before the camera lands, the frame and seals with it ("all at the same time in parallel": it was on
   landing, and the flat plane sat there too long).
-- **The Preface: the title in the sky** (in progress, 2026-12-12, `spike/preface.html`, started fresh and standalone,
-  no pick yet; after the user's reference recording): "Field Notes from" in title case over "AFGHANISTAN", written by
+- **The Preface: the title in the sky** (**the site's opening** since 2026-12-12, `js/map3d/preface.js` wired in
+  `js/site-3d.js`; tuned on `spike/preface.html`; after the user's reference recording): "Field Notes from" in title case over "AFGHANISTAN", written by
   the hand in the air between soft layers of cloud and **left hanging, not unwritten**; the camera dollies and pans away
   downwards through the clouds (a bank nearer than the words rising over them, a whiteout) to the folded letter in clear
   air below. Way above the ground: **no map, no foreshadowing** until the letter scene has moved away. **Picked: B · crane
   straight down**, tuned (the user's pasted settings = `PREFACE_DEFAULTS`, 2026-12-12; at first A · tilt and sink), the letter closer; on it the letter unfolds, waits for "continue", folds, the camera sinks into the cloud
-  (the map's part left out). Being wired into the site (see "Picked on a spike, not yet in the site").
+  (the map's part left out). In the site: on its own canvas over the page; the map is built while the open letter is
+  read; deep in the Preface's sea of cloud the map's flight takes over (`letter-flight.js` `start({ inCloud })`, no letter)
+  and the Preface's picture melts away over it (`PREFACE_IN_CLOUD`, `PREFACE_HANDOVER` in `js/site-3d.js`).
 - **The journal as a folded letter in the air** (the user, 2026-12-12, after driftime.com's LetterFold; on the spike
   `spike/paper-fold.html`; **in the site** since 2026-12-12 — `js/map3d/letter-flight.js`, after the title): a
   letter folded in three flies in through open sky (no map in view), unfolds by itself, the journal already written inside,
