@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>The journal as a folded letter over the 3D map (technical spike)</title>
+<!-- TECHNICAL spike (2026-12-12): can the journal be a sheet of paper, folded in three, floating in the 3D map's own
+     scene — it drifts in, unfolds, (is read / is written), folds back up and drifts off while the map's own opening
+     dolly plays underneath? One clock (scrub it), the map's sun and depth of field on the sheet, its shadow on the map.
+     The module is js/map3d/fold-sheet.js; the study is research/paper-fold-3d.md. The FLOW (timings, camera, what the
+     sheet says and when) is planned after this — the knobs here only prove the technique.
+     ?t=<s> holds a moment · ?mode=written|live · ?reveal=folded|early · ?ask=corner|line|seal · ?bare (no panel) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/fold-prompt.css">
+<style>
+  :root { --ink: #37332e; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e8e3d6; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #names { position: fixed; inset: 0; pointer-events: none; overflow: hidden; --halo: 1; --dur: .35s; font-family: "IM Fell English", Georgia, serif; }
+  .nl { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.1; will-change: transform; transform-origin: 0 50%; }
+  .nl > span { display: inline-block; position: relative; opacity: 0; transition: opacity var(--dur), transform var(--dur), filter var(--dur);
+        text-shadow: 0 0 2px rgba(243,234,206,calc(.95 * var(--halo))), 0 0 5px rgba(243,234,206,calc(.85 * var(--halo))), 0 0 9px rgba(243,234,206,calc(.6 * var(--halo))); }
+  .nl.on > span { opacity: var(--a, 1); }
+  .nl.it { font-style: italic; }
+  .panel { position: fixed; right: 16px; top: 16px; width: 300px; max-height: calc(100% - 32px); overflow: auto; background: rgba(28, 27, 26, .82); color: #eee9e1; border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 2; }
+  html.bare .panel { display: none; }
+  .panel.min { width: auto; } .panel.min .body { display: none; }
+  .panel h1 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .panel p { margin: 0 0 8px; color: #b9b3a9; font-size: 11.5px; }
+  .panel h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 12px 0 6px; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .panel button { font: inherit; font-size: 11.5px; color: #eee9e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .panel button.on { background: #eee9e1; color: #1d1c1b; }
+  .knob { display: grid; grid-template-columns: 112px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+  .knob label { font-size: 11.5px; } .knob input { width: 100%; } .knob output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  #scrub { width: 100%; margin: 6px 0 0; }
+  #clock, #status { font: 10.5px ui-monospace, Menlo, monospace; color: #cfc9bf; }
+  #status { color: #9a958e; margin-top: 6px; }
+  pre#out { white-space: pre-wrap; word-break: break-all; font: 10px/1.35 ui-monospace, Menlo, monospace; color: #a9a39a; margin: 8px 0 0; max-height: 70px; overflow: auto; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="names" aria-hidden="true"></div>
+<div id="letter" aria-hidden="true"></div>
+<aside class="panel" id="panel">
+  <h1>Folded letter · technical spike <button id="min" title="fold the panel away">–</button></h1>
+  <div class="body">
+    <p>The journal on one sheet of paper in the map's own 3D scene: it drifts in, unfolds, folds back up and drifts off while the map's opening dolly plays below. Technique only — the flow comes next.</p>
+    <div class="row"><button id="play">Pause</button><button id="restart">Restart</button><span id="clock"></span></div>
+    <input id="scrub" type="range" min="0" max="30" step="0.01" value="0">
+    <h2>"continue" (on the paper; the visitor moves it on)</h2>
+    <div class="seg" id="ask"></div>
+    <p id="askDesc" style="margin:6px 0 4px"></p>
+    <div class="knob"><label for="askText">It says</label><input id="askText" type="text" style="grid-column: span 2"></div>
+    <h2>The map comes in</h2>
+    <div class="seg" id="reveal"></div>
+    <h2>The writing</h2>
+    <div class="seg" id="mode"></div>
+    <div id="knobs"></div>
+    <div class="row"><button id="copy">Copy settings</button><button id="reset">Reset</button></div>
+    <pre id="out"></pre>
+    <div id="status"></div>
+  </div>
+</aside>
+<script type="module" src="paper-fold.js"></script>
+</body>
+</html>

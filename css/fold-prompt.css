@@ -1,0 +1,7 @@
+/* The letter's "continue" (js/map3d/fold-prompt.js; spike/paper-fold.html): the words are ink on the 3D paper; this is
+   only the invisible target laid over them on screen — pointer, focus, Enter/Space. Its hover and focus are drawn on
+   the paper (a pencil loop), so the button itself shows nothing. */
+.fp-hit { position: fixed; z-index: 5; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; opacity: 0;
+  -webkit-tap-highlight-color: transparent; }
+.fp-hit[hidden] { display: none; }
+.fp-hit:focus { outline: none; }
