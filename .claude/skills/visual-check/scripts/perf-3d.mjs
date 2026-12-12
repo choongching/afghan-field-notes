@@ -1,7 +1,7 @@
 // node perf-3d.mjs <url> <fast|slow4g|none> → for index.html, the 3D front page (real GPU: the 3D page needs WebGL 2, perf.mjs runs without):
 //   every failed request, marks (overture_plays · skip_clicked · engine_built · stacks_mounted · map_live · opening_done),
 //   long tasks, rAF frame gaps > 40 ms (= visible hitches in the story), fps idle/moving, request KB by category.
-// env: REDUCED=1 · SKIP=1 (click Skip the moment it shows) · EARLY=1 (stop once the overture plays: its start time) ·
+// env: REDUCED=1 · SKIP=1 (click Skip the moment it shows; on the 3D site, which has none, __flight.skip()) · EARLY=1 (stop once the overture plays: its start time) ·
 //   CAP=ms (how long to wait for the opening to end; the whole story is ~85 s) · WAIT · LIST=1 (waterfall) · CPU=4
 import { spawn } from 'node:child_process';
 const [url, prof = 'fast'] = process.argv.slice(2);
@@ -34,7 +34,9 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     if (c.includes('m3d-live') || c.includes('op-play')) mark('map_live'); if (window.__marks.map_live && !c.includes('op-drawing') && !c.includes('m3d-live')) mark('drawing_done'); if (window.__marks.map_live && !c.includes('opening')) mark('opening_done');
     const p = document.getElementById('preload'); if (p && p.classList.contains('out')) mark('preloader_out'); }).observe(document, { attributes: true, subtree: true, attributeFilter: ['class'] });
   setInterval(() => { if (window.__paper) mark('engine_built'); if (window.__stacks) mark('stacks_mounted'); if (window.__overture?.playing) mark('overture_plays'); const b = document.getElementById('ovSkip');
-    if (b?.classList.contains('on')) { mark('skip_shown'); if (${process.env.SKIP ? 'true' : 'false'} && !window.__marks.skip_clicked) { mark('skip_clicked'); b.click(); } } }, 50);
+    if (b?.classList.contains('on')) { mark('skip_shown'); if (${process.env.SKIP ? 'true' : 'false'} && !window.__marks.skip_clicked) { mark('skip_clicked'); b.click(); } }
+    // (no Skip button on the 3D site since 2026-12-12: SKIP=1 calls the flight's own quick landing once it has started)
+    else if (!b && ${process.env.SKIP ? 'true' : 'false'} && !window.__marks.skip_clicked && window.__flight?.started && !window.__flight.held) { mark('skip_clicked'); window.__flight.skip(); } }, 50);
   window.__gaps = []; { let lastF = 0; const g = (now) => { if (lastF && now - lastF > 40) window.__gaps.push([Math.round(lastF), Math.round(now - lastF)]); lastF = now; requestAnimationFrame(g); }; requestAnimationFrame(g); }
   window.__lt = 0; window.__ltMax = 0; window.__lts = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__lt += e.duration - 50; window.__ltMax = Math.max(window.__ltMax, e.duration); window.__lts.push([Math.round(e.startTime), Math.round(e.duration)]); } }).observe({ type: 'longtask', buffered: true });
 ` });

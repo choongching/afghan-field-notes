@@ -45,8 +45,23 @@ Files and engine API: `references/files.md` → *The 3D map*. Tune on `spike/pap
   in the last of its descent: lengthen the fold's `land` before thickening the clouds. Study: `research/clouds.md`.
   The site's flow: the overture runs with `journal: false` (title only); the map is built once the title is written,
   and the overture **gates** the written title (`ov.gate`) until the letter is built, so no build hitch shows while it
-  is unwritten; at the hand-off the stage flies in onto the sky. Skip = a quick landing (`flight.skip()`: the clock 4×
-  in the air, 1.8× down). The frame, seals, title lettering and music come in at `flight.mapStart` (the land rising).
+  is unwritten; at the hand-off the stage flies in onto the sky. **No Skip button on the 3D site** (the user,
+  2026-12-12: "remove the 'Skip' action"; `mountSkip` is gone from `index.html` / `site-3d.js`): the story plays and the
+  letter waits for "continue". `flight.skip()` (a quick landing: the clock 4× in the air, 1.8× down) stays for tests
+  (`walk-3d.mjs SKIP=1`). The frame, seals, title lettering and music come in at `flight.mapStart` (the land rising).
+- **In progress (2026-12-12, no pick yet): the title and the letter in one sky.** The title's paper page with the sky
+  flying in as a feathered picture read as "a window entering another new world"; the user wants one world. Two spikes
+  play the live site in a frame and patch it through the query string — the site without the param is unchanged:
+  `spike/opening-sky.html` → `?sky=<json>` → `js/map3d/opening-sky.js` (`SKY_DEFAULTS`: the hand-off, the sky's colour,
+  the veil, when the grain lifts; the user's call: grain only on paper, `grain: 'page'`, baked into the letter's own
+  paper) and `spike/letter-entry.html` → `?entry=<json>` → `js/map3d/letter-entry.js` (`ENTRY_DEFAULTS`: `way: 'dolly'`
+  = the user's storyboard, the camera cranes down and pushes in to a letter hanging still; `title: 'sky' | 'card'` =
+  the title written in the 3D sky by `js/map3d/sky-title.js`, **no ink drop** — `.ov.title-sky`/`html.title-sky`, the
+  clouds come up out of the sky's colour, `SKY_APPEARS`; the camera sets off `goAt` before the unwriting; after
+  "continue" a quick refold and the camera pans/dollies down past the letter, which stays where it hangs; the land
+  rises `riseAt` −1 s before landing; `askMark` = a more obvious "continue"). Every knob, timing and pitfall:
+  `references/files.md` (search "one world" / "camera dolly"). A pick becomes the defaults verbatim and the param
+  plumbing stays for the spikes.
   The flight drives the map's `playIntro` on its own clock: keep the engine's intro clock **in step** (`I.t0 = now -
   it`), never parked — the engine's `introTick` runs before the page's frame handlers, and a parked clock flattened
   the land for them each frame (the stacks seated themselves on flat paper, half sunk in the relief).
@@ -175,11 +190,23 @@ map-specific consequences.
   into the band): **sun** top right (Kabul time lettered beside it; click unrolls the today slip with `almanac.js`), **lens**
   bottom right (one view toggle: lean in ↔ whole map — + − ⤢ are gone, `0` still = whole map), **♪** bottom left (petals
   turn while it plays). The stock tablet is switched off (`frame.options.tablet = 0`) and replaced by the controls' own top
-  tablet (blank → the trip at 3×). Disclosure in steps: rest → hover a pencilled Reenie Beanie name → click acts/opens; one
+  tablet (blank → the trip at 3×; **on the 3D page the blank is the toranj** since 2026-12-12 — the letter again, below).
+  Disclosure in steps: rest → hover a pencilled Reenie Beanie name → click acts/opens; one
   slip open at a time, Escape / click outside closes. site.js mounts it with deps (`map, stacks, frame, music{el,toggle},
   view, almanac`) at `op-play` (seals settle in at 4.3 s, the tablet at 1.3 s) or at once without the opening;
   `window.__controls` / `__controlDeps` (the spike remounts other options with them). Engraving: SVG per piece (wash .28,
   hatch 6.2, ring 7.5, paper tooth .42, shadow .35), redrawn on resize. New controls: design them on the spike first.
+- **The letter again** (3D page only; the user's pick on `spike/letter-reread.html`, 2026-12-12 = `REREAD_DEFAULTS` in
+  `js/map3d/letter-reread.js`, their pasted settings): the tablet's rest face `.fc-orn` (— ◇ —) is replaced by a **toranj**
+  (the Herati book-cover medallion on its side, ×1.15, the fine lines out to the shoulders kept; no word on hover), at home
+  only — zoomed in the tablet is the trip, as ever; frame-controls.js itself is untouched. Click = the opening's folded
+  letter (fold-sheet.js, the journal read from `#overture .ov-page p`, so `?nooverture` works) lowered out from under the
+  tablet on a thread (`way: 'hung'`, a small swing), opening as it settles; the map dims (`pm.room`), names/title/hint step
+  aside (`html.rr-reading`); **the camera never moves**. "fold it away" (fold-prompt.js) in its corner, a click off it
+  (`.rr-veil`), the toranj or Esc (kept from the engine via `escOk`) = it folds back up into the tablet. Mounted by
+  `startControls()` in site-3d.js; built in idle time only once the opening is over (`openingOver`), the mark inert
+  before. `window.__reread` = the mount (a Promise until built): `open()`, `close()`, `isOpen`, `set(patch)`.
+  `?reread=<json>` (the spike) patches the defaults. Details: `references/files.md` → *The letter again*.
 - **Home view** (`js/map/home-view.js`, 2026-12-05, user's pick on `spike/map-view.html`): the page no longer settles on the
   whole sheet — home leans in on the north where the photos are (`VIEW_DEFAULTS` zoom 1.86 × the fitted sheet, centre map px
   (1066, 461), close-up 2.55×). minZoom = home, maxZoom = close-up; every step back (dblclick, Esc, lens seal, `0`, wheel)
@@ -313,7 +340,9 @@ map-specific consequences.
 
 ## Opening scene (preloader → drawing → names → notes → photos)
 - **On the 3D site since 2026-12-12 the journal is the folded letter** (above): the overture there is the ink drop and
-  the title only (`journal: false`); what follows about the journal on the page holds for `?journal` and the flat map.
+  the title only (`journal: false`; with `?entry` `title: 'sky'|'card'` not even the ink drop — the title is written
+  in the 3D sky); what follows about the journal on the page holds for `?journal` and the flat map. **Skip** below is
+  the flat map's only — the 3D site has none.
 - **Overture first** (`js/overture.js`, on main since 2026-12-04): ink drop → handwritten title + journal entry written stroke
   by stroke (user rejected mask/wipe reveals — "not robotic masking"). The journal is Tegaki; the **title** (2026-12-05)
   is `js/scribble.js`: Tegaki's own stroke data from the font bundle, written by one simulated hand (minimum-jerk
@@ -325,7 +354,7 @@ map-specific consequences.
   fast"); only then `release()` scales `#map` from `flyFrom` to 1 (the drone fly-in) and site.js runs the opening below.
   Tune with `?tune`; still frames with `?ot=<s>`; `window.__overture` for tests; `?nooverture` = map only.
   Perf: an SVG filter over the text dropped playback to 6 fps — the ink bleed is Tegaki's `glowPlugin` instead.
-- **Skip** (`#ovSkip`, `mountSkip()` in site.js, styles in css/overture.css) is the *only* way past the story — stray
+- **Skip** (flat.html only; `#ovSkip`, `mountSkip()` in site.js, styles in css/overture.css) is the *only* way past the story — stray
   clicks/keys/scroll still do nothing (user's call). Bottom-right, brush-drawn: a superellipse loop that overshoots its
   start + a faint second trace, "Skip" in Architects Daughter, a pencil arrow; hover = pencil hatching in the loop + the
   arrow nudges. Shown once the ink drop has opened (`dropDur + 0.4 s`; ink on the black drop would vanish), gone at the

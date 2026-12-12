@@ -30,7 +30,9 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
 4. **One accent colour per meaning.** Ink #37332e on paper #ebe7dd; green only for fertile valleys; turquoise only for
    photo stops; red rare. Warmth is a *hint* ("too yellow").
 5. **Afghan graphic art, researched, not invented.** The frame follows the 1939 afghani note, stamps, Herat illumination —
-   research first; never script, numerals, emblems or a banknote look-alike.
+   research first; never script, numerals, emblems or a banknote look-alike. Asked for "a nice classic Afghanistan /
+   Central Asian looking symbol" (the tablet's blank, 2026-12-12), of six researched marks (toranj, muhr, shamsa, buta,
+   carpet gul, tulip) they picked the **toranj** — the Herati book-cover medallion, engraved in the frame's ink.
 6. **Lettered, not boxed.** Notes look like a map legend (caps label, dotted leader, handwritten value), no cards or
    shadows. Controls are pieces of the frame (engraved seals, tablets), never floating web buttons. Title case, not
    caps; the current item = a soft background, never an underline ("not polished"); "×n", not "n photos" ("taking up
@@ -60,23 +62,38 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
    through open sky, unfolding, folding, the camera turning down onto the land), each thing revealed only when the last
    is done — no map until the letter is fully folded, no contours or names until the camera has landed. Haze over it
    was "too much". The story waits for a click to go on ("users must self click"), but what plays by itself should
-   (the letter opens on its own: a first "open" click was cut).
+   (the letter opens on its own: a first "open" click was cut). Between the parts, no pauses and no gaps (2026-12-12:
+   "in-between these two parts must be smooth"; "do not need to 'pause' a bit"): the next move starts as the last one ends,
+   and in a camera move the things stay put — "the paper will not move itself out of the camera view, it is the camera".
    **Clouds on the way down** (2026-12-12, after mont-fort.com): a sea of cloud under the letter, and once it has folded
    the camera sinks "down past those layers and layers of soft clouds", which part onto the map — "subtle, yet
    beautifully rendered … soft and delicate". Of six ways (watercolour sheets, cut paper, mont-fort's cards, puffs, a
    ray-marched volume, a pencil-hatched volume) they picked the **volume, soft and real**: big billowy clouds with every
    hand-made mark (inked rims, grain, hatching) turned off. On a sky, "hand-made" doesn't mean drawn on: soft light
    and real shape won.
+   **One world, not two** (2026-12-12): the title on its warm paper page, then a grey 3D sky flying in as a feathered
+   picture, "are not gel together" — "a window entering another new world … different feel and texture and different
+   color mode". They want the title "part of the paper folding scene … same universe and same sky": the sky appears
+   first, then the title is written in it; no ink drop ("remove this ink drop effect entirely"). The rough paper grain
+   belongs **on paper only** (the title's page, the letter's sheet), never laid over the sky. Watch every seam between
+   scenes for a change of colour, texture or medium.
+   **Faster than the first cut.** Opening motion first built at a "cinematic" pace came back "faster by 3 times" (the
+   dolly 4.2 → 1.4 s; the refold 2.2 → 1.2 s; the title unwritten 0.6 → 0.3 s), and things overlap instead of queueing:
+   the camera already moving as the title is unwritten, the letter opening as the camera settles, the land rising
+   before the camera lands ("all at the same time in parallel"). Short moves; long holds only where they read
+   (the open letter: "I need to stare at it for a long time").
 7. **Glitches get noticed.** A one-frame flash, a crossfade that doubles lines, a layer on top of the wrong thing ("the
    pin layer is on top of the photo stacks") — check transitions frame by frame.
 
 ## Interaction
 - **Click to reveal, not hover** (a hover-to-arrange experiment was rolled back). Hover may *hint* (a lift, a darker name).
 - **One clear way back**: Esc / the lens seal / a double click off the land = home. Zoom never goes past home ("no
-  zooming out to the whole country"). The story is skipped only by its sketched Skip button — stray clicks never skip.
+  zooming out to the whole country"). No Skip on the 3D site (2026-12-12: "remove the 'Skip' action"); stray clicks never move the story either — only
+  the letter's "continue".
 - **A "go on" belongs to the thing itself**: the letter's "continue" is written on the paper by the journal's hand, in
   the corner like a P.T.O., not a button floating beside it ("on the paper itself … almost like part of the journal
-  writing"). Hover draws a pencil loop round it.
+  writing"). Hover draws a pencil loop round it. It must still be *obvious* (2026-12-12: "more obvious" → pencil
+  hatching in the loop, options on `spike/letter-entry.html`).
 - Laptop/desktop first; phones aren't judged yet ("forget about phone view").
 - **Keep features simple when they say simple** ("we just want a simple video upload and player"; "this is not a full
   CRUD web app"; hosting: "keep it as it is now"). Don't re-propose what they declined.
@@ -93,17 +110,19 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
    legwork ("run subagents for this if you need to"). Primary references first (Paper Terrain, Out of Eden Walk, illustrated travel journals,
    1939 banknotes), written to `research/*.md`; then options. When they say "start from anew" / "try not to re-purpose
    old research materials", don't build on the old spike — "looks like the same old 3D map".
-3. **Scope clear before design** on big pieces ("do not start design until scope is 100% clear"); bring your own creative
+3. **Follow their storyboard.** When they send frames (the letter's entry, 2026-12-12: "01 … 04", a camera dolly),
+   build exactly that move as a way on the spike, beside the current one, before any variation of your own.
+4. **Scope clear before design** on big pieces ("do not start design until scope is 100% clear"); bring your own creative
    interpretation once it is.
-4. **Part by part, with care.** "Small steps, one at a time"; "part by part with extreme caution": finish one part, check
+5. **Part by part, with care.** "Small steps, one at a time"; "part by part with extreme caution": finish one part, check
    it, report, then wait for "go". One focused change per request.
-5. **Sizes and timings by feel, in moderate steps.** "2× bigger" → "too big!" → 1.4×. Offer a knob rather than a guess.
-6. **Look before you report.** Screenshot it (visual-check), at the zoom it appears, and compare before/after; run the
+6. **Sizes and timings by feel, in moderate steps.** "2× bigger" → "too big!" → 1.4×. Offer a knob rather than a guess.
+7. **Look before you report.** Screenshot it (visual-check), at the zoom it appears, and compare before/after; run the
    e2e / walk-through for behaviour. Report what changed, what was checked, and what's still open — plainly, with no
    hedging and no claim that wasn't verified.
-7. **Their calls stay theirs.** Push and deploy only on an explicit yes for *that* step; commit/merge when asked. Never
+8. **Their calls stay theirs.** Push and deploy only on an explicit yes for *that* step; commit/merge when asked. Never
    re-litigate a recorded decision (CLAUDE.md "Decisions already made"); write new decisions down there and here.
-8. **Craft.** Syntax-check every touched file; test exactly what ships; never end a line with a `//` comment when more code
+9. **Craft.** Syntax-check every touched file; test exactly what ships; never end a line with a `//` comment when more code
    follows on it (it silently swallowed `almanac:` and three exports on 2026-12-11). Security and privacy rules (public
    repo, town-level places, no photo metadata) are not up for trade-offs.
 
@@ -122,3 +141,5 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
 | describing the map in share copy | a photojournalist's credit line |
 | a button floating beside the thing; a click to start what could play by itself | the words written on the thing; it plays, then waits |
 | haze, revealing everything at once | air, then each reveal after the last is done |
+| a scene change that switches colour, texture or medium (paper page → grey sky); grain over the sky; an ink drop | one world: the sky first, the title written in it; grain on paper only |
+| slow, queued moves with pauses between; the paper flying out of frame by itself | quick, overlapping moves; only the camera moves, the things stay where they hang |

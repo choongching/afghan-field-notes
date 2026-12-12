@@ -167,6 +167,87 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   (sorted billboards) or a half-resolution ray-marched volume (its own render target, composited by a full-screen quad);
   near/cross/far fades, a ragged opening round the landing point; `CLOUD_DEFAULTS`. The page also breathes the FOV and
   lets the depth of field go while in the clouds. Study: `research/clouds.md` (mont-fort.com taken apart).
+- **The title and the sky as one world** (2026-12-12, a spike; no pick yet — `SKY_DEFAULTS` = the site as it was): the
+  user: the title on its warm paper and the letter in a grey sky "are not gel together"; hard request: the paper grain stays
+  over the whole opening. `spike/opening-sky.html` + `.js` plays the live site in a frame (`../index.html?nomusic&sky=<json>`)
+  with one panel: ways A · now, B · a paper sky, C · the sky behind the title, D · a deeper parchment, every knob (↻ =
+  on the next replay, the rest live through the frame's `window.__sky.set()`), Replay / From the title's exit / Continue ▸,
+  Copy settings (localStorage `fieldnotes-opening-sky-1`). `js/map3d/opening-sky.js` = `createOpeningSky(settings,
+  {html, overtureEl})` (only `?sky=` passes settings): the title page's colour + vignette, the hand-off (`entry` fly · lift
+  · behind), the sky's colour (`untone()` inverts the engine's ACES tone mapping so a paper sky is the page's colour to the
+  pixel), its turn back to the table's on the way down, the camera's pitch (and, behind the title, `titlePitch` lifting
+  to the cruise's: the volume clouds are laid over the scene and cover a letter below the horizon), the clouds' and the
+  letter's colours, the veil (one vignette over title and sky), when the grain lifts (`html.sky-grain`; `grain: 'page'` = the
+  user's call 2026-12-12: the rough texture only on paper — it lifts off with the title's page, the sky is clean, and the
+  same grain (paper.js's tooth + mottle) is baked into the letter's own paper via `page.repaper()`, `letterGrain` 1.5 ×
+  size 1.4 ≈ the screen's). The sky behind
+  the title is built when the title is written (building while it is written hitched the pen: 84–119 ms frames).
+- **How the letter comes in: a camera dolly** (2026-12-12, a spike; no pick yet — `ENTRY_DEFAULTS` = the site as it is):
+  the user's storyboard (four frames): the letter hangs still just below the frame; the camera comes down (crane) or
+  tilts down and pushes in (dolly), so it rises in from the bottom edge, growing, rests a little below the middle, the
+  camera stops, it opens; and clouds close behind the paper from the first frame to the last ("not too distant … close
+  enough to be noticeable"). `spike/letter-entry.html` + `.js` plays the live site in a frame (`../index.html?nomusic&entry=<json>`,
+  from just before the title is unwritten): ways A · now (fly-in), B · crane down + dolly in, C · tilt down + dolly in,
+  D · among the clouds; knobs (live through the frame's `__flight.setEntry()`, ↻ = the way and the cloud bank on/off),
+  Replay / Replay the move / Continue ▸ / From the start, Copy settings (localStorage `fieldnotes-letter-entry-1`).
+  `js/map3d/letter-entry.js` = `ENTRY_DEFAULTS`, `readEntry(qs)`, `flightPatch` (pitch, unfoldAt: 'dolly' opens 0.4 s after
+  the move), `cameraOffset` (the camera's offset from the cruise: boom/push/pitch/yaw/roll, solved so the letter starts at
+  startY/startX at startSize), `deckSettings` (a second `createClouds` deck at the letter's height, smaller clouds,
+  starting deckFrom behind it, gone by deckFar; `order: 1` draws its composite after the sea's). With either on, the
+  letter is drawn after the clouds' composites (renderOrder 1002, transparent + `forceSinglePass`: two passes flipped the
+  winding and its blank back showed the writing mirrored).
+  **The title in the same sky** (the same spike, ways E · in the air and F · on a sheet; the user, 2026-12-12: the title's
+  paper page and the sky flying in as a feathered picture looked like "a window entering another new world … different feel
+  and texture and different color mode"): entry `title: 'sky' | 'card'` (`?entry`) → `js/site-3d.js` builds the map and the
+  flight first (`TITLE_SKY`: the overture gated at t = 0 until the sky is up, held, under the ink drop; `.ov.title-sky` hides
+  the page, its vignette and the DOM title; no `waiting`/`flying` picture; the overture's `flyFrom` 1), the ink drop opens
+  onto the 3D sky, and `js/map3d/sky-title.js` (`createSkyTitle`) puts the overture's own title canvas (`.ov-title-ink`,
+  re-uploaded only when the hand has drawn: `clearRect` is wrapped) on a plane in the cruise's frame where the camera's
+  opening pose looks (`titleDist` × the letter's distance, as big as on the page × `titleSize`, the page's −1.2° lean),
+  drawn after the clouds; 'card' composites it on the letter's paper (colour + tooth, its light). Focus racks from the title
+  to the letter over the move's first 1.5 s. No ink drop there (the user: "remove this ink drop effect entirely"): the screen
+  waits in the sky's own colour (`.ov.title-sky`, #cac8c4 ≈ the open sky as rendered; no paper grain: `html.title-sky`), the
+  clouds come up out of it (`.sky-in`, 1.4 s, `SKY_APPEARS`), then the overture's gate at t = 0 opens and the title is
+  written. Faster and as one move (the user, 2026-12-12: the letter "faster by 3 times", the title's exit too, "in-between
+  … smooth"): `dollyDur` 1.4 s (was 4.2), the title unwritten in `titleLeave` 0.3 s (the overture's `titleLeaveIn`, 0.6 on
+  the page), and the camera sets off `goAt` 0.35 s before the unwriting starts (`js/site-3d.js` watches the overture's clock
+  and calls `flight.go()`), so the title slides up out of frame as it is rubbed out while the letter rises in; spike
+  settings key `fieldnotes-letter-entry-2`. The letter opens **as the camera settles** (the user: "unfold sooner … I need to
+  stare at it for a long time … seamlessly smooth"): `openAt` 0.7 × the move (it waited till 0.4 s after it), `unfoldDur` 2 s
+  (was 2.8) on a sine in-out that gets going sooner; fully open ≈ 1.6 s after the camera stops (was ≈ 2.9 s).
+  **After "continue"** (the user: "faster … just pan and dolly down … no pause"; "the paper will not move itself out of the
+  camera view, it is the camera dolly movement"): `refoldDur` 1.2 s (was 2.2), the camera turns down as the last fold closes
+  (`turnAt` −0.15), lands in `land` 3.8 s (was 4.9), `down: 'quick'` = the tilt under way at once (sine on x^0.75) with the
+  drop building behind it (smootherstep) — before, the turn eased in from a standstill and the camera looked level at the
+  folded letter for ≈ 1.2 s. The letter is **left where it hangs**: no exit of its own (`leave` off for 'dolly'); for that to
+  read smoothly the camera **stands still in the sky** for the dolly (no cruise: it was gliding down its path with the letter
+  riding along, so the letter whipped out of frame in ≈ 0.1 s once let go) at `standAt` 0.35 × the cruise's way (where the
+  clouds sit behind the letter; at the old turn point they flattened to haze). The paper leaves the frame ≈ 0.5 s into the pan.
+  **The land rises sooner** (the user: "I need to stare at the flat plane surface for a long time … all at the same time in
+  parallel"): `riseAt` −1 s = the rise (and with it, as ever, the frame, seals and title: `flight.mapStart`) begins while the
+  camera settles, not on landing; `riseDur` 2 s sets the map's `oRise` (2.8), so the rivers, pencil and names follow sooner
+  (names ≈ 2.5 s after landing). Measured before: landed (y 5.75 → 5.24) by ≈ 7.5 s, rise from 8.0 s, slow in for 2.8 s. Cost: the sky shows once it is built (≈ 3.9 s after load locally; the ink opened at 0.35 s).
+  **"continue" made more obvious** (`fold-prompt.js` `mark`: 'loop' = as it was · 'hatch' = pencil hatching scribbled in
+  inside the loop on hover · 'drawn' = the loop pencilled round it once written, light hatching inside, darker on hover;
+  `hatch`, `hatchRest`, `hatchGap`; entry `askMark`, `askHatch*`, `askSize`, live). **No Skip** on the 3D site
+  (2026-12-12): its button and `mountSkip` are gone from `index.html` / `js/site-3d.js`; `flight.skip()` stays (tests).
+- **The letter again** (2026-12-12; **in the site**, the user's pick = their pasted settings as `REREAD_DEFAULTS`: A · Toranj ×1.15, no hover word, way 'hung', openAt .6, unfoldDur 1.2, sway .15, dim .45, soften 1): the user wanted the blank — ◇ — in the frame's top tablet (it did
+  nothing) to become "a nice classic Afghanistan / Central Asian looking symbol"; a click slides the folded letter down
+  into the top of the map to re-read the journal; **only at the zoomed-out view** (zoomed in, the tablet is the trip, as
+  ever). `spike/letter-reread.html` + `.js` plays the site in a frame (`../index.html?nooverture&nomusic&reread=<json>`;
+  every knob live through `window.__reread.set()`; localStorage `fieldnotes-letter-reread-1`; Copy settings).
+  `js/map3d/letter-reread.js` = `REREAD_DEFAULTS`, `SYMBOLS` (A Toranj — the Herati book-cover medallion on its side, B Muhr
+  on the folded letter, C Shamsa, D Buta pair, E Gul — the Ersari carpet gul, F Lale — the tulip; no script, no emblems),
+  `symbolSVG()`, `readReread(qs)`, `mountReread(pm, { controls, paras, stacks })`. The mark replaces the rest face's
+  `.fc-orn` in `.fc-top .f-rest` (frame-controls.js untouched; a `resize` event re-sizes the tablet); hover = the frame's
+  green wash in it (+ a pencilled word under the tablet if `word` is set; the pick: none). The letter = the opening's fold sheet + the journal (read from
+  `#overture .ov-page p`, so it works with `?nooverture`), hung in front of the camera (the camera never moves): it comes
+  out from under the tablet (the canvas is under the frame) — ways 'slide' · 'drawn' (tipped back, out of a slot) · 'hung'
+  (a small swing) — opens as it settles, the room dims (`pm.room`; the paper's own light is raised to match), the
+  tilt-shift focuses on it × `soften`, `html.rr-reading` hides the names, title block and hint until it has gone again (not
+  over it). A transparent `.rr-veil` (z 4, under the `.fp-hit` button) takes the map's input; a click on it, the mark,
+  "fold it away" (fold-prompt.js, the corner) or Esc (also blocked from the engine via `escOk` in site-3d.js) folds it up
+  and back into the tablet (or `away: 'down'`). The site mounts it in `startControls()` (site-3d.js), always; `?reread=<json>` (the spike) patches the defaults. The letter is built in idle time only once the opening is over (`openingOver`, resolved at the end of site-3d.js), and the mark does nothing before that.
 - **`js/map3d/letter-flight.js`** — the site's letter + clouds (`createLetterFlight(pm, {paras, host})` → `start({skipped})`,
   `skip()`, Promises `mapStart` / `landed` / `done`; `window.__flight` {t, T(), waiting, skipped, seek, paused}): the
   spike's fold flight as a module, `FOLD_DEFAULTS` = the user's pick, the clouds from `CLOUD_DEFAULTS`; it warms the

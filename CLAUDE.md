@@ -17,7 +17,7 @@ and check-in APIs.
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
-| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold, cloud-descent) |
+| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold, cloud-descent, opening-sky, letter-entry, letter-reread) |
 | Archived | `spike/wall.html` (the old photo wall; `js/engine.js`, `intro.js`, `focus.js`, `css/materials.css` reusable), `story/` |
 | Plans & research | `docs/*-plan.md` (hosting: Cloudflare Pages + R2), `research/*.md` |
 
@@ -28,10 +28,20 @@ and check-in APIs.
 - The map **is** the site; the photo wall is archived (2026-09-30).
 - **Overture first**: a handwritten title with real pen strokes (the title by one scribbling hand, unwritten on exit,
   never faded), then the journal as the folded letter in the sky (below; since 2026-12-12; `?journal` = the journal
-  written on the page as before). Only the sketched **Skip** button skips it (a quick landing: the letter folds away
-  fast, a fast fall through the clouds, the map as usual). Then the map draws
+  written on the page as before). **No Skip** on the 3D site (the user, 2026-12-12: "remove the 'Skip' action"): the
+  story plays and the letter waits for "continue" (flat.html keeps its own Skip). Then the map draws
   itself: outline, rivers, relief → names → notes → photo piles last in trip order (on the 3D map: a trail out of Kabul to the Wakhan, `trail*` in `STACK_DEFAULTS`). Reduced motion, Data Saver, `?f=`,
   `?still`, `?nooverture` get the old preloader instead.
+- **The title and the letter in one sky** (in progress, 2026-12-12, `spike/letter-entry.html`, no pick yet): the title's
+  paper page with the sky flying in as a feathered picture looked like "a window entering another new world"; the user
+  wants the title "part of the paper folding scene … same universe and same sky", **no ink drop** ("remove this ink drop
+  effect entirely, just make the sky scene appear then the big title comes in"), the letter entering by a **camera
+  dolly** after their storyboard (it hangs still below the frame; the camera cranes down and pushes in), clouds close
+  behind the paper the whole time, and a more obvious "continue" (pencil hatching). Quick and continuous: the camera
+  already moving as "AFGHANISTAN" is unwritten, the letter opening as it settles, and after "continue" a quick refold, then
+  the camera pans and dollies straight down — the paper stays where it hangs, only the camera moves ("no pause"); the land
+  starts rising ≈ 1 s before the camera lands, the frame and seals with it ("all at the same time in parallel": it was on
+  landing, and the flat plane sat there too long).
 - **The journal as a folded letter in the air** (the user, 2026-12-12, after driftime.com's LetterFold; on the spike
   `spike/paper-fold.html`; **in the site** since 2026-12-12 — `js/map3d/letter-flight.js`, after the title): a
   letter folded in three flies in through open sky (no map in view), unfolds by itself, the journal already written inside,
@@ -48,6 +58,11 @@ and check-in APIs.
   through it and the clouds part round the landing point. **E · Volume** (ray-marched at half resolution, lit by the
   sun): big billowy torn-edged clouds in four decks low over the table (5.9 … 10.4), the lens a touch tighter in them.
   `CLOUD_DEFAULTS` in `js/map3d/clouds.js` (their pasted settings). Study: `research/clouds.md`.
+- **The letter again** (the user's pick on `spike/letter-reread.html`, 2026-12-12): the blank — ◇ — in the frame's top
+  tablet is now a **toranj** (the Herati book-cover medallion, on its side), at home only (zoomed in the tablet is the
+  trip). A click lowers the folded letter out from under the tablet "on a thread" (a small swing), it opens, the map dims
+  behind it; "fold it away" in its corner, a click off it, the toranj or Esc = it folds back up into the tablet. The
+  camera never moves. No word on hover. `REREAD_DEFAULTS` in `js/map3d/letter-reread.js` (their pasted settings); 3D page only.
 - **The flat map's zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
   (1.86× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).
 - **The 3D map (`index.html`) zooms its own way** (the user, 2026-12-11): smooth wheel/pinch between home (camera 9.8) and

@@ -128,8 +128,18 @@ node .claude/skills/visual-check/scripts/multi-shot.mjs "spike/cloud-descent.htm
 # optional per step: "wait" (ms, default 700); env SIZE=1200x720, LOAD=10000 (ms before the first step), SHEET=0 (no sheet)
 ```
 - **The site's opening waits for "continue"** on the folded letter: `walk-3d.mjs` takes `CONTINUE=1` (click it once
-  written) or `SKIP=1`; `perf-3d.mjs` takes `SKIP=1` or a `CAP`; a multi-shot plan clicks `.fp-hit` (the invisible
+  written) or `SKIP=1` (no Skip button on the 3D site since 2026-12-12: it calls `__flight.skip()`); `perf-3d.mjs` takes `SKIP=1` (the same `__flight.skip()` fallback) or a `CAP`; a multi-shot plan clicks `.fp-hit` (the invisible
   button over the word) once `!document.querySelector('.fp-hit').hidden`. `window.__flight.t` is the flight's clock.
+- **The opening spikes in progress** (`spike/opening-sky.html`, `spike/letter-entry.html`, 2026-12-12) only wrap the
+  site in a frame: to check a way headless, load the site itself with the same param —
+  `index.html?nomusic&entry={"way":"dolly","title":"sky"}` (URL-encode the JSON) or `?sky=<json>` — and drive it with
+  `window.__flight` (`setEntry(patch)` live, `t`, `waiting`) / `window.__sky.set(patch)` / `window.__overture`. A
+  `title: 'sky'` run shows nothing but the sky's flat colour until the 3D sky is built (≈ 4 s locally): wait for it
+  before judging the title. Needs a real GPU (`walk-3d.mjs`, multi-shot) for the clouds; `GL=1` stills are software.
+- **The letter again** (the toranj in the top tablet, 3D page): load `index.html?nooverture&nomusic`, wait for
+  `window.__reread?.open` (it is a Promise until the opening is over and the letter built in idle time), then
+  `__reread.open()` / `.close()`, `.isOpen`; `html.rr-reading` is on while it is out. Or click `.fc-reread` at home
+  (zoomed in, the tablet is the trip and the mark is gone). Shoot ≈ 2 s after `open()` (slide 0.9 s + unfold 1.2 s).
 - **A multi-shot screenshot taken while shaders compile can freeze the page's timers for seconds** (seen with Skip
   pressed at the title's gate): a step that "didn't happen" may be the harness. Re-check it in-page (one step that
   clicks, then records rAF gaps and state in a loop) before calling it a bug.

@@ -29,7 +29,8 @@ const mouse = (type, x, y, extra = {}) => send('Input.dispatchMouseEvent', { typ
 // the opening
 const tOpen = await tAt();
 const go = process.env.CONTINUE ? `(() => { const b = document.querySelector('.fp-hit'); if (b && !b.hidden) b.click(); })()`
-  : process.env.SKIP ? `(() => { const b = document.querySelector('.ov-skip.on'); if (b) b.click(); })()` : null;
+  // (the 3D site has no Skip button since 2026-12-12: SKIP=1 calls the flight's own quick landing)
+  : process.env.SKIP ? `(() => { const b = document.querySelector('.ov-skip.on'); if (b) b.click(); else if (window.__flight?.started && !window.__flight.held) window.__flight.skip(); })()` : null;
 for (let i = 0; i < 160; i++) { await sleep(250); if (go) await ev(go); if (!(await ev('document.documentElement.classList.contains("opening")'))) break; }
 stages.push({ name: 'opening', t0: tOpen, t1: await tAt() });
 await stage('rest', null, 3000);
