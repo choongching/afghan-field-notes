@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>The letter again: a mark in the top tablet, the letter sliding down out of it (spike)</title>
+<!-- Spike (2026-12-12): the frame's top tablet held a blank — ◇ — that did nothing. The user: "propose a nice classic
+     Afghanistan / Central Asian looking symbol … click this new symbol and the paper folding will be sliding into the top of
+     the map here, it's for users to re-read the story again"; only at the zoomed-out view (zoomed in, the tablet is the
+     trip). The live site plays in the frame (index.html?nooverture&reread=<settings>, js/map3d/letter-reread.js); every knob
+     is live. Settings are kept in localStorage; "Copy settings" for the pick.
+     The user's pick (2026-12-12): A · Toranj, 3 · Lowered on a thread — now REREAD_DEFAULTS and in the site. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1c1b; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #site { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .panel { position: fixed; right: 16px; top: 16px; width: 330px; max-height: calc(100% - 32px); overflow: auto; background: rgba(28, 27, 26, .86); color: #eee9e1; border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 2; }
+  .panel.min { width: auto; } .panel.min .body { display: none; }
+  .panel h1 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .panel p { margin: 0 0 8px; color: #b9b3a9; font-size: 11.5px; }
+  .panel h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 14px 0 6px; }
+  .panel button { font: inherit; font-size: 11.5px; color: #eee9e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .panel button.on { background: #eee9e1; color: #1d1c1b; }
+  .opt { display: grid; gap: 4px; }
+  .opt button { text-align: left; }
+  .opt button small { display: block; color: #a9a39a; font-size: 10.5px; margin-top: 2px; }
+  .opt button.on small { color: #4a4743; }
+  .marks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .marks button { padding: 0; overflow: hidden; text-align: center; }
+  .marks .chip { display: grid; place-items: center; height: 46px; background: #ebe7dd; color: #37332e; }
+  .marks .chip svg { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .marks .chip .rr-line { opacity: .45; } .marks .chip .rr-wash { fill: #5f8c4e; fill-opacity: 0; transition: fill-opacity .3s; } .marks .chip .rr-dot { fill: currentColor; stroke: none; opacity: .7; }
+  .marks button:hover .rr-wash, .marks button.on .rr-wash { fill-opacity: .34; }
+  .marks .nm { display: block; padding: 4px 6px; font-size: 11px; }
+  .marks button.on { outline: 2px solid #e0b66a; outline-offset: -2px; color: #eee9e1; background: rgba(255,255,255,.08); }
+  #about { font-size: 11px; color: #b9b3a9; margin: 6px 0 0; min-height: 3em; }
+  .knob { display: grid; grid-template-columns: 128px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+  .knob label { font-size: 11.5px; } .knob input[type=range] { width: 100%; } .knob output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  .knob select, .knob input[type=text] { width: 100%; grid-column: span 2; font: inherit; font-size: 11.5px; }
+  .knob input[type=checkbox] { justify-self: start; grid-column: span 2; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  #status { font: 10.5px ui-monospace, Menlo, monospace; color: #9a958e; margin-top: 6px; }
+  pre#out { white-space: pre-wrap; word-break: break-all; font: 10px/1.35 ui-monospace, Menlo, monospace; color: #a9a39a; margin: 8px 0 0; max-height: 80px; overflow: auto; }
+</style>
+</head>
+<body>
+<iframe id="site" title="The site, with the letter's mark in the top tablet"></iframe>
+<aside class="panel" id="panel">
+  <h1>The letter again · top tablet <button id="min" title="fold the panel away">–</button></h1>
+  <div class="body">
+    <p>The site plays in the background (no overture; the map draws itself, the tablet comes in with the frame). The mark sits in the top tablet at the home view only; zoomed in, the tablet is the trip as ever. Hover it, click it. Every knob is live.</p>
+    <div class="row"><button id="openL">Open the letter</button><button id="closeL">Fold it away</button><button id="reload">Reload the site</button></div>
+    <h2>The mark</h2>
+    <div class="marks" id="marks"></div>
+    <p id="about"></p>
+    <div id="markKnobs"></div>
+    <h2>How the letter comes down</h2>
+    <div class="opt" id="ways"></div>
+    <div id="knobs"></div>
+    <div class="row"><button id="copy">Copy settings</button><button id="reset">Reset</button></div>
+    <pre id="out"></pre>
+    <div id="status"></div>
+  </div>
+</aside>
+<script type="module" src="letter-reread.js"></script>
+</body>
+</html>

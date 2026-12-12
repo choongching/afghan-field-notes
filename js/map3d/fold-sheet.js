@@ -174,14 +174,22 @@ export async function createLetterPage({ paras, host, width = 700, scale = 2.4, 
   canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
   const ctx = canvas.getContext('2d');
   // the paper: its colour and a fine tooth, drawn once
+  // (page.repaper(fn): the paper drawn again, then fn(g, w, h) over it, e.g. the site's own paper grain: js/map3d/opening-sky.js)
   const paperC = document.createElement('canvas'); paperC.width = canvas.width; paperC.height = canvas.height;
+  const toothN = document.createElement('canvas'); toothN.width = toothN.height = 256;
   {
-    const g = paperC.getContext('2d'); g.fillStyle = '#ebe7dd'; g.fillRect(0, 0, paperC.width, paperC.height);
-    const n = document.createElement('canvas'); n.width = n.height = 256; const ng = n.getContext('2d'), id = ng.createImageData(256, 256);
+    const ng = toothN.getContext('2d'), id = ng.createImageData(256, 256);
     let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < id.data.length; i += 4) { const v = rnd() < 0.5 ? 0 : 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 8 + rnd() * 10; }
-    ng.putImageData(id, 0, 0); g.fillStyle = g.createPattern(n, 'repeat'); g.fillRect(0, 0, paperC.width, paperC.height);
+    ng.putImageData(id, 0, 0);
   }
+  function paint(extra) {
+    const g = paperC.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#ebe7dd'; g.fillRect(0, 0, paperC.width, paperC.height);
+    g.fillStyle = g.createPattern(toothN, 'repeat'); g.fillRect(0, 0, paperC.width, paperC.height);
+    if (extra) { g.save(); extra(g, paperC.width, paperC.height); g.restore(); }
+  }
+  paint();
   function draw() {
     ctx.drawImage(paperC, 0, 0);
     const hb = host.getBoundingClientRect();
@@ -226,7 +234,7 @@ export async function createLetterPage({ paras, host, width = 700, scale = 2.4, 
     last = t;
     return changed;
   }
-  const page = { canvas, at, total, engines, draw, aspect: height / width, width, height, margin, top, scale, ink: S.ink,
+  const page = { canvas, at, total, engines, draw, repaper(fn) { paint(fn); draw(); }, aspect: height / width, width, height, margin, top, scale, ink: S.ink,
     lh: S.bodySize * S.lineHeight, textBottom: top + textH, makeNote, overlay: null };
   return page;
 }

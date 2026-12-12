@@ -1,6 +1,6 @@
 // The site with the 3D map (index.html, the front page): the same story as the flat map (flat.html), with the paper relief of js/map3d/paper-map.js
 // (tuned on spike/paper-afghanistan.html) where the flat Leaflet sheet was.
-//   preloader / overture (the handwritten title, Skip) → the sky: the journal as a folded letter flies in, opens, waits
+//   preloader / overture (the handwritten title; no Skip since 2026-12-12) → the sky: the journal as a folded letter flies in, opens, waits
 //   for "continue", folds; the camera sinks through the clouds and lands on the flat sheet (js/map3d/letter-flight.js,
 //   2026-12-12, the user's picks on spike/paper-fold.html + spike/cloud-descent.html) → the map's own opening (the land
 //   rises, rivers, pencil mountains, names, then the stacks pop up as a trail out of Kabul: js/map3d/stacks.js) → the
@@ -17,6 +17,8 @@ import { mountPaper } from './map/paper.js';
 import { mountFrame } from './map/deco-frame.js';
 import { mountControls } from './map/frame-controls.js';
 import { mountMusic } from './music.js';
+import { createOpeningSky, readSky } from './map3d/opening-sky.js';
+import { readEntry, ENTRY_DEFAULTS } from './map3d/letter-entry.js';
 // (the 3D engine itself, js/map3d/, is imported below by load3d(): the story must not wait for three.js)
 
 // No WebGL 2 (an old machine, a blocked or missing GPU) or the 3D map fails to start: the flat sketch map instead, with
@@ -49,11 +51,23 @@ const tune = qs.has('tune');
 const overtureHold = qs.has('ot') ? +qs.get('ot') : null;
 const withOverture = withOpening && !qs.has('nooverture');
 const LETTER = withOverture && !qs.has('journal'); // the journal as the folded letter in the sky (else: on the page, as before)
-let flight = null, skipAsked = false; // js/map3d/letter-flight.js, once the map is built; Skip pressed before it began
+let flight = null; // js/map3d/letter-flight.js, once the map is built
 let builtResolve; const letterBuilt = new Promise((r) => { builtResolve = r; }); // the written title waits on it (no hitch as it is unwritten)
-let landedResolve; const letterLanded = new Promise((r) => { landedResolve = r; }); // Skip stays until the camera has landed
 const overtureEl = document.getElementById('overture');
 const stage = document.getElementById('map');
+// the seam between the title and the sky (js/map3d/opening-sky.js; tuned on spike/opening-sky.html, which passes ?sky=)
+const SKY = LETTER ? createOpeningSky(readSky(qs), { html, overtureEl }) : null;
+SKY?.mount();
+// the title written in the sky itself, in the letter's scene (?entry title 'sky' | 'card': spike/letter-entry.html,
+// js/map3d/sky-title.js): no ink drop, no paper page, no picture flying in (the user, 2026-12-12: "remove this ink drop
+// effect entirely, just make the sky scene appear then the big title comes in"). The screen waits in the sky's own colour
+// while the sky is built; the clouds come up out of it; then the hand writes the title in the sky. The title's own canvas
+// is the texture; its page stays out of sight.
+const ENTRY = LETTER ? readEntry(qs) : null;
+const TITLE_SKY = !!ENTRY?.title && ENTRY.title !== 'page';
+let skyUpResolve; const skyUp = new Promise((r) => { skyUpResolve = r; });
+if (TITLE_SKY) { overtureEl.classList.add('title-sky'); html.classList.add('title-sky'); }
+const SKY_APPEARS = 1.4; // s the clouds take to come up out of the sky's colour (css: .ov.title-sky.sky-in)
 const overtureReady = withOverture ? startOverture().catch((err) => {
   console.error(err);
   overtureEl.hidden = true; preload.hidden = false;
@@ -85,9 +99,13 @@ async function startOverture() {
   let saved = {};
   if (tune) try { saved = JSON.parse(localStorage.getItem('fieldnotes-overture') || '{}'); } catch {}
   const { createOverture } = await import('./overture.js');
-  const [ov] = await Promise.all([createOverture({ root: overtureEl, stage, settings: LETTER ? { ...saved, journal: false } : saved }), paper.ready]);
-  const go = () => { ov.play(); mountSkip(ov); };
-  if (LETTER && overtureHold === null && ov.schedule) ov.gate(ov.schedule.exitAt, Promise.race([letterBuilt, sleep(20000)])); // the written title waits for the letter
+  const [ov] = await Promise.all([createOverture({ root: overtureEl, stage, settings: LETTER ? { ...saved, journal: false, ...SKY.overture, ...(TITLE_SKY ? { flyFrom: 1, flyTilt: 0, inkDrop: false, titleLeaveIn: ENTRY.titleLeave ?? ENTRY_DEFAULTS.titleLeave, ...(ENTRY.titleHold != null ? { titleHold: ENTRY.titleHold } : {}) } : {}) } : saved }), paper.ready]);
+  const go = () => ov.play(); // (no Skip: the user's call, 2026-12-12 — the story plays, and waits for "continue")
+  // the written title waits for the letter (and, the sky behind it, for the page to have lifted off the sky, and a breath)
+  const skyBehind = () => (SKY?.early ? sleep((SKY.S.pageLift + SKY.S.behindHold) * 1000) : null);
+  // (the title in the sky: the clock waits at 0 until the sky is there and its clouds have come up, and a breath)
+  if (TITLE_SKY && overtureHold === null && ov.schedule) ov.gate(0, Promise.race([skyUp.then(() => { overtureEl.classList.add('sky-in'); return sleep(SKY_APPEARS * 1000 + 400); }), sleep(30000)]));
+  else if (LETTER && overtureHold === null && ov.schedule) ov.gate(ov.schedule.exitAt, Promise.race([letterBuilt.then(skyBehind), sleep(20000)]));
   if (overtureHold !== null) ov.hold(overtureHold);
   else if (!document.hidden) go();
   else addEventListener('visibilitychange', go, { once: true });
@@ -95,46 +113,17 @@ async function startOverture() {
   window.__overture = ov;
   return ov;
 }
-function mountSkip(ov) { // the pencil-drawn Skip (same strokes as js/site.js)
-  const btn = document.getElementById('ovSkip');
-  if (!btn) return;
-  const r = rng('skip'), W = 116, H = 46, cx = W / 2, cy = H / 2;
-  const loop = (a, b, from, turn, j) => {
-    const pts = [];
-    for (let k = 0; k <= 64; k++) {
-      const th = from + (k / 64) * turn, c = Math.cos(th), s = Math.sin(th), wob = 1 + Math.sin(k * 0.35 + j) * 0.025;
-      pts.push([cx + a * wob * Math.sign(c) * Math.abs(c) ** 0.5, cy + b * wob * Math.sign(s) * Math.abs(s) ** 0.5 + k * 0.03]);
-    }
-    return pts;
-  };
-  const frame = brush(loop(52, 18, 3.5, Math.PI * 2.12, r() * 6), r, { w: 1.6, o: 0.85, taperIn: 0.04, taperOut: 0.12 })
-    + brush(loop(50.5, 17, 3.75, Math.PI * 1.7, r() * 6), r, { w: 0.9, o: 0.4, taperIn: 0.1, taperOut: 0.25 });
-  let hatch = '';
-  for (let x = 12; x < W - 18; x += 5.5) hatch += brush([[x + r() * 1.5, H - 11 - r() * 2], [x + 9 + r() * 1.5, 11 + r() * 2]], r, { w: 0.8, o: 0.32, taperIn: 0.2, taperOut: 0.3 });
-  btn.querySelector('.ov-skip-frame').innerHTML = `<g class="hatch">${hatch}</g>${frame}`;
-  btn.querySelector('.ov-skip-arrow').innerHTML = brush([[1, 6.5], [9, 5.8], [19, 6.2]], r, { w: 1.5, o: 0.85, taperIn: 0.1, taperOut: 0.05 })
-    + brush([[13, 1.5], [19.2, 6.2], [12.5, 11]], r, { w: 1.3, o: 0.85, taperIn: 0.15, taperOut: 0.25 });
-  btn.hidden = false;
-  if (LETTER) document.body.append(btn); // it outlives the overture: through the letter and the clouds, until the landing
-  const showAt = ((ov.schedule?.dropDur ?? 0) + 0.4) * 1000;
-  setTimeout(() => { if (!ov.released || LETTER) btn.classList.add('on'); }, showAt);
-  const off = () => { btn.classList.remove('on'); setTimeout(() => { btn.hidden = true; }, 500); };
-  (LETTER ? letterLanded : ov.atHandoff).then(off);
-  btn.addEventListener('click', () => {
-    off();
-    if (!LETTER) { ov.skipOut(); return; }
-    // the letter's Skip: a quick landing — the title goes, the letter (if out) folds away fast, a fast fall through the clouds
-    if (flight?.started) flight.skip(); else { skipAsked = true; ov.skipOut(); }
-  }, { once: true });
-}
 Promise.race([document.fonts.load('30px "Architects Daughter"'), sleep(500)]).then(() => preload.classList.add('fonts-in'));
 
 // ---- the 3D map ----
 // Built behind the story, but not while the ink drop and the title are written (they want the frames to themselves):
-// it waits ~9 s into the overture (or Skip / the hand-off, whichever is first). Without the overture: at once.
+// it waits ~9 s into the overture (or the hand-off, whichever is first). Without the overture: at once.
 const lightbox = createLightbox({ reduced });
 // (the letter needs the map at the hand-off, right after the title: it is built once the title is written, while it holds)
-const buildAfter = withOverture
+// (the sky behind the title, SKY.early, comes up under it as it holds: built while it is written, the build's hitches
+// showed in the pen strokes, 84–119 ms frames)
+const buildAfter = withOverture && TITLE_SKY ? overtureReady // the sky first: the title is written in it
+  : withOverture
   ? overtureReady.then((ov) => ov && overtureHold === null ? Promise.race([sleep(LETTER ? (ov.schedule?.titleDone ?? 4) * 1000 : 9000), ov.atHandoff]) : null)
   : Promise.resolve();
 let stacks = null; // js/map3d/stacks.js, mounted once the map is built
@@ -142,7 +131,7 @@ const mapReady = buildAfter.then(() => load3d()).then(([{ createPaperMap }]) => 
   canvas: document.getElementById('gl'), names: document.getElementById('names'), base: './', still: reduced, takeOver: false, lazy: !qs.has('eager'),
   settings: { stacks: 0 }, // the engine's own flat piles off: the stacks are js/map3d/stacks.js (the user's pick, "Pop-up")
   // the page's own layers take Esc first: the photos held up close, then an open stop list in the frame's tablet, then an open stack
-  escOk: () => !document.querySelector('.pp-lightbox:not([hidden])') && !document.querySelector('.fc-slip-w.list.open') && (stacks?.escOk() ?? true),
+  escOk: () => !html.classList.contains('rr-reading') && !document.querySelector('.pp-lightbox:not([hidden])') && !document.querySelector('.fc-slip-w.list.open') && (stacks?.escOk() ?? true),
   dblOk: (e) => stacks?.dblOk(e) ?? true, // a double click on the land zooms in there (not on a stack, not while one is open)
   avoid: () => (stacks ? keepOut().concat(stacks.rects()) : keepOut()),
 }));
@@ -188,7 +177,18 @@ const controlDeps = {
   music: music ? { el: document.getElementById('music'), toggle: () => music.toggle() } : null,
 };
 let controls = null;
-const startControls = (delay = 0, topDelay = delay) => { controls ??= mountControls(window, undefined, {}, {}, { ...controlDeps, delay, topDelay }); window.__controls = controls; };
+let openingOverResolve; const openingOver = new Promise((r) => { openingOverResolve = r; }); // (the letter again waits for it)
+const startControls = (delay = 0, topDelay = delay) => {
+  controls ??= mountControls(window, undefined, {}, {}, { ...controlDeps, delay, topDelay }); window.__controls = controls;
+  // the letter again: the toranj in the top tablet brings the journal back down (js/map3d/letter-reread.js, the user's pick
+  // on spike/letter-reread.html, 2026-12-12; the spike passes ?reread=<json>). Built once the opening is over.
+  if (!window.__reread) {
+    window.__reread = import('./map3d/letter-reread.js').then(({ mountReread, readReread }) => mountReread(pm, {
+      controls, stacks, reduced, settings: readReread(qs) ?? {}, after: openingOver,
+      paras: [...overtureEl.querySelectorAll('.ov-page p')].map((p) => p.textContent.trim()),
+    })).then((rr) => (window.__reread = rr)).catch((err) => console.error('the letter again:', err));
+  }
+};
 window.__controlDeps = controlDeps;
 { // the title block's pencil rules
   const tr = rng('title-block');
@@ -201,26 +201,40 @@ if (LETTER && overture) { // the letter, the clouds: built now, in the map's own
   try {
     const { createLetterFlight } = await import('./map3d/letter-flight.js');
     const host = Object.assign(document.createElement('div'), { id: 'letter' }); host.setAttribute('aria-hidden', 'true'); document.body.append(host);
-    flight = await createLetterFlight(pm, { paras: overture.paragraphs, host });
-    window.__flight = flight;
-  } catch (err) { console.error('the letter:', err); flight = null; landedResolve(); }
+    flight = await createLetterFlight(pm, { paras: overture.paragraphs, host, ...SKY.flight(), entry: ENTRY, title: overtureEl.querySelector('.ov-title-ink') }); // (?entry: spike/letter-entry.html)
+    window.__flight = flight; SKY.bind(flight); window.__sky = SKY;
+    if (TITLE_SKY && !overture.released) { // the title in the sky: the sky up now, under the ink; its clock held until the hand-off
+      flight.start({ held: true }); html.classList.add('m3d-live'); pm.start();
+      requestAnimationFrame(() => requestAnimationFrame(() => skyUpResolve()));
+      // the camera sets off just before the title is unwritten (goAt s), not after: one move from the title down to the
+      // letter, already under way as "AFGHANISTAN" is erased (the user, 2026-12-12: "in-between … smooth")
+      const at = (overture.schedule?.exitAt ?? 0) + (ENTRY.goAt ?? ENTRY_DEFAULTS.goAt); // (s from the start of the unwriting)
+      const watch = () => { if (!flight.held) return; if (overture.t >= at) flight.go(); else requestAnimationFrame(watch); };
+      requestAnimationFrame(watch);
+    } else if (SKY.early && !overture.released) { // the sky behind the title: up now, its clock held until the hand-off
+      flight.start({ held: true }); html.classList.add('m3d-live'); pm.start();
+      requestAnimationFrame(() => requestAnimationFrame(() => SKY.skyUp()));
+    }
+  } catch (err) { console.error('the letter:', err); flight = null; overtureEl.classList.remove('title-sky'); html.classList.remove('title-sky'); skyUpResolve(); }
   builtResolve();
 }
 if (withOpening && !flight) pm.pose(); // the opening's first frame waits behind the story (shown small as the page is rubbed out)
-if (overture) stage.classList.add('waiting'); // its edges feathered into the paper until it has flown in
+if (overture && (!SKY || SKY.fly) && !(TITLE_SKY && flight)) stage.classList.add('waiting'); // its edges feathered into the paper until it has flown in
 if (!overture) {
   await sleep(Math.max(0, 900 - (performance.now() - started)));
   preload.classList.add('out');
   setTimeout(() => { preload.hidden = true; }, 600);
 }
 if (document.hidden && overtureHold === null) await new Promise((ok) => addEventListener('visibilitychange', ok, { once: true }));
-if (overture) { // the story's last line (or Skip): the map flies in, its feathered edges melting away as it lands
+if (overture) { // the story's last line: the map flies in, its feathered edges melting away as it lands
   await overture.atHandoff;
   const fly = overture.settings?.flySeconds ?? 2.8;
-  stage.style.setProperty('--fly', `${fly}s`); stage.classList.replace('waiting', 'flying');
-  setTimeout(() => stage.classList.remove('flying'), fly * 1000 + 100);
+  if (TITLE_SKY && flight) { /* the sky has been there all along */ } else if (!SKY || SKY.fly) {
+    stage.style.setProperty('--fly', `${fly}s`); stage.classList.replace('waiting', 'flying');
+    setTimeout(() => stage.classList.remove('flying'), fly * 1000 + 100);
+  } else SKY.handoff(); // no picture flying in: the title's page lifts off the sky behind it
   if (flight) { // the sky, from the first frame the stage shows
-    flight.start({ skipped: skipAsked }); flight.landed.then(landedResolve);
+    flight.start();
     html.classList.add('m3d-live'); pm.start();
   }
   overture.release();
@@ -254,3 +268,4 @@ if (!withOpening) { // reduced motion, Data Saver, ?still: the finished map at h
   await new Promise((ok) => pm.on('introend', ok));
   html.classList.remove('opening', 'op-play');
 }
+openingOverResolve();

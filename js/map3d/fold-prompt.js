@@ -10,6 +10,12 @@
 //   line   — right under the last line, in the writing's own size, like a sign-off
 //   seal   — a green seal pressed into the bottom-right corner (the frame's green, the corner seals' rosette), the
 //            word written beside it
+// How it shows that it can be pressed (S.mark; the user, 2026-12-12: "make this continue more obvious, pencil sketching
+// hatch lines?"; tuned on spike/letter-entry.html):
+//   loop   — as it was: nothing round it until hover, then the pencil loop
+//   hatch  — the same, and on hover pencil hatching is scribbled in inside the loop (the old Skip button's hover)
+//   drawn  — the loop is pencilled round it as soon as it is written, with light hatching inside: a sketched button on
+//            the paper; hover darkens the hatching
 //   const ask = createPageAsk(page, settings); page.overlay is set by it
 //   ask.tick(dt, waiting) → true when the page must be redrawn · ask.place(toScreen) · ask.onPress(fn) · ask.reset()
 export const ASK_STYLES = {
@@ -24,6 +30,10 @@ export const ASK_DEFAULTS = {
   tilt: -4,     // °
   delay: 1.4,   // s at the stop before the hand writes it
   write: 1.1,   // s the hand takes to write it (the arrow / the seal on top)
+  mark: 'loop', // how it shows it can be pressed: 'loop' · 'hatch' · 'drawn' (above)
+  hatch: 0.85,  // the hatching's darkness (on hover; 'drawn' at rest: hatchRest of it)
+  hatchRest: 0.55,
+  hatchGap: 0.2, // × the words' height between strokes
 };
 const GREEN = '#5f8c4e';
 
@@ -33,6 +43,7 @@ export function createPageAsk(page, settings = {}) {
   btn.type = 'button'; btn.className = 'fp-hit'; btn.hidden = true;
   document.body.append(btn);
   let note = null, noteKey = '', waited = 0, k = 0, loop = 0, closing = 0, press = null, pressed = false, sealImg = null;
+  let hk = 0, ha = 0; // the hatching: how much of it is drawn (stroke by stroke), how dark
   // k: 0 … 1 the writing (the seal is pressed over its first 15%; the arrow takes its last 30%)
   const rnd = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -94,10 +105,27 @@ export function createPageAsk(page, settings = {}) {
     for (let i = 0; i < 70; i++) { const a = r() * Math.PI * 2, d = R * Math.sqrt(r()); g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, 0.4 + r() * 1.3, 0, Math.PI * 2); g.fill(); }
     return { c, D };
   }
+  // pencil hatching inside the loop: slanted strokes a hand would make, the same every frame (seeded), drawn in order
+  function hatchAt(g, L) {
+    if (hk <= 0 || ha <= 0) return;
+    const [x0, y0, x1, y1] = L.hit, h = y1 - y0, gap = Math.max(3, L.h * S.hatchGap), lean = h * 0.42;
+    const r = rnd(1939), lines = [];
+    for (let x = x0 - lean; x < x1; x += gap) {
+      const j = (r() - 0.5) * gap * 0.35, a = (r() - 0.5) * h * 0.12, b = (r() - 0.5) * h * 0.12;
+      lines.push([[x + j, y1 - h * 0.08 + a], [x + j + lean * 0.5 + (r() - 0.5), (y0 + y1) / 2 + (r() - 0.5)], [x + j + lean, y0 + h * 0.08 + b], 0.75 + r() * 0.5]);
+    }
+    const pts = loopPts(L, 0, 0.97);
+    g.save(); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]); g.closePath(); g.clip();
+    g.strokeStyle = page.ink;
+    const n = lines.length * Math.min(1, hk);
+    for (let i = 0; i < n; i++) stroke(g, lines[i].slice(0, 3), Math.min(1, n - i), 1.15 * lines[i][3], ha * (0.7 + 0.3 * lines[i][3]));
+    g.restore();
+  }
   function draw(g) {
     if (!note || k <= 0) return;
     const L = layout();
     g.strokeStyle = page.ink; g.lineCap = 'round'; g.lineJoin = 'round';
+    hatchAt(g, L); // under the words
     if (L.seal) {
       const p = Math.min(1, k / 0.15);
       if (!sealImg || sealImg.R !== L.seal.R) sealImg = { R: L.seal.R, ...seal(L.seal.R) };
@@ -127,6 +155,7 @@ export function createPageAsk(page, settings = {}) {
   btn.addEventListener('click', () => { if (k < 0.6 || pressed) return; pressed = true; closing = 0.3; });
   return {
     el: btn, S,
+    get state() { return { k, loop, hk, ha, mark: S.mark }; }, // (tests)
     get shown() { return k > 0; },
     onPress(fn) { press = fn; },
     // waiting: the story is held at this stop. Returns true when the page must be redrawn.
@@ -138,9 +167,16 @@ export function createPageAsk(page, settings = {}) {
       if (k < target) { k = Math.min(1, k + dt / S.write); changed = true; }
       const inner = S.style === 'seal' ? Math.max(0, (k - 0.15) / 0.55) : Math.min(1, k / 0.7);
       if (note.write(inner)) changed = true;
-      const want = pressed || (waiting && k >= 0.6 && (btn.matches(':hover') || btn.matches(':focus-visible'))) ? 1 : 0;
-      const nl = want > loop ? Math.min(1, loop + dt / 0.35) : Math.max(0, loop - dt / 0.25);
+      const over = waiting && k >= 0.6 && (btn.matches(':hover') || btn.matches(':focus-visible'));
+      const drawn = S.mark === 'drawn' && k >= 1;
+      const want = pressed || over || drawn ? 1 : 0;
+      const nl = want > loop ? Math.min(1, loop + dt / (drawn && !over && !pressed ? 0.6 : 0.35)) : Math.max(0, loop - dt / 0.25);
       if (nl !== loop) { loop = nl; changed = true; }
+      // the hatching ('hatch': on hover · 'drawn': light once the loop is round it, darker on hover)
+      const hatchOn = S.mark !== 'loop' && (over || pressed || (drawn && loop > 0.9)); // (not 1: at rest the page draws few frames)
+      const hkT = hatchOn ? 1 : 0, haT = over || pressed ? S.hatch : S.mark === 'drawn' ? S.hatch * S.hatchRest : S.hatch;
+      const nhk = hkT > hk ? Math.min(1, hk + dt / 0.45) : Math.max(0, hk - dt / 0.3), nha = ha + (haT - ha) * Math.min(1, dt / 0.12);
+      if (nhk !== hk || Math.abs(nha - ha) > 1e-3) { hk = nhk; ha = nha; changed = true; }
       if (pressed && closing > 0) { closing -= dt; if (closing <= 0) press?.(); }
       btn.hidden = !(waiting && k >= 0.6 && !pressed);
       document.documentElement.classList.toggle('fp-wait', !btn.hidden);
@@ -154,7 +190,7 @@ export function createPageAsk(page, settings = {}) {
       Object.assign(btn.style, { left: `${l}px`, top: `${t}px`, width: `${Math.max(...xs) - l}px`, height: `${Math.max(...ys) - t}px` });
     },
     // back to nothing written (the clock went back before the stop)
-    reset() { if (!k && !pressed && !loop) return false; k = 0; loop = 0; waited = 0; pressed = false; closing = 0; note?.write(0); btn.hidden = true; return true; },
+    reset() { if (!k && !pressed && !loop) return false; k = 0; loop = 0; hk = 0; waited = 0; pressed = false; closing = 0; note?.write(0); btn.hidden = true; return true; },
     // the clock went past the stop without a click (scrubbed): written, no loop
     written() { ensureNote(); if (k === 1 && !loop) return false; k = 1; loop = 0; pressed = false; closing = 0; note.write(1); return true; },
     set(o) { Object.assign(S, o); sealImg = null; },

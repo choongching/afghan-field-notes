@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>The title and the sky: one world (spike)</title>
+<!-- Spike (2026-12-12): the seam between the handwritten title and the folded letter in the sky. The user: the two "are
+     not gel together … different background, diff texture, and different 'space'"; hard request: the paper texture stays
+     over the whole opening. The live site plays in the frame (index.html?sky=<settings>), every setting of the seam on
+     the panel (js/map3d/opening-sky.js). Colours, vignette, grain strength, the sky and the letter's approach change
+     live; the rest needs a replay. Settings are kept in localStorage; "Copy settings" for the pick. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1c1b; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #site { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .panel { position: fixed; right: 16px; top: 16px; width: 318px; max-height: calc(100% - 32px); overflow: auto; background: rgba(28, 27, 26, .84); color: #eee9e1; border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 2; }
+  .panel.min { width: auto; } .panel.min .body { display: none; }
+  .panel h1 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .panel p { margin: 0 0 8px; color: #b9b3a9; font-size: 11.5px; }
+  .panel h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 12px 0 6px; }
+  .panel button { font: inherit; font-size: 11.5px; color: #eee9e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .panel button.on { background: #eee9e1; color: #1d1c1b; }
+  .panel button.due { border-color: #e0b66a; box-shadow: 0 0 0 1px #e0b66a inset; }
+  .opt { display: grid; gap: 4px; }
+  .opt button { text-align: left; }
+  .opt button small { display: block; color: #a9a39a; font-size: 10.5px; margin-top: 2px; }
+  .opt button.on small { color: #4a4743; }
+  .knob { display: grid; grid-template-columns: 124px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+  .knob label { font-size: 11.5px; } .knob input[type=range] { width: 100%; } .knob output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  .knob select, .knob input[type=color] { width: 100%; grid-column: span 2; }
+  .knob input[type=checkbox] { justify-self: start; grid-column: span 2; }
+  .knob .replay { color: #e0b66a; font-size: 10px; margin-left: 3px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  #status { font: 10.5px ui-monospace, Menlo, monospace; color: #9a958e; margin-top: 6px; }
+  pre#out { white-space: pre-wrap; word-break: break-all; font: 10px/1.35 ui-monospace, Menlo, monospace; color: #a9a39a; margin: 8px 0 0; max-height: 80px; overflow: auto; }
+</style>
+</head>
+<body>
+<iframe id="site" title="The site, playing its opening"></iframe>
+<aside class="panel" id="panel">
+  <h1>The title and the sky · one world <button id="min" title="fold the panel away">–</button></h1>
+  <div class="body">
+    <p>The site plays in the background. Pick a way, tune it, replay. Settings marked <span style="color:#e0b66a">↻</span> show on the next replay; the rest change live.</p>
+    <div class="row"><button id="replay">Replay</button><button id="exit" title="replay, then jump to just before the title is unwritten">From the title's exit</button><button id="cont" title="press the letter's 'continue'">Continue ▸</button></div>
+    <h2>Ways</h2>
+    <div class="opt" id="opts"></div>
+    <div id="knobs"></div>
+    <div class="row"><button id="copy">Copy settings</button><button id="reset">Reset this way</button></div>
+    <pre id="out"></pre>
+    <div id="status"></div>
+  </div>
+</aside>
+<script type="module" src="opening-sky.js"></script>
+</body>
+</html>

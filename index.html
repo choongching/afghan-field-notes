@@ -89,6 +89,8 @@
 <link rel="modulepreload" href="./js/map/frame-controls.js">
 <link rel="modulepreload" href="./js/map/almanac.js">
 <link rel="modulepreload" href="./js/music.js">
+<link rel="modulepreload" href="./js/map3d/opening-sky.js">
+<link rel="modulepreload" href="./js/map3d/letter-entry.js">
 <link rel="preload" href="./tiles/map.json" as="fetch" crossorigin>
 <link rel="preload" href="./data/photos.json" as="fetch" crossorigin>
 <style>
@@ -200,7 +202,26 @@
   html.opening #gl { pointer-events: none; } /* the opening plays through; nothing skips it (as the flat map) */
   /* the sheet's grain is for the story; over the 3D table it would swim (it is fixed to the screen): it lifts away as the map
      flies in. The frame keeps its own copy. */
-  html.m3d-live .paper-layer { filter: opacity(0); transition: filter 1.6s ease .4s; } /* (paper.js sets the opacity inline) */
+  html.m3d-live .paper-layer { filter: opacity(0); transition: filter var(--grain-lift, 1.6s) ease var(--grain-delay, .4s); } /* (paper.js sets the opacity inline) */
+  /* the seam (js/map3d/opening-sky.js, spike/opening-sky.html): the grain may stay over the sky, the title's page lift off
+     a sky behind it, and the title's vignette carry on over the sky */
+  html.m3d-live.sky-grain .paper-layer { filter: opacity(var(--grain-sky, 1)); }
+  .ov.sky-under::before { opacity: 0 !important; transition: opacity var(--page-lift, .7s) ease; }
+  .ov.sky-under .ov-vignette { opacity: 0 !important; transition: opacity var(--page-lift, .7s) ease; } /* the page's vignette goes with it */
+  .ov.sky-under .ov-loader { display: none; } /* the title held on the air on purpose: no "still coming" pencil line */
+  /* the title written in the sky (?entry title 'sky' | 'card', js/map3d/sky-title.js): no page, no vignette; the hand still
+     draws on the title's canvas, which is the texture of the title in the 3D scene (its own copy here stays out of sight) */
+  .ov.title-sky::before, .ov.title-sky .ov-vignette { display: none; }
+  .ov.title-sky .ov-title { opacity: 0; }
+  /* … and no ink drop: the screen waits in the sky's own colour (the open sky as rendered ≈ #cac8c4), without the paper's
+     grain; once the sky is built the clouds come up out of it, then the title is written */
+  html.title-sky .paper-layer { display: none; }
+  .ov.title-sky { background-color: #cac8c4; transition: background-color 1.4s ease; }
+  .ov.title-sky.sky-in { background-color: transparent; }
+  .ov.title-sky.sky-in .ov-loader { display: none; } /* (no "still coming" line once the sky is there) */
+  #skyVeil { position: fixed; inset: 0; pointer-events: none; z-index: 1000; transition: opacity var(--grain-lift, 1.6s) ease .4s;
+    background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, rgb(60 48 30 / var(--sky-vig, .2)) 100%); }
+  #skyVeil.off { opacity: 0; }
   #names { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --halo: 1; --dur: .35s; font-family: "IM Fell English", Georgia, serif; }
   .nl { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.1; will-change: transform; transform-origin: 0 50%; }
   .nl > span { display: inline-block; position: relative; opacity: 0; transition: opacity var(--dur), transform var(--dur), filter var(--dur);
@@ -258,7 +279,6 @@
   </div>
   <div class="ov-vignette" aria-hidden="true"></div>
   <svg class="ov-loader" viewBox="0 0 140 12" aria-hidden="true"><path pathLength="1" d="M3 7 C40 4 90 9 137 5"/></svg>
-  <button class="ov-skip" id="ovSkip" type="button" hidden aria-label="Skip the intro and go to the map"><svg class="ov-skip-frame" viewBox="0 0 116 46" width="116" height="46" aria-hidden="true"></svg><span class="ov-skip-label">Skip</span><svg class="ov-skip-arrow" viewBox="0 0 21 13" aria-hidden="true"></svg></button>
 </section>
 <div id="preload" aria-live="polite" aria-label="Loading the map">
   <div class="pl-inner">

@@ -16,7 +16,7 @@
 // so no plane ever shows its edge; far off everything melts into the sky. The opening: a ragged hole round the landing
 // point (or the middle of the screen, as mont-fort) eats the clouds from their thin parts outwards as `hole` goes 0 → 1.
 //
-// createClouds(pm, settings) → { S, set(patch), tick(now, { hole, center }), visible, dispose() }
+// createClouds(pm, settings) → { S, set(patch), tick(now, { hole, center, sky, base }), visible, dispose() }
 // The page calls tick() each frame AFTER it has placed the camera (pm.on('frame'), registered after its own).
 
 // the user's pick, pasted 2026-12-12 from spike/cloud-descent.html (verbatim): E · Volume — big, billowy, torn-edged clouds
@@ -402,7 +402,7 @@ export async function createClouds(pm, settings = {}) {
     volScene.add(new THREE.Mesh(quad, volMat));
     let rt = null;
     const compMat = premult(new THREE.ShaderMaterial({ uniforms: { tVol: { value: null }, uTexel: { value: new THREE.Vector2() }, uEdgeInk: U.uEdgeInk, uShade: U.uShade }, vertexShader: QUAD_VERT, fragmentShader: COMP_FRAG, depthTest: false }));
-    const comp = new THREE.Mesh(quad, compMat); comp.frustumCulled = false; comp.renderOrder = 1000; root.add(comp);
+    const comp = new THREE.Mesh(quad, compMat); comp.frustumCulled = false; comp.renderOrder = 1000 + (S.order || 0); root.add(comp); // (order: a second deck, nearer, drawn after: js/map3d/letter-entry.js)
     return {
       kind: 'volume', objs: [comp], U: volU,
       before() {
@@ -444,11 +444,12 @@ export async function createClouds(pm, settings = {}) {
 
   let visible = true;
   const wd = new THREE.Vector2();
-  function tick(now, { hole = 0, center = null, sky = 0 } = {}) {
+  function tick(now, { hole = 0, center = null, sky = 0, base = null } = {}) {
     root.visible = visible;
-    // the sky, paler on the way down (and back to the table's own colour once landed)
+    // the sky, paler on the way down (and back to the table's own colour once landed). base: the sky's own colour now
+    // (js/map3d/opening-sky.js: a paper sky turning back to the table's on the way down); else the table's
     const k = S.sky * sky;
-    scene.background.copy(skyBase).lerp(U.uLit.value, k * 0.6); scene.fog.color.copy(fogBase).lerp(U.uLit.value, k * 0.6);
+    scene.background.copy(base ?? skyBase).lerp(U.uLit.value, k * 0.6); scene.fog.color.copy(base ?? fogBase).lerp(U.uLit.value, k * 0.6);
     U.uSky.value.copy(scene.background);
     if (!visible) return;
     U.uTime.value = now / 1000;
