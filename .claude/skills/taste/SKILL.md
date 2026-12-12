@@ -61,6 +61,12 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
    is done — no map until the letter is fully folded, no contours or names until the camera has landed. Haze over it
    was "too much". The story waits for a click to go on ("users must self click"), but what plays by itself should
    (the letter opens on its own: a first "open" click was cut).
+   **Clouds on the way down** (2026-12-12, after mont-fort.com): a sea of cloud under the letter, and once it has folded
+   the camera sinks "down past those layers and layers of soft clouds", which part onto the map — "subtle, yet
+   beautifully rendered … soft and delicate". Of six ways (watercolour sheets, cut paper, mont-fort's cards, puffs, a
+   ray-marched volume, a pencil-hatched volume) they picked the **volume, soft and real**: big billowy clouds with every
+   hand-made mark (inked rims, grain, hatching) turned off. On a sky, "hand-made" doesn't mean drawn on: soft light
+   and real shape won.
 7. **Glitches get noticed.** A one-frame flash, a crossfade that doubles lines, a layer on top of the wrong thing ("the
    pin layer is on top of the photo stacks") — check transitions frame by frame.
 
@@ -77,9 +83,14 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
 
 ## Execution — how they want the work done
 1. **New UI → a spike page first.** All options side by side over the live site, knobs, "Copy settings"; only the pick goes
-   into the site. Wiring one guess straight in was rejected: "not a good UI, i was expecting you to do it in a separated
+   into the site. Said again 2026-12-12, mid-task: "always build a separated page for such exploration" (the clouds went
+   on `spike/cloud-descent.html`, on top of the fold flight, never into `paper-fold.html` or the site). Wiring one guess straight in was rejected: "not a good UI, i was expecting you to do it in a separated
    page first, to tweak and adjust" (2026-12-05). A pasted settings JSON becomes the defaults **verbatim**.
-2. **Research before a new look.** Primary references first (Paper Terrain, Out of Eden Walk, illustrated travel journals,
+2. **Research before a new look.** When they bring a reference site ("I have a new website for you to study first"), take
+   it apart for real (its shipped code, shaders and models, not guesses from the look), survey the technique families
+   with primary sources, then **teach it in plain English** ("educate and guide me on how to properly do this for our
+   own") before or alongside the spike: what they do, what it costs, what fits ours. Subagents are fine for the
+   legwork ("run subagents for this if you need to"). Primary references first (Paper Terrain, Out of Eden Walk, illustrated travel journals,
    1939 banknotes), written to `research/*.md`; then options. When they say "start from anew" / "try not to re-purpose
    old research materials", don't build on the old spike — "looks like the same old 3D map".
 3. **Scope clear before design** on big pieces ("do not start design until scope is 100% clear"); bring your own creative

@@ -118,6 +118,21 @@ Needs the real GPU (no WebGL 2 → it jumps to the flat map), so `perf.mjs` can'
 hover · click = held · click again = gallery · Esc · wheel · drag · Esc home · double click off the land = home · resize;
 frames drawn per stage + screenshots, and it prints the held stack, the gallery state and the camera distance; repeat
 with `?eager` and diff). `live.mjs` stills: `GPU=1`.
+
+**Timed 3D spikes (the fold flight, the clouds): `scripts/multi-shot.mjs`.** It loads the page once with the real GPU,
+then for each step evaluates a JS snippet (pick an option, set knobs, seek the clock), waits, and screenshots. That
+takes seconds per frame, against a ~12 s page load for each `live.mjs` call. It also writes a labelled contact sheet:
+```bash
+node .claude/skills/visual-check/scripts/multi-shot.mjs "spike/cloud-descent.html?bare&t=0" <scratchpad>/shots plan.json
+# plan.json: [{ "name": "e_11.6", "js": "__clouds.pick('volume'); __fold.playing = false; __fold.seek(11.6)" }, …]
+# optional per step: "wait" (ms, default 700); env SIZE=1200x720, LOAD=10000 (ms before the first step), SHEET=0 (no sheet)
+```
+- **WebGL pages need `GPU=1`** on live.mjs: without it, "A WebGL context could not be created", and the 3D spikes stop.
+- **Run GPU Chromes one at a time.** Six in parallel gave blank pages and half-drawn spike panels. That was starvation,
+  not a page bug.
+- The fold/cloud spikes hold a moment with `?t=<s>` (paused), and `window.__fold` has `seek`, `T` (`turn`, `arrive`,
+  `mapAt` …) and `playing`. To read the camera along the flight, seek in a loop and read `__fold.pm.camera` after two
+  rAFs. That is how the deck heights were placed: the camera crosses y 14 → 7.5 at t ≈ 11.2 → 12.7 s.
 Baseline 2026-12-11 (local server, no compression, slow 4G): overture starts 4.8 s (was 19.3 s; the flat page 6.0 s), map-only
 live 25.3 s (three.js is 2 MB raw: ~410 KB gzipped on Cloudflare), longest freeze while the map builds ≈ 85 ms (was 335);
 at rest ~1 draw/s, GPU process 0 % (was 18 %). Since the idle shuffle (2026-12-11) an untouched page draws ~15–18/s on average (a hop every ~2.6 s);

@@ -158,6 +158,15 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   width, foot})` (the overture's Tegaki hand composited on one canvas texture; `makeNote`, `overlay`).
   `js/map3d/fold-prompt.js` + `css/fold-prompt.css` = "continue" written on the page (`createPageAsk`: corner · line ·
   seal; an invisible button over it). Research and every iteration: `research/paper-fold-3d.md`.
+- **Clouds under the letter** (2026-12-12, a spike, not in the site): `spike/cloud-descent.html` + `.js` runs the
+  folded-letter flight above as it is (`paper-fold.js` loaded first, its panel on the right, its settings shared) and lays
+  clouds under it that the camera sinks through after the turn (`T.turn` → `T.arrive`); its own panel on the left
+  (options A–F, knobs, Copy settings; `?cloud=sheets|cut|cards|puffs|volume|pencil`; `window.__clouds`; localStorage
+  `fieldnotes-cloud-descent-1`). `js/map3d/clouds.js` = `createClouds(pm, settings)` → `{ set, tick(now, {hole, center,
+  sky}) }`: one tiling 64³ noise field (`Data3DTexture`, R gradient fBm, G Worley fBm) drawn as horizontal sheets, puffs
+  (sorted billboards) or a half-resolution ray-marched volume (its own render target, composited by a full-screen quad);
+  near/cross/far fades, a ragged opening round the landing point; `CLOUD_DEFAULTS`. The page also breathes the FOV and
+  lets the depth of field go while in the clouds. Study: `research/clouds.md` (mont-fort.com taken apart).
 - `js/overture-tune.js` — `?tune` panel: fonts, sizes, pen, timing, camera, fly-in. `?ot=12` holds a frame.
 - `spike/fonts.html` — every handwriting font side by side; "Use for journal/title" feeds `?tune`.
 - `spike/writing.html` — writing studio: the overture + every control docked (speed, letter spacing, kerning via

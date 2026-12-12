@@ -36,6 +36,13 @@ Files and engine API: `references/files.md` → *The 3D map*. Tune on `spike/pap
   numbers), the table's tone; water-lining is there but off. `SURROUND_DEFAULTS` = their pasted settings; site-3d.js mounts
   it before `warm()` (built in ~10 ms slices behind the overture), `window.__surround.set({...})` live. The tilt-shift blurs
   the far table: anything new out there must sit near the land or be bold.
+- **The folded letter and the clouds under it** (2026-12-12): spikes, not in the site yet; the flow into the site is
+  still to be planned. `spike/paper-fold.html` (the letter: `FOLD_DEFAULTS`) and `spike/cloud-descent.html` (the same
+  flight plus clouds: `js/map3d/clouds.js`, `CLOUD_DEFAULTS` = the user's pick, **E · Volume**). The clouds live in the
+  map's own scene and are drawn over it (a half-resolution ray-march into their own target, composited by a full-screen
+  quad); the map is never crossfaded under them; they are gone by landing, and only then the map draws. The DoF knows
+  only the land's depth, so the page lets it go while in the clouds (`sharp`). The camera crosses the deck (5.9 … 10.4)
+  in the last of its descent: lengthen the fold's `land` before thickening the clouds. Study: `research/clouds.md`.
 - Check with `visual-check`'s `walk-3d.mjs` / `perf-3d.mjs` (real GPU); `GL=1` for software WebGL stills.
 
 The map is **generated**, not drawn by hand: real geography (Natural Earth + an elevation

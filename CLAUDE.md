@@ -17,7 +17,7 @@ and check-in APIs.
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
-| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold) |
+| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold, cloud-descent) |
 | Archived | `spike/wall.html` (the old photo wall; `js/engine.js`, `intro.js`, `focus.js`, `css/materials.css` reusable), `story/` |
 | Plans & research | `docs/*-plan.md` (hosting: Cloudflare Pages + R2), `research/*.md` |
 
@@ -40,6 +40,11 @@ and check-in APIs.
   `FOLD_DEFAULTS` in `spike/paper-fold.js` (their pasted settings) + `SHEET_DEFAULTS` in `js/map3d/fold-sheet.js`.
   Tried and dropped: the map rising behind the folding letter on a shorter flight; a first stop ("Open the letter");
   a "continue" button floating beside the letter.
+- **Clouds under the letter** (the user's pick on `spike/cloud-descent.html`, 2026-12-12, after mont-fort.com; NOT in
+  the site yet, it goes with the folded letter): a sea of cloud beneath the letter; once it has folded, the camera sinks
+  through it and the clouds part round the landing point. **E · Volume** (ray-marched at half resolution, lit by the
+  sun): big billowy torn-edged clouds in four decks low over the table (5.9 … 10.4), the lens a touch tighter in them.
+  `CLOUD_DEFAULTS` in `js/map3d/clouds.js` (their pasted settings). Study: `research/clouds.md`.
 - **The flat map's zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
   (1.86× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).
 - **The 3D map (`index.html`) zooms its own way** (the user, 2026-12-11): smooth wheel/pinch between home (camera 9.8) and
