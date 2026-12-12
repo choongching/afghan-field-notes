@@ -2,6 +2,7 @@
 //   (held: glide in + lift), click it again (the gallery), Esc, wheel in, drag, Esc home, resize): per stage the frames drawn per second early (first 0.6 s) and late (last
 //   1 s), and a screenshot at each stage end. Moving = ~60 draws/s; at rest = ~1/s (the engine skips unchanged frames).
 //   Run it again with ?eager and compare the screenshots (only names mid-fade and the Kabul clock may differ).
+//   env CONTINUE=1: the opening's folded letter waits for "continue" — click it once written (else SKIP=1: Skip, the moment it shows).
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 const [url, prefix] = process.argv.slice(2);
@@ -27,7 +28,9 @@ const stage = async (name, act, hold = 2600) => { const t0 = await tAt(); if (ac
 const mouse = (type, x, y, extra = {}) => send('Input.dispatchMouseEvent', { type, x, y, button: extra.button ?? 'none', buttons: extra.buttons ?? 0, clickCount: extra.clickCount ?? 0, ...extra });
 // the opening
 const tOpen = await tAt();
-for (let i = 0; i < 100; i++) { await sleep(250); if (!(await ev('document.documentElement.classList.contains("opening")'))) break; }
+const go = process.env.CONTINUE ? `(() => { const b = document.querySelector('.fp-hit'); if (b && !b.hidden) b.click(); })()`
+  : process.env.SKIP ? `(() => { const b = document.querySelector('.ov-skip.on'); if (b) b.click(); })()` : null;
+for (let i = 0; i < 160; i++) { await sleep(250); if (go) await ev(go); if (!(await ev('document.documentElement.classList.contains("opening")'))) break; }
 stages.push({ name: 'opening', t0: tOpen, t1: await tAt() });
 await stage('rest', null, 3000);
 const at = await ev(`(() => { const r = window.__stacks.rects(); const b = r.find((q) => q[0] > 300 && q[2] < 1200 && q[1] > 200 && q[3] < 700) || r[0]; return [Math.round((b[0] + b[2]) / 2), Math.round((b[1] + b[3]) / 2)]; })()`);

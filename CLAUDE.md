@@ -26,22 +26,25 @@ and check-in APIs.
 
 ## Decisions already made (don't re-litigate)
 - The map **is** the site; the photo wall is archived (2026-09-30).
-- **Overture first**: a handwritten title + journal entry with real pen strokes (Tegaki; the title by one scribbling
-  hand, unwritten on exit, never faded). Only the sketched **Skip** button skips it. Then the map flies in and draws
+- **Overture first**: a handwritten title with real pen strokes (the title by one scribbling hand, unwritten on exit,
+  never faded), then the journal as the folded letter in the sky (below; since 2026-12-12; `?journal` = the journal
+  written on the page as before). Only the sketched **Skip** button skips it (a quick landing: the letter folds away
+  fast, a fast fall through the clouds, the map as usual). Then the map draws
   itself: outline, rivers, relief → names → notes → photo piles last in trip order (on the 3D map: a trail out of Kabul to the Wakhan, `trail*` in `STACK_DEFAULTS`). Reduced motion, Data Saver, `?f=`,
   `?still`, `?nooverture` get the old preloader instead.
 - **The journal as a folded letter in the air** (the user, 2026-12-12, after driftime.com's LetterFold; on the spike
-  `spike/paper-fold.html`, NOT in the site yet — the flow is still to be planned; the site keeps the overture above): a
+  `spike/paper-fold.html`; **in the site** since 2026-12-12 — `js/map3d/letter-flight.js`, after the title): a
   letter folded in three flies in through open sky (no map in view), unfolds by itself, the journal already written inside,
   on a wider-than-A4 sheet (860 px: shorter paragraphs). It **waits for the visitor**: "continue" is written onto the paper
   by the same hand in its bottom-right corner (P.T.O.); hover = a pencil loop round it; click = it folds back up and is
   left in the sky. The camera turns down to the map **only once the letter is fully folded**, and the map's own opening
   (rise, contours, rivers, names) **starts only when the camera has landed**. No haze ("too much"). Settings =
-  `FOLD_DEFAULTS` in `spike/paper-fold.js` (their pasted settings) + `SHEET_DEFAULTS` in `js/map3d/fold-sheet.js`.
+  `FOLD_DEFAULTS` in `spike/paper-fold.js` (their pasted settings; the site's copy in `js/map3d/letter-flight.js`) +
+  `SHEET_DEFAULTS` in `js/map3d/fold-sheet.js`.
   Tried and dropped: the map rising behind the folding letter on a shorter flight; a first stop ("Open the letter");
   a "continue" button floating beside the letter.
-- **Clouds under the letter** (the user's pick on `spike/cloud-descent.html`, 2026-12-12, after mont-fort.com; NOT in
-  the site yet, it goes with the folded letter): a sea of cloud beneath the letter; once it has folded, the camera sinks
+- **Clouds under the letter** (the user's pick on `spike/cloud-descent.html`, 2026-12-12, after mont-fort.com; in the
+  site with the folded letter): a sea of cloud beneath the letter; once it has folded, the camera sinks
   through it and the clouds part round the landing point. **E · Volume** (ray-marched at half resolution, lit by the
   sun): big billowy torn-edged clouds in four decks low over the table (5.9 … 10.4), the lens a touch tighter in them.
   `CLOUD_DEFAULTS` in `js/map3d/clouds.js` (their pasted settings). Study: `research/clouds.md`.

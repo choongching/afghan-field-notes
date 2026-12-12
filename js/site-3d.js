@@ -1,8 +1,11 @@
 // The site with the 3D map (index.html, the front page): the same story as the flat map (flat.html), with the paper relief of js/map3d/paper-map.js
 // (tuned on spike/paper-afghanistan.html) where the flat Leaflet sheet was.
-//   preloader / overture (handwritten title + journal, Skip) → the map flies in and plays its own opening
-//   (the camera dollies into the north-east while the land rises, rivers, pencil mountains, names, then the stacks
-//   pop up as a trail out of Kabul: js/map3d/stacks.js) → the frame closes in, the seals settle, the music is cued.
+//   preloader / overture (the handwritten title, Skip) → the sky: the journal as a folded letter flies in, opens, waits
+//   for "continue", folds; the camera sinks through the clouds and lands on the flat sheet (js/map3d/letter-flight.js,
+//   2026-12-12, the user's picks on spike/paper-fold.html + spike/cloud-descent.html) → the map's own opening (the land
+//   rises, rivers, pencil mountains, names, then the stacks pop up as a trail out of Kabul: js/map3d/stacks.js) → the
+//   frame closes in, the seals settle, the music is cued.
+//   ?journal = the journal written on the page as before (then the map flies in and its own camera dollies in).
 // The paper grain lies over the story and lifts away as the map flies in (over a moving 3D table it would swim).
 // Flags as the site: ?nooverture · ?still (no motion) · ?nomusic · ?noframe · ?ot= · ?tune · ?paper
 // · ?eager (draw every frame, even at rest: to tell a drawing bug from the engine's at-rest skipping)
@@ -45,6 +48,10 @@ if (still) preload.hidden = true;
 const tune = qs.has('tune');
 const overtureHold = qs.has('ot') ? +qs.get('ot') : null;
 const withOverture = withOpening && !qs.has('nooverture');
+const LETTER = withOverture && !qs.has('journal'); // the journal as the folded letter in the sky (else: on the page, as before)
+let flight = null, skipAsked = false; // js/map3d/letter-flight.js, once the map is built; Skip pressed before it began
+let builtResolve; const letterBuilt = new Promise((r) => { builtResolve = r; }); // the written title waits on it (no hitch as it is unwritten)
+let landedResolve; const letterLanded = new Promise((r) => { landedResolve = r; }); // Skip stays until the camera has landed
 const overtureEl = document.getElementById('overture');
 const stage = document.getElementById('map');
 const overtureReady = withOverture ? startOverture().catch((err) => {
@@ -68,6 +75,7 @@ function load3d() {
     const l = document.createElement('link'); l.rel = 'preload'; l.href = href; l.as = as; if (as === 'fetch') l.crossOrigin = 'anonymous';
     document.head.append(l);
   }
+  if (LETTER) import('./map3d/letter-flight.js').catch(() => {}); // the letter + the clouds: fetched alongside the engine (used once it is built)
   return (engine3d = Promise.all([import('./map3d/paper-map.js'), import('./map3d/stacks.js'), import('./map3d/surround.js'), import('./map3d/seal-face.js')]));
 }
 if (withOverture) overtureReady.then(() => load3d()); else load3d();
@@ -77,8 +85,9 @@ async function startOverture() {
   let saved = {};
   if (tune) try { saved = JSON.parse(localStorage.getItem('fieldnotes-overture') || '{}'); } catch {}
   const { createOverture } = await import('./overture.js');
-  const [ov] = await Promise.all([createOverture({ root: overtureEl, stage, settings: saved }), paper.ready]);
+  const [ov] = await Promise.all([createOverture({ root: overtureEl, stage, settings: LETTER ? { ...saved, journal: false } : saved }), paper.ready]);
   const go = () => { ov.play(); mountSkip(ov); };
+  if (LETTER && overtureHold === null && ov.schedule) ov.gate(ov.schedule.exitAt, Promise.race([letterBuilt, sleep(20000)])); // the written title waits for the letter
   if (overtureHold !== null) ov.hold(overtureHold);
   else if (!document.hidden) go();
   else addEventListener('visibilitychange', go, { once: true });
@@ -106,11 +115,17 @@ function mountSkip(ov) { // the pencil-drawn Skip (same strokes as js/site.js)
   btn.querySelector('.ov-skip-arrow').innerHTML = brush([[1, 6.5], [9, 5.8], [19, 6.2]], r, { w: 1.5, o: 0.85, taperIn: 0.1, taperOut: 0.05 })
     + brush([[13, 1.5], [19.2, 6.2], [12.5, 11]], r, { w: 1.3, o: 0.85, taperIn: 0.15, taperOut: 0.25 });
   btn.hidden = false;
+  if (LETTER) document.body.append(btn); // it outlives the overture: through the letter and the clouds, until the landing
   const showAt = ((ov.schedule?.dropDur ?? 0) + 0.4) * 1000;
-  setTimeout(() => { if (!ov.released) btn.classList.add('on'); }, showAt);
+  setTimeout(() => { if (!ov.released || LETTER) btn.classList.add('on'); }, showAt);
   const off = () => { btn.classList.remove('on'); setTimeout(() => { btn.hidden = true; }, 500); };
-  ov.atHandoff.then(off);
-  btn.addEventListener('click', () => { off(); ov.skipOut(); }, { once: true });
+  (LETTER ? letterLanded : ov.atHandoff).then(off);
+  btn.addEventListener('click', () => {
+    off();
+    if (!LETTER) { ov.skipOut(); return; }
+    // the letter's Skip: a quick landing — the title goes, the letter (if out) folds away fast, a fast fall through the clouds
+    if (flight?.started) flight.skip(); else { skipAsked = true; ov.skipOut(); }
+  }, { once: true });
 }
 Promise.race([document.fonts.load('30px "Architects Daughter"'), sleep(500)]).then(() => preload.classList.add('fonts-in'));
 
@@ -118,8 +133,9 @@ Promise.race([document.fonts.load('30px "Architects Daughter"'), sleep(500)]).th
 // Built behind the story, but not while the ink drop and the title are written (they want the frames to themselves):
 // it waits ~9 s into the overture (or Skip / the hand-off, whichever is first). Without the overture: at once.
 const lightbox = createLightbox({ reduced });
+// (the letter needs the map at the hand-off, right after the title: it is built once the title is written, while it holds)
 const buildAfter = withOverture
-  ? overtureReady.then((ov) => ov && overtureHold === null ? Promise.race([sleep(9000), ov.atHandoff]) : null)
+  ? overtureReady.then((ov) => ov && overtureHold === null ? Promise.race([sleep(LETTER ? (ov.schedule?.titleDone ?? 4) * 1000 : 9000), ov.atHandoff]) : null)
   : Promise.resolve();
 let stacks = null; // js/map3d/stacks.js, mounted once the map is built
 const mapReady = buildAfter.then(() => load3d()).then(([{ createPaperMap }]) => createPaperMap({
@@ -181,7 +197,16 @@ window.__controlDeps = controlDeps;
 }
 
 const overture = await overtureReady;
-if (withOpening) pm.pose(); // the opening's first frame waits behind the story (shown small as the page is rubbed out)
+if (LETTER && overture) { // the letter, the clouds: built now, in the map's own scene (a failure: the map flies in as before)
+  try {
+    const { createLetterFlight } = await import('./map3d/letter-flight.js');
+    const host = Object.assign(document.createElement('div'), { id: 'letter' }); host.setAttribute('aria-hidden', 'true'); document.body.append(host);
+    flight = await createLetterFlight(pm, { paras: overture.paragraphs, host });
+    window.__flight = flight;
+  } catch (err) { console.error('the letter:', err); flight = null; landedResolve(); }
+  builtResolve();
+}
+if (withOpening && !flight) pm.pose(); // the opening's first frame waits behind the story (shown small as the page is rubbed out)
 if (overture) stage.classList.add('waiting'); // its edges feathered into the paper until it has flown in
 if (!overture) {
   await sleep(Math.max(0, 900 - (performance.now() - started)));
@@ -194,6 +219,10 @@ if (overture) { // the story's last line (or Skip): the map flies in, its feathe
   const fly = overture.settings?.flySeconds ?? 2.8;
   stage.style.setProperty('--fly', `${fly}s`); stage.classList.replace('waiting', 'flying');
   setTimeout(() => stage.classList.remove('flying'), fly * 1000 + 100);
+  if (flight) { // the sky, from the first frame the stage shows
+    flight.start({ skipped: skipAsked }); flight.landed.then(landedResolve);
+    html.classList.add('m3d-live'); pm.start();
+  }
   overture.release();
 }
 else if (withOpening) await sleep(250);
@@ -202,6 +231,17 @@ if (!withOpening) { // reduced motion, Data Saver, ?still: the finished map at h
   pm.playIntro(); pm.home(); Object.assign(pm.cam, pm.tgt); pm.start();
   html.classList.add('m3d-live');
   border?.show(); startControls(0); music?.cue();
+} else if (flight) {
+  // the letter's flight plays the map's opening on its own clock once it has landed: the notes and seals settle in then
+  await flight.mapStart;
+  html.classList.add('op-play');
+  document.getElementById('titleBlock').style.setProperty('--xd', '1.7s');
+  document.getElementById('hint').style.setProperty('--xd', '4.7s');
+  border?.enter();
+  startControls(4.3, 1.3);
+  music?.cue();
+  await flight.done;
+  html.classList.remove('opening', 'op-play');
 } else {
   // the opening: the map's own (paper-map.js playIntro) — the notes and seals settle in on the flat map's schedule
   html.classList.add('m3d-live', 'op-play');

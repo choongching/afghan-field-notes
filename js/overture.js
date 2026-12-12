@@ -19,9 +19,14 @@
 //   const ov = await createOverture({ root, stage, settings })
 //   ov.play()          start the clock
 //   ov.atHandoff       Promise — the story has reached its end; the clock waits there
+//   ov.gate(t, p)      the clock waits at t (a still moment) until Promise p settles (the site: the written title waits
+//                      while the folded letter is built — work that would hitch the title being unwritten); Skip opens it
 //   ov.release()       fly the map in (the page is already erased) → Promise, resolves when the overture is gone
 //   ov.skip()          straight to the hand-off (not wired to any input)
 //   ov.skipOut()       the Skip button: the writing fades out, then straight to the hand-off (the map arrives as usual)
+//
+// journal: false (js/site-3d.js, 2026-12-12: the journal is a folded letter in the sky, js/map3d/letter-flight.js): only the
+// ink drop and the title; the moment the title has been unwritten is the hand-off (no page, no eraser).
 
 import { TegakiEngine, variationPlugin, taperPlugin, boilPlugin, glowPlugin } from '../vendor/tegaki-1.1.0/core/index.mjs';
 import { createInkDrop } from './ink-drop.js';
@@ -68,6 +73,7 @@ export const OVERTURE_DEFAULTS = { // tuned by the user in the writing studio (2
   camera: true,
   // the eraser: once the last line has held, the whole page is rubbed out — very fast — and only then the map starts
   eraseSeconds: 0.7, afterErase: 0.8,
+  journal: true, // false: no journal on the page (the folded letter carries it): the hand-off follows the title
   inkRes: 0, // × the screen's resolution for the writing's canvases; 0 = as sharp as the camera's close-up needs
   // the map arriving
   flyFrom: 0.4, flyTilt: 0, flySeconds: 2.8,
@@ -191,7 +197,7 @@ export async function createOverture({ root, stage, settings = {} }) {
         timing, quality: { smoothing: true, pixelRatio: S.inkRes || (S.camera ? inkFor(camera.options.zoom) : 1) }, shaper: !!shaper, onChangeTimeline });
       return { el: host, engine, dur: engine.duration, last: -1, text: words.get(el) };
     };
-    engines = paras.map((p, i) => mk(p, bodyFont, 20 + i));
+    engines = S.journal ? paras.map((p, i) => mk(p, bodyFont, 20 + i)) : [];
     buildTitle(titleFont);
     await new Promise(requestAnimationFrame); // let them lay out
     for (const e of engines) e.dur = e.engine.duration;
@@ -231,6 +237,11 @@ export async function createOverture({ root, stage, settings = {} }) {
     const dropDur = S.inkDrop ? S.dropSeconds : 0, titleAt = S.inkDrop ? Math.max(0, S.dropSeconds - S.dropOverlap) : 0;
     const titleDone = titleAt + hand.piece.duration;
     const exitAt = titleDone + S.titleHold;
+    if (!S.journal) { // the title alone: the hand-off as soon as it has been unwritten
+      const handoff = exitAt + S.titleLeaveIn + 0.1;
+      sched = { paraAt: [], peekAt: null, dropDur, titleAt, titleDone, exitAt, pageAt: Infinity, endAt: Infinity, eraseAt: Infinity, eraseDur: S.eraseSeconds, handoff, end: handoff + S.flySeconds };
+      return;
+    }
     const bodyRaw = body.reduce((a, e) => a + e.dur, 0);
     const bodySpeed = bodyRaw / Math.max(1, S.bodySeconds);
     let t = exitAt + S.titleLeaveIn + S.afterTitle;
@@ -395,7 +406,7 @@ export async function createOverture({ root, stage, settings = {} }) {
 
   // ---- the clock ----
   const clock = { t: 0, playing: false, held: false, last: 0, rate: 1 }; // rate: playback speed (spike pages)
-  let handoffResolve, released = false, releaseResolve, raf = 0, holdSince = 0;
+  let handoffResolve, released = false, releaseResolve, raf = 0, holdSince = 0, gate = null;
   const atHandoff = new Promise((r) => { handoffResolve = r; });
   const done = new Promise((r) => { releaseResolve = r; });
   function tick(now) {
@@ -403,6 +414,10 @@ export async function createOverture({ root, stage, settings = {} }) {
     if (!clock.playing) return;
     const dt = Math.min(0.1, (now - clock.last) / 1000) * clock.rate; clock.last = now;
     let t = clock.t + dt;
+    if (gate && t >= gate.at && clock.t <= gate.at + 1e-6) { // held at the gate: the same small pencil line after a moment
+      t = gate.at; holdSince ||= now;
+      loader.classList.toggle('on', !!stage && now - holdSince > 900);
+    }
     if (!released && t >= sched.handoff) {
       t = sched.handoff; handoffResolve();
       // waiting on the map: after a moment, the small pencil line says it's still coming
@@ -439,12 +454,14 @@ export async function createOverture({ root, stage, settings = {} }) {
     cam.style.transition = `opacity ${ms}ms ease`; cam.style.opacity = '0';
     setTimeout(() => { skip(); cam.style.transition = cam.style.opacity = ''; play(); }, ms);
   }
-  function skip() { if (!released && sched && clock.t < sched.handoff) { clock.t = sched.handoff; render(clock.t, true); } }
+  function openGate() { if (!gate) return; gate = null; holdSince = 0; loader.classList.remove('on'); }
+  function skip() { openGate(); if (!released && sched && clock.t < sched.handoff) { clock.t = sched.handoff; render(clock.t, true); } }
 
   await build();
   root.classList.add('ov-live'); // the words are pen engines now: the page may show (css/overture.css)
   return {
     play, pause, seek, skip, skipOut, release, atHandoff, done,
+    gate(at, p) { if (clock.t > at) return; const g = (gate = { at }); Promise.resolve(p).finally(() => { if (gate === g) openGate(); }); },
     get t() { return clock.t; }, get schedule() { return sched; }, get playing() { return clock.playing; }, get released() { return released; },
     get settings() { return S; },
     get rate() { return clock.rate; }, set rate(v) { clock.rate = v; },

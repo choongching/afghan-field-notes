@@ -127,6 +127,14 @@ node .claude/skills/visual-check/scripts/multi-shot.mjs "spike/cloud-descent.htm
 # plan.json: [{ "name": "e_11.6", "js": "__clouds.pick('volume'); __fold.playing = false; __fold.seek(11.6)" }, …]
 # optional per step: "wait" (ms, default 700); env SIZE=1200x720, LOAD=10000 (ms before the first step), SHEET=0 (no sheet)
 ```
+- **The site's opening waits for "continue"** on the folded letter: `walk-3d.mjs` takes `CONTINUE=1` (click it once
+  written) or `SKIP=1`; `perf-3d.mjs` takes `SKIP=1` or a `CAP`; a multi-shot plan clicks `.fp-hit` (the invisible
+  button over the word) once `!document.querySelector('.fp-hit').hidden`. `window.__flight.t` is the flight's clock.
+- **A multi-shot screenshot taken while shaders compile can freeze the page's timers for seconds** (seen with Skip
+  pressed at the title's gate): a step that "didn't happen" may be the harness. Re-check it in-page (one step that
+  clicks, then records rAF gaps and state in a loop) before calling it a bug.
+- **The stock `python3 -m http.server` drops connections** under the map's tile bursts (ERR_CONNECTION_RESET /
+  ERR_SOCKET_NOT_CONNECTED in e2e): run `scripts/serve.py . <port>` for e2e.
 - **WebGL pages need `GPU=1`** on live.mjs: without it, "A WebGL context could not be created", and the 3D spikes stop.
 - **Run GPU Chromes one at a time.** Six in parallel gave blank pages and half-drawn spike panels. That was starvation,
   not a page bug.

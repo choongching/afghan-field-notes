@@ -36,13 +36,21 @@ Files and engine API: `references/files.md` → *The 3D map*. Tune on `spike/pap
   numbers), the table's tone; water-lining is there but off. `SURROUND_DEFAULTS` = their pasted settings; site-3d.js mounts
   it before `warm()` (built in ~10 ms slices behind the overture), `window.__surround.set({...})` live. The tilt-shift blurs
   the far table: anything new out there must sit near the land or be bold.
-- **The folded letter and the clouds under it** (2026-12-12): spikes, not in the site yet; the flow into the site is
-  still to be planned. `spike/paper-fold.html` (the letter: `FOLD_DEFAULTS`) and `spike/cloud-descent.html` (the same
+- **The folded letter and the clouds under it** (2026-12-12): in the site (`js/map3d/letter-flight.js`, wired in
+  `js/site-3d.js`; `?journal` = the old journal on the page), tuned on `spike/paper-fold.html` (the letter: `FOLD_DEFAULTS`) and `spike/cloud-descent.html` (the same
   flight plus clouds: `js/map3d/clouds.js`, `CLOUD_DEFAULTS` = the user's pick, **E · Volume**). The clouds live in the
   map's own scene and are drawn over it (a half-resolution ray-march into their own target, composited by a full-screen
   quad); the map is never crossfaded under them; they are gone by landing, and only then the map draws. The DoF knows
   only the land's depth, so the page lets it go while in the clouds (`sharp`). The camera crosses the deck (5.9 … 10.4)
   in the last of its descent: lengthen the fold's `land` before thickening the clouds. Study: `research/clouds.md`.
+  The site's flow: the overture runs with `journal: false` (title only); the map is built once the title is written,
+  and the overture **gates** the written title (`ov.gate`) until the letter is built, so no build hitch shows while it
+  is unwritten; at the hand-off the stage flies in onto the sky. Skip = a quick landing (`flight.skip()`: the clock 4×
+  in the air, 1.8× down). The frame, seals, title lettering and music come in at `flight.mapStart` (the land rising).
+  The flight drives the map's `playIntro` on its own clock: keep the engine's intro clock **in step** (`I.t0 = now -
+  it`), never parked — the engine's `introTick` runs before the page's frame handlers, and a parked clock flattened
+  the land for them each frame (the stacks seated themselves on flat paper, half sunk in the relief).
+  A pick made on the spikes is pasted into `FOLD_DEFAULTS` in `letter-flight.js` (and `CLOUD_DEFAULTS` in `clouds.js`).
 - Check with `visual-check`'s `walk-3d.mjs` / `perf-3d.mjs` (real GPU); `GL=1` for software WebGL stills.
 
 The map is **generated**, not drawn by hand: real geography (Natural Earth + an elevation
@@ -304,6 +312,8 @@ map-specific consequences.
   (The local python server doesn't compress — Leaflet shows 147 KB there, ~42 KB on Cloudflare.)
 
 ## Opening scene (preloader → drawing → names → notes → photos)
+- **On the 3D site since 2026-12-12 the journal is the folded letter** (above): the overture there is the ink drop and
+  the title only (`journal: false`); what follows about the journal on the page holds for `?journal` and the flat map.
 - **Overture first** (`js/overture.js`, on main since 2026-12-04): ink drop → handwritten title + journal entry written stroke
   by stroke (user rejected mask/wipe reveals — "not robotic masking"). The journal is Tegaki; the **title** (2026-12-05)
   is `js/scribble.js`: Tegaki's own stroke data from the font bundle, written by one simulated hand (minimum-jerk

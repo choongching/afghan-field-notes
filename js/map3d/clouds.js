@@ -83,7 +83,7 @@ async function makeField(pm, N = 64) {
           R[(z * N + y) * N + x] += v * amp;
         }
       }
-      if (z % 16 === 15) await pm.slice();
+      await pm.slice(); // (yields only once ~10 ms have gone by)
     }
   }
   for (const [P, amp] of [[4, 0.6], [8, 0.27], [16, 0.13]]) {
@@ -101,7 +101,7 @@ async function makeField(pm, N = 64) {
         }
         G[(z * N + y) * N + x] += (1 - Math.min(1, Math.sqrt(m))) * amp;
       }
-      if (z % 16 === 15) await pm.slice();
+      await pm.slice(); // (yields only once ~10 ms have gone by)
     }
   }
   const norm = (A) => { let lo = Infinity, hi = -Infinity; for (const v of A) { if (v < lo) lo = v; if (v > hi) hi = v; } for (let i = 0; i < A.length; i++) A[i] = (A[i] - lo) / (hi - lo); };
@@ -417,6 +417,7 @@ export async function createClouds(pm, settings = {}) {
         const was = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(volScene, volCam); renderer.setRenderTarget(was);
         renderer.setClearColor(scene.background, 1);
       },
+      warm: () => renderer.compileAsync(volScene, volCam), // its own little scene: the page's warm-up never sees it
       dispose() { root.remove(comp); compMat.dispose(); volMat.dispose(); quad.dispose(); rt?.dispose(); },
     };
   }
@@ -439,7 +440,7 @@ export async function createClouds(pm, settings = {}) {
   }
   function set(patch = {}) { Object.assign(S, patch); rebuild(); uniforms(); }
   set();
-  renderer.compile(scene, camera);
+  renderer.compileAsync(scene, camera).catch(() => {}); // (in the background: a blocking compile hitched the page's animation)
 
   let visible = true;
   const wd = new THREE.Vector2();
@@ -459,6 +460,8 @@ export async function createClouds(pm, settings = {}) {
   return {
     S, set, tick, get kind() { return built?.kind; }, get count() { return built?.count ?? built?.objs.length; },
     get visible() { return visible; }, set visible(v) { visible = v; },
+    // compile and upload ahead of the first frame that shows them (the site: while the title is on screen)
+    async warm() { renderer.initTexture(tex); const all = renderer.compileAsync(scene, camera); await built?.warm?.(); await all; },
     dispose() { built?.dispose(); scene.remove(root); tex.dispose(); scene.background.copy(skyBase); scene.fog.color.copy(fogBase); },
   };
 }

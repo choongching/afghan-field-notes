@@ -146,7 +146,7 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   drift/lean-in. The spike: aim read from Tegaki's strokes, Gaussian-smoothed, a pure function of the clock; shots
   Line by line / Close follow / Part by part / Slow drift / Macro / No camera; overview with the camera frame; it drives
   the same `js/journal-camera.js` the site runs ("Your pick" = the site's).
-- **The folded letter** (2026-12-12, a spike, not in the site yet; the journal's possible new form, after driftime.com's
+- **The folded letter** (2026-12-12; in the site since then as `js/map3d/letter-flight.js`, below; after driftime.com's
   LetterFold): `spike/paper-fold.html` + `.js` — the map's own scene (`createPaperMap` + `mountSurround`), one clock
   (scrub, `?t=`, `?mode=written|live`, `?reveal=folded|early`, `?ask=corner|line|seal`, `?bare`; `window.__fold`
   {seek, set, T, waiting}; localStorage `fieldnotes-paper-fold-11`). The camera cruises far out over the table looking
@@ -158,7 +158,7 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   width, foot})` (the overture's Tegaki hand composited on one canvas texture; `makeNote`, `overlay`).
   `js/map3d/fold-prompt.js` + `css/fold-prompt.css` = "continue" written on the page (`createPageAsk`: corner · line ·
   seal; an invisible button over it). Research and every iteration: `research/paper-fold-3d.md`.
-- **Clouds under the letter** (2026-12-12, a spike, not in the site): `spike/cloud-descent.html` + `.js` runs the
+- **Clouds under the letter** (2026-12-12, a spike; the pick is in the site through `letter-flight.js`): `spike/cloud-descent.html` + `.js` runs the
   folded-letter flight above as it is (`paper-fold.js` loaded first, its panel on the right, its settings shared) and lays
   clouds under it that the camera sinks through after the turn (`T.turn` → `T.arrive`); its own panel on the left
   (options A–F, knobs, Copy settings; `?cloud=sheets|cut|cards|puffs|volume|pencil`; `window.__clouds`; localStorage
@@ -167,6 +167,12 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   (sorted billboards) or a half-resolution ray-marched volume (its own render target, composited by a full-screen quad);
   near/cross/far fades, a ragged opening round the landing point; `CLOUD_DEFAULTS`. The page also breathes the FOV and
   lets the depth of field go while in the clouds. Study: `research/clouds.md` (mont-fort.com taken apart).
+- **`js/map3d/letter-flight.js`** — the site's letter + clouds (`createLetterFlight(pm, {paras, host})` → `start({skipped})`,
+  `skip()`, Promises `mapStart` / `landed` / `done`; `window.__flight` {t, T(), waiting, skipped, seek, paused}): the
+  spike's fold flight as a module, `FOLD_DEFAULTS` = the user's pick, the clouds from `CLOUD_DEFAULTS`; it warms the
+  letter's and the clouds' shaders before the hand-off and hands focus, FOV and DoF back when done. `js/site-3d.js`:
+  `LETTER` (off with `?journal`), the overture with `journal: false`, `ov.gate(exitAt, letterBuilt)`, Skip moved to
+  `<body>` until the landing (`body > .ov-skip` in `css/overture.css`).
 - `js/overture-tune.js` — `?tune` panel: fonts, sizes, pen, timing, camera, fly-in. `?ot=12` holds a frame.
 - `spike/fonts.html` — every handwriting font side by side; "Use for journal/title" feeds `?tune`.
 - `spike/writing.html` — writing studio: the overture + every control docked (speed, letter spacing, kerning via

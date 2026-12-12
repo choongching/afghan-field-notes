@@ -45,6 +45,8 @@
   font: 19px/1 "Architects Daughter", cursive; letter-spacing: .07em; transform: rotate(-1.6deg);
   opacity: 0; transition: opacity .6s ease, transform .25s ease; -webkit-tap-highlight-color: transparent; }
 .ov-skip[hidden] { display: none; }
+/* with the folded letter (js/site-3d.js) Skip outlives the overture: on the page, over the sky and the clouds, until the landing */
+body > .ov-skip { position: fixed; z-index: 1002; }
 .ov-skip.on { opacity: .82; }
 .ov-skip.on:hover, .ov-skip.on:focus-visible { opacity: 1; transform: rotate(-1.6deg) translateY(-1px); }
 .ov-skip:focus { outline: none; }
