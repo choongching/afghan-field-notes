@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="../css/fold-prompt.css">
+<title>The Preface: the title in the sky, the camera away down to the letter (spike)</title>
+<!-- Spike (2026-12-12, started fresh): the start of everything. After the user's reference (a screen recording: a title in
+     a blue sky, a cumulus bank rising over it as the camera tilts down, a whiteout inside the cloud, out under its base):
+     "Field Notes from / AFGHANISTAN" written by the overture's hand in the air between soft layers of cloud, left hanging
+     (not unwritten), and the camera dollies and pans away downwards through the clouds to the folded letter hanging in the
+     clear air under them. No map. js/map3d/preface.js; every knob is live. Settings are kept in localStorage; "Copy settings". -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1c1b; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .panel { position: fixed; right: 16px; top: 16px; width: 318px; max-height: calc(100% - 32px); overflow: auto; background: rgba(28, 27, 26, .84); color: #eee9e1; border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 2; }
+  .panel.min { width: auto; } .panel.min .body { display: none; }
+  .panel h1 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .panel p { margin: 0 0 8px; color: #b9b3a9; font-size: 11.5px; }
+  .panel h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 12px 0 6px; }
+  .panel button { font: inherit; font-size: 11.5px; color: #eee9e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .panel button.on { background: #eee9e1; color: #1d1c1b; }
+  .opt { display: grid; gap: 4px; }
+  .opt button { text-align: left; }
+  .opt button small { display: block; color: #a9a39a; font-size: 10.5px; margin-top: 2px; }
+  .opt button.on small { color: #4a4743; }
+  .knob { display: grid; grid-template-columns: 124px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+  .knob label { font-size: 11.5px; } .knob input[type=range] { width: 100%; } .knob output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  .knob select, .knob input[type=color], .knob input[type=text] { width: 100%; grid-column: span 2; box-sizing: border-box; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .scrub { display: grid; grid-template-columns: 1fr 52px; gap: 6px; align-items: center; margin-top: 8px; }
+  .scrub input { width: 100%; } .scrub output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  details summary { cursor: pointer; font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 12px 0 6px; }
+  #status { font: 10.5px ui-monospace, Menlo, monospace; color: #9a958e; margin-top: 6px; }
+  pre#out { white-space: pre-wrap; word-break: break-all; font: 10px/1.35 ui-monospace, Menlo, monospace; color: #a9a39a; margin: 8px 0 0; max-height: 80px; overflow: auto; }
+  #loading { position: fixed; left: 20px; bottom: 18px; color: #cfc9bf; font: 11px ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="loading">building the clouds…</div>
+<aside class="panel" id="panel">
+  <h1>The Preface · the title in the sky <button id="min" title="fold the panel away">–</button></h1>
+  <div class="body">
+    <p>The title is written in the air between soft clouds and left hanging there; the camera dollies and pans away downwards,  through the clouds, to the folded letter in the clear air under them; it unfolds, waits for its "continue", folds back up, and the camera sinks on down into the sea of cloud. Pick a move, tune it; every knob is live. "Replay" plays it from the very start.</p>
+    <div class="row"><button id="replay">Replay</button><button id="fromMove" title="from just before the camera sets off">From the move</button><button id="pause">Pause</button><button id="cont" title="press the letter's &quot;continue&quot;">Continue ▸</button><button id="fromLetter" title="from just before the camera reaches the letter">From the letter</button></div>
+    <div class="scrub"><input id="scrub" type="range" min="0" max="12" step="0.01" value="0"><output id="tOut">0.0 s</output></div>
+    <h2>The camera's move</h2>
+    <div class="opt" id="opts"></div>
+    <div id="knobs"></div>
+    <div class="row"><button id="copy">Copy settings</button><button id="reset">Reset this move</button></div>
+    <pre id="out"></pre>
+    <div id="status"></div>
+  </div>
+</aside>
+<script type="module" src="preface.js"></script>
+</body>
+</html>

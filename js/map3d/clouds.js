@@ -56,7 +56,7 @@ const STYLES = ['sheets', 'puffs', 'volume'];
 function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // ---------- the field: 64³, tiling, R = gradient fBm, G = inverted Worley fBm ----------
-async function makeField(pm, N = 64) {
+export async function makeField(pm, N = 64) { // (exported for js/map3d/preface.js)
   const rnd = mulberry32(1939), n3 = N * N * N;
   const R = new Float32Array(n3), G = new Float32Array(n3);
   const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
