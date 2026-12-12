@@ -81,7 +81,10 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
    sky, **not unwritten**; the camera dollies and pans away downwards from it, clouds rising over the words, to the letter.
    "Field Notes from" in title case, not capitals; our own typography (the hand, Kalam, the ink). It is "way above the
    ground": no map, no hint of it, until the letter scene has moved away. They asked for the camera's move to be creative,
-   "not too stale and too static".
+   "not too stale and too static". Of five moves they first picked A · tilt and sink (the reference), then, tuning it,
+   settled on **B · crane straight down** — level, dropping like a lift through the bank — and made everything quicker
+   (title → letter 4.6 → 3.1 s, refold 1.2 → 0.8 s, the letter opening sooner), the letter more sunlit and more turned.
+   It became the site's opening the same day.
    **Faster than the first cut.** Opening motion first built at a "cinematic" pace came back "faster by 3 times" (the
    dolly 4.2 → 1.4 s; the refold 2.2 → 1.2 s; the title unwritten 0.6 → 0.3 s), and things overlap instead of queueing:
    the camera already moving as the title is unwritten, the letter opening as the camera settles, the land rising
@@ -98,7 +101,8 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
 - **A "go on" belongs to the thing itself**: the letter's "continue" is written on the paper by the journal's hand, in
   the corner like a P.T.O., not a button floating beside it ("on the paper itself … almost like part of the journal
   writing"). Hover draws a pencil loop round it. It must still be *obvious* (2026-12-12: "more obvious" → pencil
-  hatching in the loop, options on `spike/letter-entry.html`).
+  hatching in the loop, options on `spike/letter-entry.html`). On the Preface they then chose the plain loop on hover
+  (`askMark: 'loop'`, a touch bigger, 0.92) over the loop + hatching shown from the start: obvious enough by its place.
 - Laptop/desktop first; phones aren't judged yet ("forget about phone view").
 - **Keep features simple when they say simple** ("we just want a simple video upload and player"; "this is not a full
   CRUD web app"; hosting: "keep it as it is now"). Don't re-propose what they declined.

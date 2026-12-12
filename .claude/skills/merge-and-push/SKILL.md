@@ -98,5 +98,17 @@ git push origin main                                                   # plain p
 git fetch -q origin && git rev-parse --short main && git rev-parse --short origin/main   # must match (--short takes one name)
 ```
 Read every hit before pushing (a "secret" may be the word `token` in a comment). Tell the user what becomes public
-(spikes, research, images) and that backup tags stay local. No CI exists (.github/workflows absent); Cloudflare
-Pages, once connected, deploys from main.
+(spikes, research, images) and that backup tags stay local. No CI exists (.github/workflows absent); pushing does not
+deploy.
+
+## 6. Deploy (only on an explicit "deploy" for this change)
+The live site (https://afghan-field-notes.pages.dev) is a direct upload: `npm run deploy` (= `tools/build-dist.mjs`
+whitelisting into `dist/` — no spikes, only the prints photos.json uses — then `wrangler pages deploy`). Deploy from a
+clean tree on `main` = `origin/main`, so the live site is what GitHub has.
+- **What is live now?** `dist/` is the last build: its time (`stat dist/index.html`) and `cmp` of a few files against the
+  repo (`js/site-3d.js`, the module you changed) tell which commits went out. Say which changes are *not* live.
+- **After deploying, prove it**: `curl -s https://afghan-field-notes.pages.dev/<file> | cmp - <file>` for the changed
+  files — but `/index.html` answers 308 → `/`, so compare `/` with `index.html` (a bare curl of `/index.html` is empty and
+  "differs"). Then play the opening on the live URL (`visual-check/scripts/walk-preface.mjs
+  "https://afghan-field-notes.pages.dev/?nomusic" <dir>`): it must reach the finished map with no errors.
+- Report what visitors now see (the section above), and that a visitor's browser may need a hard refresh.

@@ -118,6 +118,13 @@ Needs the real GPU (no WebGL 2 → it jumps to the flat map), so `perf.mjs` can'
 hover · click = held · click again = gallery · Esc · wheel · drag · Esc home · double click off the land = home · resize;
 frames drawn per stage + screenshots, and it prints the held stack, the gallery state and the camera distance; repeat
 with `?eager` and diff). `live.mjs` stills: `GPU=1`.
+**The opening (the Preface, the default since 2026-12-12)**: `scripts/walk-preface.mjs <url> <outdir>` shoots every stage
+from the empty sky to the finished map (title written · the crane down · the letter open · "continue" pressed · down into
+the cloud · the hand-over every ~0.3 s · the map) with a state line per shot; lay them out as one contact sheet (PIL) and
+read it. Check the hand-over seam by sampling pixels either side (`12-handover` vs `13-after-*`): the two whiteouts
+matched within a few levels on 2026-12-12. It runs against the live URL too (after a deploy: proof the live site plays
+it). `walk-3d.mjs CONTINUE=1` works on the Preface as well (it clicks the letter's `.fp-hit`); `?nopreface` = the old
+overture path (the ink drop, the title page), still to be walked when touching `letter-flight.js`.
 
 **Timed 3D spikes (the fold flight, the clouds): `scripts/multi-shot.mjs`.** It loads the page once with the real GPU,
 then for each step evaluates a JS snippet (pick an option, set knobs, seek the clock), waits, and screenshots. That

@@ -167,7 +167,7 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   (sorted billboards) or a half-resolution ray-marched volume (its own render target, composited by a full-screen quad);
   near/cross/far fades, a ragged opening round the landing point; `CLOUD_DEFAULTS`. The page also breathes the FOV and
   lets the depth of field go while in the clouds. Study: `research/clouds.md` (mont-fort.com taken apart).
-- **The title and the sky as one world** (2026-12-12, a spike; no pick yet — `SKY_DEFAULTS` = the site as it was): the
+- **The title and the sky as one world** (2026-12-12, a spike; no pick — overtaken by the Preface; still reached with `?sky=` — `SKY_DEFAULTS` = the site as it was): the
   user: the title on its warm paper and the letter in a grey sky "are not gel together"; hard request: the paper grain stays
   over the whole opening. `spike/opening-sky.html` + `.js` plays the live site in a frame (`../index.html?nomusic&sky=<json>`)
   with one panel: ways A · now, B · a paper sky, C · the sky behind the title, D · a deeper parchment, every knob (↻ =
@@ -182,7 +182,7 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   same grain (paper.js's tooth + mottle) is baked into the letter's own paper via `page.repaper()`, `letterGrain` 1.5 ×
   size 1.4 ≈ the screen's). The sky behind
   the title is built when the title is written (building while it is written hitched the pen: 84–119 ms frames).
-- **How the letter comes in: a camera dolly** (2026-12-12, a spike; no pick yet — `ENTRY_DEFAULTS` = the site as it is):
+- **How the letter comes in: a camera dolly** (2026-12-12, a spike; no pick — overtaken by the Preface; still reached with `?entry=` — `ENTRY_DEFAULTS` = the old opening):
   the user's storyboard (four frames): the letter hangs still just below the frame; the camera comes down (crane) or
   tilts down and pushes in (dolly), so it rises in from the bottom edge, growing, rests a little below the middle, the
   camera stops, it opens; and clouds close behind the paper from the first frame to the last ("not too distant … close
@@ -231,8 +231,8 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   inside the loop on hover · 'drawn' = the loop pencilled round it once written, light hatching inside, darker on hover;
   `hatch`, `hatchRest`, `hatchGap`; entry `askMark`, `askHatch*`, `askSize`, live). **No Skip** on the 3D site
   (2026-12-12): its button and `mountSkip` are gone from `index.html` / `js/site-3d.js`; `flight.skip()` stays (tests).
-- **The Preface: the title in the sky** (2026-12-12, a spike started fresh, standalone — not the site in a frame; no pick
-  yet): after the user's reference recording (a title in a blue sky, a cumulus bank rising over it as the camera tilts down,
+- **The Preface: the title in the sky** (2026-12-12, a spike started fresh, standalone — not the site in a frame; **picked
+  and the site's opening the same day**, see "In the site" below): after the user's reference recording (a title in a blue sky, a cumulus bank rising over it as the camera tilts down,
   a whiteout inside the cloud, out under its base). "Field Notes from" (title case) / "AFGHANISTAN" written by the
   overture's hand (`buildScribble`, Kalam, `OVERTURE_DEFAULTS.titleHand`) on a plane in the air, **left hanging — not
   unwritten**; the camera dollies and pans away downwards, through the bank, to the folded letter (`createFoldSheet`, blank
@@ -264,6 +264,18 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   the site too; now they hold. And the open letter holds still while read (`readStill` 1: the sway and the camera's
   breath ease out as it opens — moving by fractions of a pixel, the thin pencil lines shimmered). Shoot it with `multi-shot.mjs "spike/preface.html"` and
   `__preface.pf.playing = false; __preface.pf.seek(t)`; a capture can stall on a step: kill it and re-run.
+  **In the site — the opening since 2026-12-12** (`js/site-3d.js`, `PREFACE`; off with `?nopreface`, `?sky=`, `?entry=`,
+  `?journal`, and without the overture: reduced motion, Data Saver, `?nooverture`, `?still`): `startPreface()` puts
+  `canvas#preface` over the page (z 1005, above the paper grain; `html.preface` lifts the letter's `.fp-hit` above it;
+  its background `#d9dcd8` until the first frame) with the journal read from `.ov-page p`; the overture never runs (a
+  failure falls back to it). The map is built once the letter is open (`prefaceAt('openEnd', .3)`), behind the still,
+  open letter. The map's flight (`createLetterFlight`) is made with no title and only its way down is used: at
+  `downEnd + PREFACE_HANDOVER` (−1 s, deep in the Preface's whiteout) `flight.start({ inCloud: PREFACE_IN_CLOUD })` (+0.8:
+  no letter, `passed`, `holdAt` 0; on its **second** frame — on the first the engine's camera is not yet parked on home
+  and the search misses — the clock is set to where the way down, `along(t)`, crosses `CLOUD_DEFAULTS.hi + inCloud`),
+  `m3d-live`, `pm.start()`; two frames later the canvas fades (`.out`, .8 s) and is disposed. From there the site's own
+  `flight.mapStart` / `done` run the frame, seals, title block, music and the stacks as before. The map's own cloud layers
+  show only briefly after the hand-over (the user may want more: start higher, `PREFACE_IN_CLOUD`).
 - **The letter again** (2026-12-12; **in the site**, the user's pick = their pasted settings as `REREAD_DEFAULTS`: A · Toranj ×1.15, no hover word, way 'hung', openAt .6, unfoldDur 1.2, sway .15, dim .45, soften 1): the user wanted the blank — ◇ — in the frame's top tablet (it did
   nothing) to become "a nice classic Afghanistan / Central Asian looking symbol"; a click slides the folded letter down
   into the top of the map to re-read the journal; **only at the zoomed-out view** (zoomed in, the tablet is the trip, as
