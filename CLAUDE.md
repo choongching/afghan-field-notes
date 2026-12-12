@@ -17,7 +17,7 @@ and check-in APIs.
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
-| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold, cloud-descent, opening-sky, letter-entry, letter-reread) |
+| Design spikes | `spike/*.html`: one page per feature with every option + knobs (preface, frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold, cloud-descent, opening-sky, letter-entry, letter-reread) |
 | Archived | `spike/wall.html` (the old photo wall; `js/engine.js`, `intro.js`, `focus.js`, `css/materials.css` reusable), `story/` |
 | Plans & research | `docs/*-plan.md` (hosting: Cloudflare Pages + R2), `research/*.md` |
 
@@ -42,6 +42,13 @@ and check-in APIs.
   the camera pans and dollies straight down — the paper stays where it hangs, only the camera moves ("no pause"); the land
   starts rising ≈ 1 s before the camera lands, the frame and seals with it ("all at the same time in parallel": it was on
   landing, and the flat plane sat there too long).
+- **The Preface: the title in the sky** (in progress, 2026-12-12, `spike/preface.html`, started fresh and standalone,
+  no pick yet; after the user's reference recording): "Field Notes from" in title case over "AFGHANISTAN", written by
+  the hand in the air between soft layers of cloud and **left hanging, not unwritten**; the camera dollies and pans away
+  downwards through the clouds (a bank nearer than the words rising over them, a whiteout) to the folded letter in clear
+  air below. Way above the ground: **no map, no foreshadowing** until the letter scene has moved away. **Picked: A · tilt
+  and sink**, the letter closer; on it the letter unfolds, waits for "continue", folds, the camera sinks into the cloud
+  (the map's part left out). Merging it into the site (and with `spike/letter-entry.html`) comes later.
 - **The journal as a folded letter in the air** (the user, 2026-12-12, after driftime.com's LetterFold; on the spike
   `spike/paper-fold.html`; **in the site** since 2026-12-12 — `js/map3d/letter-flight.js`, after the title): a
   letter folded in three flies in through open sky (no map in view), unfolds by itself, the journal already written inside,

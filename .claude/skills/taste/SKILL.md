@@ -77,6 +77,11 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
    first, then the title is written in it; no ink drop ("remove this ink drop effect entirely"). The rough paper grain
    belongs **on paper only** (the title's page, the letter's sheet), never laid over the sky. Watch every seam between
    scenes for a change of colour, texture or medium.
+   **The Preface** (2026-12-12, after their reference recording, `spike/preface.html`): the title is "left hanging" in the
+   sky, **not unwritten**; the camera dollies and pans away downwards from it, clouds rising over the words, to the letter.
+   "Field Notes from" in title case, not capitals; our own typography (the hand, Kalam, the ink). It is "way above the
+   ground": no map, no hint of it, until the letter scene has moved away. They asked for the camera's move to be creative,
+   "not too stale and too static".
    **Faster than the first cut.** Opening motion first built at a "cinematic" pace came back "faster by 3 times" (the
    dolly 4.2 → 1.4 s; the refold 2.2 → 1.2 s; the title unwritten 0.6 → 0.3 s), and things overlap instead of queueing:
    the camera already moving as the title is unwritten, the letter opening as the camera settles, the land rising

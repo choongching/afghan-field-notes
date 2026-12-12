@@ -231,6 +231,39 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   inside the loop on hover · 'drawn' = the loop pencilled round it once written, light hatching inside, darker on hover;
   `hatch`, `hatchRest`, `hatchGap`; entry `askMark`, `askHatch*`, `askSize`, live). **No Skip** on the 3D site
   (2026-12-12): its button and `mountSkip` are gone from `index.html` / `js/site-3d.js`; `flight.skip()` stays (tests).
+- **The Preface: the title in the sky** (2026-12-12, a spike started fresh, standalone — not the site in a frame; no pick
+  yet): after the user's reference recording (a title in a blue sky, a cumulus bank rising over it as the camera tilts down,
+  a whiteout inside the cloud, out under its base). "Field Notes from" (title case) / "AFGHANISTAN" written by the
+  overture's hand (`buildScribble`, Kalam, `OVERTURE_DEFAULTS.titleHand`) on a plane in the air, **left hanging — not
+  unwritten**; the camera dollies and pans away downwards, through the bank, to the folded letter (`createFoldSheet`, blank
+  page) in clear air under it, a sea of cloud below. No land ("way above the ground"; the map only after the letter).
+  `spike/preface.html` + `.js` (ways A · tilt and sink = the reference, B · crane straight down, C · swoop, D · spiral down,
+  E · under the words; every knob live; scrubber; Copy settings; localStorage `fieldnotes-preface-1`; `window.__preface`
+  = { pf, S, pick(k) }). Engine `js/map3d/preface.js` = `PREFACE_DEFAULTS`, `createPreface({ canvas, settings })` →
+  `{ S, set, t, seek, playing, T() }`: its own renderer (no tone mapping), sky gradient quad, the cloud field of
+  `clouds.js` (`makeField`, now exported) ray-marched in three decks (the bank under the title with towers, wisps at the
+  title's height, the sea under the letter) **twice, split at the title's plane**, so clouds nearer than the words are laid
+  over them and further ones show between the strokes; the letter's depth (a `DepthTexture` on the scene target) stops the
+  march. The camera: a creep toward the title while it is written, then one eased move (`dropBias`, `lookBias`, `dive`,
+  `bank`, `arc`, `push`, `orbit`) + a hand-held breath. The swallow needs the camera to start *among the bank's highest
+  domes* (`camAbove` −2): then a dome rises through the words mid-frame (A at ≈ 0.33 of the move). 60 fps at 1440×860
+  inside the cloud (headless, real GPU). **The user picked A** (2026-12-12; the letter "a bit too far": `letterDist` 3.1 → 2.2)
+  and asked to see the letter scene on it, without the map part: the site's letter (`createLetterPage` with the journal
+  read from `index.html`'s `.ov-page p`, `FOLD_DEFAULTS` paper width and sheet keys) opens by itself as the camera settles
+  (`openAt` −0.5 s from arrival, `unfoldDur` 2, sine in-out), the camera pushing in until the open letter fills
+  `readFill` 0.86 of the view; the clock eases to a stop and waits (`pf.waiting`); "continue" (`createPageAsk`, the site's
+  corner style, `askMark` 'drawn') — its click or `pf.press()` — folds it up (`refoldDur` 1.2) and the camera pans down
+  (`downPitch` 60°) and sinks `downDrop` 9 into the sea of cloud (`downAt` −0.15 s from folded, `downDur` 3.2); it ends
+  there. `seek` past the stop = pressed. **The colour** (the user, 2026-12-12: the sky "way too blue and bright", the map
+  and its surround lean warm): a white balance + grade over the whole picture in the last pass (`BLIT_FRAG`, linear light:
+  `temp`, `tint`, `expo` stops, `sat`, `con`, a `sepia` hint toward `sepiaCol`) and a vignette (`vignette`, `vigSize`,
+  `vigSoft`, toward `vigCol`); default = the "like the map (warm, quiet)" preset; the panel shows the map's table, paper
+  and ink as swatches to hold it against. **Flicker fix** (the user: "continue"'s outline "keeps blinking and flickering", 2026-12-12):
+  `fold-prompt.js` stepped its loop and hatching back from 1 every other frame (the "rub out" branch ran when already at
+  the target), so they were undrawn and redrawn a little, several times a second — at rest with 'drawn', and on hover in
+  the site too; now they hold. And the open letter holds still while read (`readStill` 1: the sway and the camera's
+  breath ease out as it opens — moving by fractions of a pixel, the thin pencil lines shimmered). Shoot it with `multi-shot.mjs "spike/preface.html"` and
+  `__preface.pf.playing = false; __preface.pf.seek(t)`; a capture can stall on a step: kill it and re-run.
 - **The letter again** (2026-12-12; **in the site**, the user's pick = their pasted settings as `REREAD_DEFAULTS`: A · Toranj ×1.15, no hover word, way 'hung', openAt .6, unfoldDur 1.2, sway .15, dim .45, soften 1): the user wanted the blank — ◇ — in the frame's top tablet (it did
   nothing) to become "a nice classic Afghanistan / Central Asian looking symbol"; a click slides the folded letter down
   into the top of the map to re-read the journal; **only at the zoomed-out view** (zoomed in, the tablet is the trip, as
