@@ -5,6 +5,14 @@ map it grew from is `flat.html`, which the 3D page hands over to without WebGL 2
 places, a handwritten overture before it, background music. Serve with `python3 -m http.server 5173` from the repo root; `npm run dev` (:5174) adds the upload
 and check-in APIs.
 
+## Picked on a spike, not yet in the site
+The user's picks that are still only on a spike page. **Read this list out in every merge, push or deploy report**, and
+take an item off only once it plays on the front page by default (the user, 2026-12-12, after the Preface sat unshipped
+while the live site still opened with the ink drop). Never defer wiring in a pick on your own: ask, and write the
+reason here.
+- **The Preface** (A · tilt and sink, `spike/preface.html`): the title in the sky, left hanging; no ink drop. Being wired
+  in on `feature/preface-in-site` behind `?preface` (2026-12-12); the default once the user says yes.
+
 ## Where things live
 | Area | Start here |
 |---|---|
@@ -48,7 +56,7 @@ and check-in APIs.
   downwards through the clouds (a bank nearer than the words rising over them, a whiteout) to the folded letter in clear
   air below. Way above the ground: **no map, no foreshadowing** until the letter scene has moved away. **Picked: A · tilt
   and sink**, the letter closer; on it the letter unfolds, waits for "continue", folds, the camera sinks into the cloud
-  (the map's part left out). Merging it into the site (and with `spike/letter-entry.html`) comes later.
+  (the map's part left out). Being wired into the site (see "Picked on a spike, not yet in the site").
 - **The journal as a folded letter in the air** (the user, 2026-12-12, after driftime.com's LetterFold; on the spike
   `spike/paper-fold.html`; **in the site** since 2026-12-12 — `js/map3d/letter-flight.js`, after the title): a
   letter folded in three flies in through open sky (no map in view), unfolds by itself, the journal already written inside,

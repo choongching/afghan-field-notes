@@ -84,6 +84,13 @@ those already in main with `-`; for each `+`, check its files' content is in mai
 the hunks against `main`) before calling the branch unmerged. (`feat/photo-wayfinding`, 2026-12-05: 7 "unmerged", all in main.)
 Stop your test servers (`pkill -f "serve.py <dir> <port>"`); leave the user's (5173/5174/5176) alone.
 
+## Every merge / push / deploy report: what visitors see (the user, 2026-12-12)
+Start the report with what the live site will actually play, step by step (e.g. "the ink drop → the title on its paper
+page → the letter → the clouds → the map"), and then every item in CLAUDE.md's "Picked on a spike, not yet in the site"
+list. "Merged" and "deployed" are not enough on their own: the Preface was merged and pushed as a spike while the live
+site still opened with the ink drop, and the user found out from a screenshot. Check what plays from the code's defaults
+(e.g. `ENTRY_DEFAULTS.title`, `inkDrop`), not from memory.
+
 ## 5. Push (only when asked)
 ```bash
 bash .claude/skills/merge-and-push/scripts/prepush-scan.sh            # origin/main..main by default

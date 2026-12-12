@@ -7,6 +7,7 @@
 //   frame closes in, the seals settle, the music is cued.
 //   ?journal = the journal written on the page as before (then the map flies in and its own camera dollies in).
 // The paper grain lies over the story and lifts away as the map flies in (over a moving 3D table it would swim).
+// ?preface = the Preface (js/map3d/preface.js, the user's pick A on spike/preface.html) in the overture's place, until it is the default.
 // Flags as the site: ?nooverture · ?still (no motion) · ?nomusic · ?noframe · ?ot= · ?tune · ?paper
 // · ?eager (draw every frame, even at rest: to tell a drawing bug from the engine's at-rest skipping)
 import { rng } from './engine.js';
@@ -68,7 +69,19 @@ const TITLE_SKY = !!ENTRY?.title && ENTRY.title !== 'page';
 let skyUpResolve; const skyUp = new Promise((r) => { skyUpResolve = r; });
 if (TITLE_SKY) { overtureEl.classList.add('title-sky'); html.classList.add('title-sky'); }
 const SKY_APPEARS = 1.4; // s the clouds take to come up out of the sky's colour (css: .ov.title-sky.sky-in)
-const overtureReady = withOverture ? startOverture().catch((err) => {
+// The Preface (the user's pick on spike/preface.html, A · tilt and sink, 2026-12-12; ?preface until they say it is the
+// default): the overture's place is taken by js/map3d/preface.js, its own small scene on its own canvas over the page —
+// the title written in the sky by the hand and left hanging, the camera away down through the clouds to the folded
+// letter, which opens, waits for "continue", folds, and the camera sinks into the sea of cloud under it. There, inside
+// the cloud, the map's own flight takes over (js/map3d/letter-flight.js, start({ inCloud }): no letter, the camera
+// already on its way down through the map's clouds) and the Preface's canvas melts away over it; then the map as ever.
+// No ink drop, no paper page. The map is built while the open letter is read (the camera holds still there).
+let PREFACE = LETTER && qs.has('preface');
+let pf = null, prefaceCanvas = null;
+const PREFACE_IN_CLOUD = 0.8; // the map's flight starts with the camera this far above (+) the top of its clouds (its layers pass, then part)
+const PREFACE_HANDOVER = -1; // s from the Preface's end (the camera sunk into its sea of cloud, a whiteout) that the map's flight takes over
+if (PREFACE) html.classList.add('preface');
+const overtureReady = withOverture ? (PREFACE ? startPreface() : Promise.resolve(false)).then((had) => (had ? null : startOverture())).catch((err) => {
   console.error(err);
   overtureEl.hidden = true; preload.hidden = false;
   return null;
@@ -93,7 +106,7 @@ function load3d() {
   return (engine3d = Promise.all([import('./map3d/paper-map.js'), import('./map3d/stacks.js'), import('./map3d/surround.js'), import('./map3d/seal-face.js')]));
 }
 if (withOverture) overtureReady.then(() => load3d()); else load3d();
-if (music && !saveData) overtureReady.then((ov) => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => music.prepare(), { timeout: 3000 }), ov ? 8000 : 0));
+if (music && !saveData) overtureReady.then((ov) => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => music.prepare(), { timeout: 3000 }), ov || pf ? 8000 : 0));
 async function startOverture() {
   overtureEl.hidden = false; preload.hidden = true;
   let saved = {};
@@ -113,6 +126,30 @@ async function startOverture() {
   window.__overture = ov;
   return ov;
 }
+async function startPreface() { // true: the Preface plays; false: it failed (the overture instead)
+  preload.hidden = true;
+  try {
+    const { createPreface } = await import('./map3d/preface.js');
+    prefaceCanvas = Object.assign(document.createElement('canvas'), { id: 'preface' }); prefaceCanvas.setAttribute('aria-hidden', 'true');
+    document.body.append(prefaceCanvas);
+    const host = Object.assign(document.createElement('div'), { id: 'prefaceLetter' }); host.setAttribute('aria-hidden', 'true'); document.body.append(host);
+    const paras = [...overtureEl.querySelectorAll('.ov-page p')].map((p) => p.textContent.trim()).filter(Boolean);
+    pf = await createPreface({ canvas: prefaceCanvas, paras, host });
+    if (document.hidden) { pf.playing = false; addEventListener('visibilitychange', () => { pf.playing = true; }, { once: true }); }
+    window.__preface = pf;
+    return true;
+  } catch (err) {
+    console.error('the Preface:', err);
+    prefaceCanvas?.remove(); pf = null; PREFACE = false; html.classList.remove('preface');
+    return false;
+  }
+}
+// resolves once the Preface's clock has passed the moment key of pf.T() (+ lead s), or after cap ms
+const prefaceAt = (key, lead = 0, cap = Infinity) => new Promise((ok) => {
+  const t0 = performance.now();
+  const look = () => (!pf || pf.t >= pf.T()[key] + lead || performance.now() - t0 > cap ? ok() : requestAnimationFrame(look));
+  look();
+});
 Promise.race([document.fonts.load('30px "Architects Daughter"'), sleep(500)]).then(() => preload.classList.add('fonts-in'));
 
 // ---- the 3D map ----
@@ -122,7 +159,8 @@ const lightbox = createLightbox({ reduced });
 // (the letter needs the map at the hand-off, right after the title: it is built once the title is written, while it holds)
 // (the sky behind the title, SKY.early, comes up under it as it holds: built while it is written, the build's hitches
 // showed in the pen strokes, 84–119 ms frames)
-const buildAfter = withOverture && TITLE_SKY ? overtureReady // the sky first: the title is written in it
+const buildAfter = withOverture && PREFACE ? overtureReady.then(() => (pf ? prefaceAt('openEnd', 0.3, 40000) : null)) // the Preface: once its letter is open
+  : withOverture && TITLE_SKY ? overtureReady // the sky first: the title is written in it
   : withOverture
   ? overtureReady.then((ov) => ov && overtureHold === null ? Promise.race([sleep(LETTER ? (ov.schedule?.titleDone ?? 4) * 1000 : 9000), ov.atHandoff]) : null)
   : Promise.resolve();
@@ -217,6 +255,19 @@ if (LETTER && overture) { // the letter, the clouds: built now, in the map's own
     }
   } catch (err) { console.error('the letter:', err); flight = null; overtureEl.classList.remove('title-sky'); html.classList.remove('title-sky'); skyUpResolve(); }
   builtResolve();
+} else if (pf) { // the Preface had the letter: the map's flight is only the way down, from inside the clouds
+  try {
+    const { createLetterFlight } = await import('./map3d/letter-flight.js');
+    const host = Object.assign(document.createElement('div'), { id: 'letter' }); host.setAttribute('aria-hidden', 'true'); document.body.append(host);
+    flight = await createLetterFlight(pm, { paras: [...overtureEl.querySelectorAll('.ov-page p')].map((p) => p.textContent.trim()), host, ...SKY.flight() });
+    window.__flight = flight; SKY.bind(flight); window.__sky = SKY;
+  } catch (err) { console.error('the way down:', err); flight = null; }
+  // the hand-over, deep in the cloud: the map's flight starts there, and the Preface's picture melts away over it
+  await prefaceAt('downEnd', PREFACE_HANDOVER);
+  if (flight) { flight.start({ inCloud: PREFACE_IN_CLOUD }); html.classList.add('m3d-live'); pm.start(); } // (no flight: the map's own opening, below)
+  await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); // (its first frame drawn under the Preface)
+  prefaceCanvas.classList.add('out');
+  setTimeout(() => { pf.dispose(); prefaceCanvas.remove(); document.getElementById('prefaceLetter')?.remove(); html.classList.remove('preface'); window.__preface = null; }, 900);
 }
 if (withOpening && !flight) pm.pose(); // the opening's first frame waits behind the story (shown small as the page is rubbed out)
 if (overture && (!SKY || SKY.fly) && !(TITLE_SKY && flight)) stage.classList.add('waiting'); // its edges feathered into the paper until it has flown in

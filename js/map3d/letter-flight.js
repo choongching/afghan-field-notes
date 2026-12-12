@@ -11,8 +11,10 @@
 // pasted into FOLD_DEFAULTS here).
 //
 // const fl = await createLetterFlight(pm, { paras, host })   pm = createPaperMap(); host = a laid-out element for the writing
-//   fl.start({ skipped, held })  play (skipped: the story was skipped before the letter: no letter, straight down;
-//                          held: the sky is there but its clock waits at 0 with no letter, until fl.go())
+//   fl.start({ skipped, held, inCloud })  play (skipped: the story was skipped before the letter: no letter, straight down;
+//                          held: the sky is there but its clock waits at 0 with no letter, until fl.go();
+//                          inCloud: no letter — the Preface had it — and the camera already on its way down, inCloud units
+//                          from the top of the clouds: js/site-3d.js hands over from js/map3d/preface.js there)
 //   fl.go()                the held sky sets off (the letter flies in)
 //   fl.sky                 { color, back0, back1, heldPitch, lift }: the sky's own colour (null = the table's), turning
 //                          back to the table's between back0 … back1 of the way down; the camera's pitch behind the title
@@ -115,7 +117,7 @@ export async function createLetterFlight(pm, { paras, host, settings = {}, cloud
   const center = new THREE.Vector3(pm.P.oEnd.lx, 0, pm.P.oEnd.lz);
   if (dolly && E.riseDur != null) pm.P.oRise = E.riseDur; // (the map's opening: its rise, before playIntro reads it)
   const baseFov = camera.fov, baseBlur = pm.P.dofBlur, focusBefore = pm.getFocus?.() ?? null;
-  let t = 0, playing = false, paused = false, held = false, passed = false, go = 1, skipped = false, noLetter = false;
+  let t = 0, playing = false, paused = false, held = false, passed = false, go = 1, skipped = false, noLetter = false, fromCloud = null, seatFrames = 0;
   let introLen = 9, introDone = false, introPlayed = false, focusNow = 10, mapStarted = false, hasLanded = false;
   let resolveMap, resolveLanded, resolveDone;
   const mapStart = new Promise((r) => { resolveMap = r; }), landed = new Promise((r) => { resolveLanded = r; }), done = new Promise((r) => { resolveDone = r; });
@@ -159,16 +161,15 @@ export async function createLetterFlight(pm, { paras, host, settings = {}, cloud
     // stopping there; the turn down sets off from rest, so the letter, left where it hangs, slides up out of the frame
     // with the camera's move and is never pulled out at the cruise's speed — the user, 2026-12-12: "the paper stays …
     // it is the camera dolly movement that moves downwards")
-    const sc = dolly ? S.cruise * E.standAt : S.cruise, v = dolly ? 0 : sc / Math.max(0.1, T.turn);
-    let s = dolly ? sc : v * t, g = 0;
-    if (t >= T.turn) {
-      const D = Math.max(0.1, T.arrive - T.turn), x = clamp01((t - T.turn) / D), m = Math.min(3, (v * D) / (1 - sc));
-      const quickDown = dolly && E.down === 'quick'; // (v = 0 for 'dolly': m = 0, from rest)
-      // ('quick': the tilt is under way at once — a sine in-out on time warped x^0.75 — so the letter slides up out of the
-      // frame as the camera pans down; the drop builds up behind it (smootherstep) and both settle on the land)
-      const G = quickDown ? x ** 3 * (x * (6 * x - 15) + 10) : 3 * x ** 2 - 2 * x ** 3;
-      s = sc + (1 - sc) * ((x ** 3 - 2 * x ** 2 + x) * m + G); g = quickDown ? 0.5 - 0.5 * Math.cos(Math.PI * x ** 0.75) : easeInOut(x);
+    // (from the Preface: the flight starts already on its way down, the camera just inside the top of the clouds)
+    // (on its second frame: on the first the engine's camera is not yet parked on home, and home.pos is wherever it was; the
+    // first frame is under the Preface's picture)
+    if (fromCloud !== null && ++seatFrames >= 2) {
+      let at = T.turn + 0.6 * (T.arrive - T.turn);
+      for (let x = T.turn; x < T.arrive; x += 0.01) { bez(tmp, fly.p0, fly.c, home.pos, Math.min(1, along(x)[0])); if (tmp.y <= C.hi + fromCloud) { at = x; break; } }
+      t = at; fromCloud = null;
     }
+    const [s, g] = along(t);
     bez(fly.pos, fly.p0, fly.c, home.pos, Math.min(1, s));
     camera.position.copy(fly.pos);
     // (sky.heldPitch: while the sky waits behind the title the camera may look down on the clouds, lifting its gaze to
@@ -241,6 +242,20 @@ export async function createLetterFlight(pm, { paras, host, settings = {}, cloud
     if (!hasLanded && t >= T.arrive) { hasLanded = true; resolveLanded(); }
     if (introDone && t >= T.arrive + 0.6) finish();
   }
+  // how far along the way down the camera is at t (0 … 1, the cruise's share first), and how far it has turned to look at home
+  function along(t) {
+    const sc = dolly ? S.cruise * E.standAt : S.cruise, v = dolly ? 0 : sc / Math.max(0.1, T.turn);
+    let s = dolly ? sc : v * t, g = 0;
+    if (t >= T.turn) {
+      const D = Math.max(0.1, T.arrive - T.turn), x = clamp01((t - T.turn) / D), m = Math.min(3, (v * D) / (1 - sc));
+      const quickDown = dolly && E.down === 'quick'; // (v = 0 for 'dolly': m = 0, from rest)
+      // ('quick': the tilt is under way at once — a sine in-out on time warped x^0.75 — so the letter slides up out of the
+      // frame as the camera pans down; the drop builds up behind it (smootherstep) and both settle on the land)
+      const G = quickDown ? x ** 3 * (x * (6 * x - 15) + 10) : 3 * x ** 2 - 2 * x ** 3;
+      s = sc + (1 - sc) * ((x ** 3 - 2 * x ** 2 + x) * m + G); g = quickDown ? 0.5 - 0.5 * Math.cos(Math.PI * x ** 0.75) : easeInOut(x);
+    }
+    return [s, g];
+  }
   // the title: where the camera's opening pose looks, titleDist × the letter's distance off, in the cruise's frame (it
   // stays put with the letter while the camera moves); as big as it was on the page
   const tq = new THREE.Quaternion(), te = new THREE.Euler(), tl = new THREE.Vector3(), tRoll = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(1.2));
@@ -276,9 +291,13 @@ export async function createLetterFlight(pm, { paras, host, settings = {}, cloud
       Object.assign(E, patch); Object.assign(S, flightPatch(E)); plan(); ask.set(askLook());
       if (deck && deckY !== null) { deck.set(deckSettings(E, C, deckY, S.dist * home.pos.distanceTo(home.look))); deckOut = -1; }
     },
-    start({ skipped: sk = false, held: h = false } = {}) {
+    start({ skipped: sk = false, held: h = false, inCloud = null } = {}) {
       if (playing) { if (!h) this.go(); if (sk) { noLetter = true; this.skip(); } return; }
       held = h && !sk;
+      if (inCloud !== null) { // the Preface has had the letter: no letter here; on the first frame the clock is set to where
+        // the camera, on its way down, is inCloud units above (+) or below (−) the top of the clouds (js/map3d/preface.js hands over there)
+        noLetter = true; passed = true; titleGone = true; holdAt = 0; plan(); fromCloud = inCloud;
+      }
       pm.setFocus(() => focusNow); pm.on('frame', onFrame); playing = true;
       if (sk) { noLetter = true; this.skip(); }
     },

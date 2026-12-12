@@ -125,9 +125,14 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
 7. **Look before you report.** Screenshot it (visual-check), at the zoom it appears, and compare before/after; run the
    e2e / walk-through for behaviour. Report what changed, what was checked, and what's still open — plainly, with no
    hedging and no claim that wasn't verified.
-8. **Their calls stay theirs.** Push and deploy only on an explicit yes for *that* step; commit/merge when asked. Never
+8. **A pick goes into the site straight away** (the user, 2026-12-12, after the Preface sat on its spike unshipped): when
+   they pick an option on a spike, the same session wires it into the front page behind a switch (e.g. `?preface`) and
+   hands them the link; it becomes the default on their yes. Until then it is listed in CLAUDE.md's "Picked on a spike,
+   not yet in the site". Never write "comes later" on your own — ask, and record the reason there. Every merge, push or
+   deploy report says what visitors will actually see, and what is still only on a spike.
+9. **Their calls stay theirs.** Push and deploy only on an explicit yes for *that* step; commit/merge when asked. Never
    re-litigate a recorded decision (CLAUDE.md "Decisions already made"); write new decisions down there and here.
-9. **Craft.** Syntax-check every touched file; test exactly what ships; never end a line with a `//` comment when more code
+10. **Craft.** Syntax-check every touched file; test exactly what ships; never end a line with a `//` comment when more code
    follows on it (it silently swallowed `almanac:` and three exports on 2026-12-11). Security and privacy rules (public
    repo, town-level places, no photo metadata) are not up for trade-offs.
 

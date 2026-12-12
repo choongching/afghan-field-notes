@@ -219,6 +219,11 @@
   .ov.title-sky { background-color: #cac8c4; transition: background-color 1.4s ease; }
   .ov.title-sky.sky-in { background-color: transparent; }
   .ov.title-sky.sky-in .ov-loader { display: none; } /* (no "still coming" line once the sky is there) */
+  /* the Preface (js/map3d/preface.js, ?preface): its own canvas over everything, the paper grain under it (grain on paper
+     only, never over the sky); "continue" on its letter above it; it melts away over the map's clouds at the hand-over */
+  #preface { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1005; background: #d9dcd8; transition: opacity .8s ease; }
+  #preface.out { opacity: 0; pointer-events: none; }
+  html.preface .fp-hit { z-index: 1006; }
   #skyVeil { position: fixed; inset: 0; pointer-events: none; z-index: 1000; transition: opacity var(--grain-lift, 1.6s) ease .4s;
     background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, rgb(60 48 30 / var(--sky-vig, .2)) 100%); }
   #skyVeil.off { opacity: 0; }
