@@ -146,6 +146,18 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   drift/lean-in. The spike: aim read from Tegaki's strokes, Gaussian-smoothed, a pure function of the clock; shots
   Line by line / Close follow / Part by part / Slow drift / Macro / No camera; overview with the camera frame; it drives
   the same `js/journal-camera.js` the site runs ("Your pick" = the site's).
+- **The folded letter** (2026-12-12, a spike, not in the site yet; the journal's possible new form, after driftime.com's
+  LetterFold): `spike/paper-fold.html` + `.js` — the map's own scene (`createPaperMap` + `mountSurround`), one clock
+  (scrub, `?t=`, `?mode=written|live`, `?reveal=folded|early`, `?ask=corner|line|seal`, `?bare`; `window.__fold`
+  {seek, set, T, waiting}; localStorage `fieldnotes-paper-fold-11`). The camera cruises far out over the table looking
+  level, the letter flies in from far and off-centre in the camera's frame, unfolds, waits (the clock eases to a stop at
+  `T.holdEnd`) for "continue", folds, is left in the sky; the camera turns down (`turnAt` after it has folded), lands on
+  home (`land`); the map's `playIntro` is bound to the clock (`introAt`, its timer parked) and starts at `mapAt` s after
+  landing. `js/map3d/fold-sheet.js` = `createFoldSheet(pm, {page})` (a PlaneGeometry folded in three in the vertex shader:
+  rounded or sharp creases, crease memory, flap bow, ripple, edge curl; `SHEET_DEFAULTS`) + `createLetterPage({paras,
+  width, foot})` (the overture's Tegaki hand composited on one canvas texture; `makeNote`, `overlay`).
+  `js/map3d/fold-prompt.js` + `css/fold-prompt.css` = "continue" written on the page (`createPageAsk`: corner · line ·
+  seal; an invisible button over it). Research and every iteration: `research/paper-fold-3d.md`.
 - `js/overture-tune.js` — `?tune` panel: fonts, sizes, pen, timing, camera, fly-in. `?ot=12` holds a frame.
 - `spike/fonts.html` — every handwriting font side by side; "Use for journal/title" feeds `?tune`.
 - `spike/writing.html` — writing studio: the overture + every control docked (speed, letter spacing, kerning via

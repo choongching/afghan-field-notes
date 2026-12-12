@@ -17,7 +17,7 @@ and check-in APIs.
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
-| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note) |
+| Design spikes | `spike/*.html`: one page per feature with every option + knobs (frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold) |
 | Archived | `spike/wall.html` (the old photo wall; `js/engine.js`, `intro.js`, `focus.js`, `css/materials.css` reusable), `story/` |
 | Plans & research | `docs/*-plan.md` (hosting: Cloudflare Pages + R2), `research/*.md` |
 
@@ -30,6 +30,16 @@ and check-in APIs.
   hand, unwritten on exit, never faded). Only the sketched **Skip** button skips it. Then the map flies in and draws
   itself: outline, rivers, relief → names → notes → photo piles last in trip order (on the 3D map: a trail out of Kabul to the Wakhan, `trail*` in `STACK_DEFAULTS`). Reduced motion, Data Saver, `?f=`,
   `?still`, `?nooverture` get the old preloader instead.
+- **The journal as a folded letter in the air** (the user, 2026-12-12, after driftime.com's LetterFold; on the spike
+  `spike/paper-fold.html`, NOT in the site yet — the flow is still to be planned; the site keeps the overture above): a
+  letter folded in three flies in through open sky (no map in view), unfolds by itself, the journal already written inside,
+  on a wider-than-A4 sheet (860 px: shorter paragraphs). It **waits for the visitor**: "continue" is written onto the paper
+  by the same hand in its bottom-right corner (P.T.O.); hover = a pencil loop round it; click = it folds back up and is
+  left in the sky. The camera turns down to the map **only once the letter is fully folded**, and the map's own opening
+  (rise, contours, rivers, names) **starts only when the camera has landed**. No haze ("too much"). Settings =
+  `FOLD_DEFAULTS` in `spike/paper-fold.js` (their pasted settings) + `SHEET_DEFAULTS` in `js/map3d/fold-sheet.js`.
+  Tried and dropped: the map rising behind the folding letter on a shorter flight; a first stop ("Open the letter");
+  a "continue" button floating beside the letter.
 - **The flat map's zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
   (1.86× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).
 - **The 3D map (`index.html`) zooms its own way** (the user, 2026-12-11): smooth wheel/pinch between home (camera 9.8) and

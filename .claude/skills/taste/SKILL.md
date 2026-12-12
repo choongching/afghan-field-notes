@@ -56,13 +56,21 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
 4. **Nothing in the way of the photos.** Depth of field wide ("can we not make it too narrow"); focus = darken the rest,
    not blur the subject. Holding a whole stack up big over the land was "too cluttered": the map must stay readable.
 5. **Playful touches, sparingly.** The snow leopard peeking from behind "snow leopards" — one surprise, quickly gone.
-6. **Glitches get noticed.** A one-frame flash, a crossfade that doubles lines, a layer on top of the wrong thing ("the
+6. **Cinematic, but the visitor sets the pace** (2026-12-12, the folded letter): one continuous shot (a letter flying
+   through open sky, unfolding, folding, the camera turning down onto the land), each thing revealed only when the last
+   is done — no map until the letter is fully folded, no contours or names until the camera has landed. Haze over it
+   was "too much". The story waits for a click to go on ("users must self click"), but what plays by itself should
+   (the letter opens on its own: a first "open" click was cut).
+7. **Glitches get noticed.** A one-frame flash, a crossfade that doubles lines, a layer on top of the wrong thing ("the
    pin layer is on top of the photo stacks") — check transitions frame by frame.
 
 ## Interaction
 - **Click to reveal, not hover** (a hover-to-arrange experiment was rolled back). Hover may *hint* (a lift, a darker name).
 - **One clear way back**: Esc / the lens seal / a double click off the land = home. Zoom never goes past home ("no
   zooming out to the whole country"). The story is skipped only by its sketched Skip button — stray clicks never skip.
+- **A "go on" belongs to the thing itself**: the letter's "continue" is written on the paper by the journal's hand, in
+  the corner like a P.T.O., not a button floating beside it ("on the paper itself … almost like part of the journal
+  writing"). Hover draws a pencil loop round it.
 - Laptop/desktop first; phones aren't judged yet ("forget about phone view").
 - **Keep features simple when they say simple** ("we just want a simple video upload and player"; "this is not a full
   CRUD web app"; hosting: "keep it as it is now"). Don't re-propose what they declined.
@@ -101,3 +109,5 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
 | camera-driven motion, merging markers | things set once; motion only in place, from the visitor or idle |
 | straight to the gallery; prints held big in the air | lift and hold first; the gallery on a second click |
 | describing the map in share copy | a photojournalist's credit line |
+| a button floating beside the thing; a click to start what could play by itself | the words written on the thing; it plays, then waits |
+| haze, revealing everything at once | air, then each reveal after the last is done |
