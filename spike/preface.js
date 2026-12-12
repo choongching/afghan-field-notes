@@ -10,7 +10,7 @@ const OPTIONS = {
   tilt: ['A · Tilt and sink (the reference)', 'The camera tilts down as it sinks: the bank under the words is nearer than they are, so it rises faster and swallows them from below; white inside the cloud; out under its base, the letter ahead.',
     { dive: 12, diveAt: 0.55, lookBias: 1.9, dropBias: 0.85, dur: 4.6, ease: 'inOut' }],
   crane: ['B · Crane straight down', 'Looking level the whole way, the camera drops like a lift: the words slide up out of the top, the clouds rise past it floor by floor, and the letter rises in from the bottom edge.',
-    { dive: 0, lookBias: 1, dropBias: 0.9, dur: 4.2, ease: 'soft', creep: 0.15 }],
+    { dive: 0, lookBias: 1, dropBias: 0.9, dur: 3.1, ease: 'soft', creep: 0.15 }],
   swoop: ['C · The swoop', 'A drone\'s dive: it noses down hard into the cloud tops, banking as it swings out to one side, then pulls out level under the base and curves round onto the letter.',
     { dive: 36, diveAt: 0.4, bank: 9, arc: 7, push: 4, lookBias: 0.7, dropBias: 0.95, dur: 5.2, ease: 'inOut' }],
   spiral: ['D · Spiral down', 'It circles as it sinks: the words turn away in the air (you see they hang in space), the clouds sweep sideways past, and it comes round to face the letter.',
@@ -72,7 +72,7 @@ const SKY_PRESETS = {
 
 const KEY = 'fieldnotes-preface-1';
 let store = {}; try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
-let opt = OPTIONS[store.opt] ? store.opt : 'tilt';
+let opt = OPTIONS[store.opt] ? store.opt : 'crane'; // (the user's pick, 2026-12-12)
 const wayOf = (k) => ({ ...PREFACE_DEFAULTS, ...OPTIONS[k][2] });
 const settingsOf = (k) => ({ ...wayOf(k), ...(store[k] || {}) });
 let S = settingsOf(opt);

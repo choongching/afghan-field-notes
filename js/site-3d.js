@@ -7,7 +7,7 @@
 //   frame closes in, the seals settle, the music is cued.
 //   ?journal = the journal written on the page as before (then the map flies in and its own camera dollies in).
 // The paper grain lies over the story and lifts away as the map flies in (over a moving 3D table it would swim).
-// ?preface = the Preface (js/map3d/preface.js, the user's pick A on spike/preface.html) in the overture's place, until it is the default.
+// ?preface = the Preface (js/map3d/preface.js, the user's pick on spike/preface.html) in the overture's place, until it is the default.
 // Flags as the site: ?nooverture · ?still (no motion) · ?nomusic · ?noframe · ?ot= · ?tune · ?paper
 // · ?eager (draw every frame, even at rest: to tell a drawing bug from the engine's at-rest skipping)
 import { rng } from './engine.js';
@@ -69,7 +69,7 @@ const TITLE_SKY = !!ENTRY?.title && ENTRY.title !== 'page';
 let skyUpResolve; const skyUp = new Promise((r) => { skyUpResolve = r; });
 if (TITLE_SKY) { overtureEl.classList.add('title-sky'); html.classList.add('title-sky'); }
 const SKY_APPEARS = 1.4; // s the clouds take to come up out of the sky's colour (css: .ov.title-sky.sky-in)
-// The Preface (the user's pick on spike/preface.html, A · tilt and sink, 2026-12-12; ?preface until they say it is the
+// The Preface (the user's pick on spike/preface.html, B · crane straight down with their settings, 2026-12-12; ?preface until they say it is the
 // default): the overture's place is taken by js/map3d/preface.js, its own small scene on its own canvas over the page —
 // the title written in the sky by the hand and left hanging, the camera away down through the clouds to the folded
 // letter, which opens, waits for "continue", folds, and the camera sinks into the sea of cloud under it. There, inside

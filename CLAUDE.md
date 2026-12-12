@@ -10,7 +10,7 @@ The user's picks that are still only on a spike page. **Read this list out in ev
 take an item off only once it plays on the front page by default (the user, 2026-12-12, after the Preface sat unshipped
 while the live site still opened with the ink drop). Never defer wiring in a pick on your own: ask, and write the
 reason here.
-- **The Preface** (A · tilt and sink, `spike/preface.html`): the title in the sky, left hanging; no ink drop. Being wired
+- **The Preface** (B · crane straight down, tuned: the user's settings, 2026-12-12; `spike/preface.html`): the title in the sky, left hanging; no ink drop. Being wired
   in on `feature/preface-in-site` behind `?preface` (2026-12-12); the default once the user says yes.
 
 ## Where things live
@@ -54,8 +54,8 @@ reason here.
   no pick yet; after the user's reference recording): "Field Notes from" in title case over "AFGHANISTAN", written by
   the hand in the air between soft layers of cloud and **left hanging, not unwritten**; the camera dollies and pans away
   downwards through the clouds (a bank nearer than the words rising over them, a whiteout) to the folded letter in clear
-  air below. Way above the ground: **no map, no foreshadowing** until the letter scene has moved away. **Picked: A · tilt
-  and sink**, the letter closer; on it the letter unfolds, waits for "continue", folds, the camera sinks into the cloud
+  air below. Way above the ground: **no map, no foreshadowing** until the letter scene has moved away. **Picked: B · crane
+  straight down**, tuned (the user's pasted settings = `PREFACE_DEFAULTS`, 2026-12-12; at first A · tilt and sink), the letter closer; on it the letter unfolds, waits for "continue", folds, the camera sinks into the cloud
   (the map's part left out). Being wired into the site (see "Picked on a spike, not yet in the site").
 - **The journal as a folded letter in the air** (the user, 2026-12-12, after driftime.com's LetterFold; on the spike
   `spike/paper-fold.html`; **in the site** since 2026-12-12 — `js/map3d/letter-flight.js`, after the title): a

@@ -238,7 +238,7 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   unwritten**; the camera dollies and pans away downwards, through the bank, to the folded letter (`createFoldSheet`, blank
   page) in clear air under it, a sea of cloud below. No land ("way above the ground"; the map only after the letter).
   `spike/preface.html` + `.js` (ways A · tilt and sink = the reference, B · crane straight down, C · swoop, D · spiral down,
-  E · under the words; every knob live; scrubber; Copy settings; localStorage `fieldnotes-preface-1`; `window.__preface`
+  E · under the words; **the pick: B, tuned = `PREFACE_DEFAULTS`**, 2026-12-12; every knob live; scrubber; Copy settings; localStorage `fieldnotes-preface-1`; `window.__preface`
   = { pf, S, pick(k) }). Engine `js/map3d/preface.js` = `PREFACE_DEFAULTS`, `createPreface({ canvas, settings })` →
   `{ S, set, t, seek, playing, T() }`: its own renderer (no tone mapping), sky gradient quad, the cloud field of
   `clouds.js` (`makeField`, now exported) ray-marched in three decks (the bank under the title with towers, wisps at the

@@ -31,6 +31,7 @@ import { FOLD_DEFAULTS } from './letter-flight.js';
 import { buildScribble, measureLine } from '../scribble.js';
 import { loadHandFont, OVERTURE_DEFAULTS } from '../overture.js';
 
+// the user's pick, pasted 2026-12-12 from spike/preface.html (verbatim): B · Crane straight down, tuned (was A · tilt and sink)
 export const PREFACE_DEFAULTS = {
   // ---- the title (the overture's typography: Kalam, its hand, its ink) ----
   kicker: 'Field Notes from', name: 'AFGHANISTAN', kickerSize: 0.4, // × the name's size
@@ -42,16 +43,16 @@ export const PREFACE_DEFAULTS = {
   ink: '#37332e', inkAir: 0.06, // the sky's air laid over the ink (it is far off)
   titleAt: 0.9, titleWrite: 3.2, titleHold: 1.1, // s: the hand starts · writes it in · it hangs, written, before the move
   // ---- the move: the camera dollies and pans away downwards ----
-  dur: 4.6, //           s, from the title to the letter
-  ease: 'inOut', //      inOut | soft | quick (fast middle) | glide (sets off briskly, long settle)
-  dropBias: 0.85, //     < 1 drops early (the title leaves fast), > 1 drops late (it moves forward first)
-  lookBias: 1.9, //      < 1 the eyes lead down to the letter, > 1 they stay on the title longer
-  dive: 12, diveAt: 0.5, // ° the camera noses down, past the line to its target, and where in the move it peaks
+  dur: 3.1, //           s, from the title to the letter
+  ease: 'soft', //       inOut | soft | quick (fast middle) | glide (sets off briskly, long settle)
+  dropBias: 0.9, //     < 1 drops early (the title leaves fast), > 1 drops late (it moves forward first)
+  lookBias: 1, //      < 1 the eyes lead down to the letter, > 1 they stay on the title longer
+  dive: 0, diveAt: 0.5, // ° the camera noses down, past the line to its target, and where in the move it peaks
   bank: 0, //            ° it rolls into the move (a drone's bank), back level by the end
   arc: 0, //             units it swings out sideways on the way down
   push: 0, //            units it flies forward (toward / under the words) mid-move
   orbit: 0, //           ° it circles round the letter on the way down (a descending spiral)
-  creep: 0.3, //         units/s it drifts in toward the title while it is written (never quite still)
+  creep: 0.15, //         units/s it drifts in toward the title while it is written (never quite still)
   breath: 1, //          a hand-held breath, all the time
   letterDist: 2.2, restY: 0.08, // where it ends: the letter's distance, and the letter a little below the middle
   fov: 40, fovEnd: 40,
@@ -78,15 +79,15 @@ export const PREFACE_DEFAULTS = {
   near0: 0.3, near1: 1.8, far0: 70, far1: 190,
   steps: 96, stepLen: 0.45, res: 0.5,
   // ---- the letter ----
-  letterLight: 0.62, letterSun: 1.6, letterLean: -4, letterTurn: 10, letterSway: 1,
+  letterLight: 0.62, letterSun: 2.15, letterLean: -10, letterTurn: 11.5, letterSway: 1,
   // ---- the letter opens, waits, folds; the camera goes on down (the site's letter: FOLD_DEFAULTS for the rest) ----
-  openAt: -0.5, //       s from the camera's arrival (− = it opens as the camera settles)
-  unfoldDur: 2, //       s
+  openAt: -0.7, //       s from the camera's arrival (− = it opens as the camera settles)
+  unfoldDur: 1.9, //       s
   readFill: 0.86, readY: 0, readStill: 1, // readStill: how still it all holds while the letter is open (1 = dead still) // as it opens the camera pushes in: the open letter fills this much of the view's height
-  askMark: 'drawn', askSize: 0.85, // "continue": how it shows it can be pressed ('loop' · 'hatch' · 'drawn'), its size
-  refoldDur: 1.2, //     s, after "continue"
-  downAt: -0.15, //      s from the letter folded: the camera pans down (− = as the last fold closes)
-  downDur: 3.2, downPitch: 60, downDrop: 9, // s · ° it turns down · how far it sinks (into the sea of cloud)
+  askMark: 'loop', askSize: 0.92, // "continue": how it shows it can be pressed ('loop' · 'hatch' · 'drawn'), its size
+  refoldDur: 0.8, //     s, after "continue"
+  downAt: -0.1, //      s from the letter folded: the camera pans down (− = as the last fold closes)
+  downDur: 3.2, downPitch: 59, downDrop: 9, // s · ° it turns down · how far it sinks (into the sea of cloud)
 };
 
 const EASE = {
