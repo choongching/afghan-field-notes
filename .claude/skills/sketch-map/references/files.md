@@ -58,6 +58,7 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
 - `spike/music.html` (+ `.js`) — background music.
 - `spike/journal-camera.html`, `spike/title-scribble.html`, `spike/fonts.html`, `spike/writing.html` — see the overture.
 - 3D experiments: `spike/plan-oblique.html`, `spike/tilt-3d.html`, `spike/topo-study.html`.
+- `spike/og-image.html`, `spike/favicon.html` — the link preview and the tab icon: see *Sharing* below.
 - **Photo stacks in 3D** (branch `explore/3d-photo-stacks`, 2026-12-11; `research/3d-photo-stacks.md`): `spike/photo-stacks-3d.html`
   = four ways a stack sits on the 3D land (A Picked up · B Pop-up · C Standees · D Pin & card; keys 1–4, `?opt=`) with one
   state model for all (far → near → hover → arrive → open: row/arc/hand/wall/flat → print = the lightbox → leave; ← → walk
@@ -357,6 +358,35 @@ stays hidden until `cue()` with the frame, which then leaves a playing track alo
   places: Bazgir, Baharak, Kishim, Uch Drag, Khar Zar; forgiving input like "Wardak province"). Wakhan villages live in
   `PLACES` in `js/map/wakhan.js` (`village: true` = lettered last, small, only where it fits — Chihil Kand doesn't).
 - Prints and lightbox keep each photo's real shape (portrait = standing print, never cropped).
+
+## Sharing: the link preview, the icon, search (2026-12-13)
+Not on the map, but what a shared link, a tab or a search result shows. **Both pages' `<head>` carry the same block**
+(index.html and flat.html; only the canonical sits in a different place): change one, change the other.
+- **Words** (the user's mock): title `Afghanistan field notes - Choong Ching, Teo`, description `Photographs from
+  Afghanistan` — in `<title>`, `meta description`, `og:*`, `twitter:*`, the JSON-LD (a `WebSite` about Afghanistan: author /
+  creator / copyrightHolder = one Person `#photographer` with given name Choong Ching, family name Teo;
+  `contentLocation` = the trip's places), `meta author`, a visually hidden `<p class="sr-credit">Photographs by Choong
+  Ching, Teo</p>` under the title block's h1 (`css/overture.css`), `<noscript>`, `llms.txt` (the site in words: the name
+  first, the journal entry, the places in trip order; linked as `rel=alternate`), the comments in `robots.txt` and
+  `sitemap.xml`. All absolute URLs = `https://afghan-field-notes.pages.dev/`.
+- **The picture**: `img/og.jpg` (1200×630) = **C · the paper map** (the 3D map at home in its frame, the title block,
+  the stacks). Referenced as `og.jpg?v=2`: **bump `?v=` whenever the picture changes** (WhatsApp, Slack etc. keep the
+  old one otherwise). `og:image:alt` = "Photographs pinned across a paper map of Afghanistan, Kabul to the Wakhan Corridor".
+- `spike/og-image.html` + `.js`: static — the candidates in `spike/og/` (a-sky, b-sky-credit, c-map, d-title-page,
+  e-kabul, f-land, old-pencil) shown as a big card, a WhatsApp square and a search result; `pick` = the user's pick;
+  `TITLE`, `IMAGES`, `DESCS` (the wordings tried). `tools/og-capture.mjs <base url> <outdir>` shoots them from the live
+  site at 1200×630 @2× in headless Chrome with the GPU (needs a running server, e.g. `serve.py`); `ONLY=` picks
+  which, in the script's own letters, not the spike's: `a` the sky, `b` the map at home (= the pick, C), `c` the title
+  page, `d` stacks held (`STACKS=0,8,13`), `m` the land alone (`VIEW=lx,lz,dist[,elev,azim]`). Scale the PNG down to a
+  1200×630 JPEG for `img/og.jpg`.
+- **The icon**: the site's diamond as a cut gem in Panjshir emerald on a sand circle. `spike/favicon.html` + `favicon.js`
+  (knobs, the page's own tab icon live) over `spike/favicon-gem.js` = `gemSVG(o)`, `svgDataURL`, `GEM_DEFAULTS` (the
+  user's pasted pick), `CUTS`, `STONES`, `GROUNDS`. `node tools/favicon.mjs` writes `img/favicon.svg`, `favicon.ico`
+  (root; 16/32/48, PNG inside) and `img/apple-touch-icon.png` (180, square ground: iOS rounds it) from `GEM_DEFAULTS`
+  — re-run after changing the pick. The pages link the .ico as `sizes="32x32"` so SVG-reading browsers take the SVG.
+- `robots.txt` (the site is `/`; disallows upload, checkin, spike, story, tests, tools; points at the sitemap),
+  `sitemap.xml` (one URL; bump `lastmod`). New root files must be added to `COPY` in `tools/build-dist.mjs`, or they
+  never go online.
 
 ## Check-ins ("last seen here", switched off on the map)
 `checkin/index.html` (private form), `js/checkin/core.js` (rules + guardrails), `tools/dev-server.mjs` (`npm run dev`,

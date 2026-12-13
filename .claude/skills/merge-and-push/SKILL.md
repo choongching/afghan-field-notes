@@ -39,8 +39,9 @@ public, so ask (and run the pre-push scan) before backing it up.
 - Never stage `~/.field-notes`, `local-r2/`, `data/raw/`, `tiles/raw/`. End messages with the Co-Authored-By line.
 - **Real photo data goes in its own commit**: `data/photos.json` + the tiles rebuilt for its stops (the diamonds replace
   town marks, so tiles change with the stops) — separate from code, easy to revert. Since 2026-12-05 the pushed
-  `photos.json` points at `./local-r2/public/p/…` (not in git): a fresh clone or a deploy shows empty prints until R2
-  hosting (`docs/hosting-plan.md`). Say so before pushing it; nothing deploys from main yet (no Pages, no CI).
+  `photos.json` points at `./local-r2/public/p/…` (not in git): a fresh clone shows empty prints until R2 hosting
+  (`docs/hosting-plan.md`); `npm run deploy` copies the used prints from this machine's `local-r2/`. Say so before
+  pushing it; pushing deploys nothing (no Git connection, no CI).
 - **Splitting a mixed commit that isn't pushed yet** (e.g. photo data committed with code) — no `rebase -i` here:
   in a fresh worktree at the commit's parent, `git checkout <commit> -- <code paths>` → commit, `git checkout <commit> --
   data/photos.json` → commit, then `git cherry-pick <next>^..<tip>`. Prove `git diff <old tip> <new tip>` is empty (same
@@ -111,4 +112,8 @@ clean tree on `main` = `origin/main`, so the live site is what GitHub has.
   files — but `/index.html` answers 308 → `/`, so compare `/` with `index.html` (a bare curl of `/index.html` is empty and
   "differs"). Then play the opening on the live URL (`visual-check/scripts/walk-preface.mjs
   "https://afghan-field-notes.pages.dev/?nomusic" <dir>`): it must reach the finished map with no errors.
+- **A new file at the root** (like `favicon.ico`, `sitemap.xml`) goes online only if it is in `COPY` in
+  `tools/build-dist.mjs`: check `ls dist/` after the build. A changed link-preview picture needs its `?v=` bumped in
+  both pages' heads (apps cache it by URL); check the live meta with `curl -s https://afghan-field-notes.pages.dev/ |
+  grep og:image`.
 - Report what visitors now see (the section above), and that a visitor's browser may need a hard refresh.
