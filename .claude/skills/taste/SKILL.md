@@ -96,7 +96,10 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
    while the last one is still leaving. 2026-12-13: the land rose only after the camera had landed, and they called the
    ≈ 2 s of flat land "a blank state interval": it now rises as the clouds part. The music the same way: it comes in
    with the letter's "continue", not later with the map.
-7. **Glitches get noticed.** A one-frame flash, a crossfade that doubles lines, a layer on top of the wrong thing ("the
+7. **Alive, never frozen** (2026-12-13, the open letter over the clouds: "everything is too still and static … the
+   clouds … frozen"): a scene that waits still breathes — clouds drift and reshape, the paper answers the cursor "very
+   subtle, very soft and not obvious". Still = nothing jittering (the shimmering "continue"), not nothing moving.
+8. **Glitches get noticed.** A one-frame flash, a crossfade that doubles lines, a layer on top of the wrong thing ("the
    pin layer is on top of the photo stacks") — check transitions frame by frame. 2026-12-13: the page's paper grain "appeared for a short
    while and then disappear" over the clouds at the Preface's hand-over. A layer that is meant to go should never be
    shown in the first place.

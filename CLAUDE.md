@@ -61,7 +61,10 @@ reason here.
   and the Preface's picture melts away over it (`PREFACE_IN_CLOUD`, `PREFACE_HANDOVER` in `js/site-3d.js`). **No page
   grain on the Preface's way** (`html.no-grain`; the user, 2026-12-13: it flashed over the clouds at the hand-over). The land
   rises **as the clouds part**, 1.8 s before the camera lands, over 2 s (the user, 2026-12-13: no "blank state" of flat
-  land before the contours rise; `PREFACE_RISE_AT` / `_DUR`, `?rise=at,dur` to tune).
+  land before the contours rise; `PREFACE_RISE_AT` / `_DUR`, `?rise=at,dur` to tune). **Never frozen** (the user, 2026-12-13: the clouds
+  behind the open letter looked "frozen … unnatural"): the clouds drift and slowly change shape on their own clock, also
+  while the letter waits (`boil`), and the paper turns a touch toward the cursor, the camera leaning round it — "very
+  subtle, very soft and not obvious" (`follow`, `followCam`, `followEase` in `PREFACE_DEFAULTS`; knobs on the spike).
 - **The journal as a folded letter in the air** (the user, 2026-12-12, after driftime.com's LetterFold; on the spike
   `spike/paper-fold.html`; **in the site** since 2026-12-12 — `js/map3d/letter-flight.js`, after the title): a
   letter folded in three flies in through open sky (no map in view), unfolds by itself, the journal already written inside,

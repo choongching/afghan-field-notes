@@ -41,6 +41,7 @@ const KNOBS = [
     ['scale', 'Cloud size (small ← → big)', 0.006, 0.05, 0.001, ''], ['billow', 'Wispy ← → billowy', 0, 1, 0.01, ''], ['erode', 'Torn edges', 0, 1.5, 0.01, ''],
     ['density', 'Thickness', 1, 12, 0.1, ''], ['soften', 'Grey bellies', 0, 0.8, 0.01, ''], ['floor', 'Light deep inside', 0.1, 1, 0.01, ''], ['dome', 'Round tops', 0.05, 0.9, 0.01, ''], ['whiteout', 'Inside the bank: lighter by', 0, 0.6, 0.01, ''], ['lightK', 'Self-shadow', 0, 4, 0.05, ''], ['bright', 'Brightness', 0.6, 1.6, 0.01, ''],
     ['haze', 'Far ones melt into the sky', 0, 1, 0.01, ''], ['wind', 'Drift', 0, 3, 0.05, ''], ['windDir', '… from', 0, 360, 1, '°'],
+    ['boil', '… changing shape in place', 0, 2, 0.01, ''],
     ['near1', 'Clear of the lens within', 0.3, 6, 0.05, ''], ['far1', 'Gone by', 60, 400, 5, ''],
     ['steps', 'Quality: steps', 24, 128, 1, ''], ['res', '… resolution', 0.25, 1, 0.05, '×']]],
   ['The colour (white balance)', [['temp', 'Temperature (cool ← → warm)', -1, 1.5, 0.01, ''], ['tint', 'Tint (green ← → magenta)', -1, 1, 0.01, ''],
@@ -55,7 +56,8 @@ const KNOBS = [
     ['askMark', '"continue" shows it can be pressed', [['drawn', 'loop + light hatching from the start'], ['hatch', 'hatching scribbled in on hover'], ['loop', 'a pencil loop on hover']]], ['askSize', '… its size', 0.5, 1.6, 0.01, '×'],
     ['refoldDur', 'After "continue": folds in', 0.4, 3, 0.05, ' s'], ['downAt', 'The camera pans down (s after it has folded)', -1, 1, 0.05, ' s'],
     ['downDur', '… down into the cloud in', 1, 6, 0.1, ' s'], ['downPitch', '… turning down', 10, 90, 1, '°'], ['downDrop', '… sinking', 0, 20, 0.1, '']]],
-  ['The letter', [['letterLight', 'Its paper\'s own light', 0, 1.2, 0.01, ''], ['letterSun', 'The sun on it', 0, 5, 0.05, ''], ['letterLean', 'Leans', -20, 20, 0.5, '°'], ['letterTurn', 'Turned', -40, 40, 0.5, '°'], ['letterSway', 'Sways', 0, 3, 0.05, '×']]],
+  ['The letter', [['letterLight', 'Its paper\'s own light', 0, 1.2, 0.01, ''], ['letterSun', 'The sun on it', 0, 5, 0.05, ''], ['letterLean', 'Leans', -20, 20, 0.5, '°'], ['letterTurn', 'Turned', -40, 40, 0.5, '°'], ['letterSway', 'Sways', 0, 3, 0.05, '×'],
+    ['follow', 'Turns toward the cursor', 0, 5, 0.05, '°'], ['followCam', 'The camera leans toward the cursor', 0, 3, 0.05, '°'], ['followEase', '… catching up in', 0.2, 4, 0.05, ' s']]],
 ];
 const GRADE_PRESETS = {
   'like the map (warm, quiet)': { vignette: 0.25,  temp: 0.35, tint: 0.05, expo: -0.18, sat: 0.62, con: 0.95, sepia: 0.12, sepiaCol: '#f1e3c9' },

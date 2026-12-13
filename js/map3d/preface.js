@@ -76,10 +76,16 @@ export const PREFACE_DEFAULTS = {
   // (soften: the bellies' shade · floor: the light deep inside a cloud · whiteout: lighter inside the bank while the camera
   // passes through · dome: how round the tops are, 0 = cut flat)
   density: 4.5, lightK: 1.2, bright: 1.15, haze: 0.5, wind: 0.6, windDir: 140,
+  boil: 0.35, //         the clouds slowly change shape in place, as well as drifting (the user, 2026-12-13: "frozen")
+  // (the clouds' drift and boil run on their own clock, all the time: the story's clock stops while the letter waits)
   near0: 0.3, near1: 1.8, far0: 70, far1: 190,
   steps: 96, stepLen: 0.45, res: 0.5,
   // ---- the letter ----
   letterLight: 0.62, letterSun: 2.15, letterLean: -10, letterTurn: 11.5, letterSway: 1,
+  // ---- the mouse (the user, 2026-12-13: "react to mouse cursor, but very subtle, very soft and not obvious") ----
+  follow: 1.1, //        ° the paper turns toward the cursor
+  followCam: 0.5, //     ° the camera leans round the letter toward the cursor (the clouds behind slide a touch)
+  followEase: 1.4, //    s to catch up with the cursor (soft: it trails, then settles and holds still)
   // ---- the letter opens, waits, folds; the camera goes on down (the site's letter: FOLD_DEFAULTS for the rest) ----
   openAt: -0.7, //       s from the camera's arrival (− = it opens as the camera settles)
   unfoldDur: 1.9, //       s
@@ -124,7 +130,7 @@ const VOL_FRAG = /* glsl */ `
   uniform vec4 uDeck[3];   // lo, hi (the tallest towers), cover, the typical top (× the slab)
   uniform vec4 uDeckK[3];  // on, stretch (the field squashed in height), density ×, seed
   uniform vec3 uSun, uLit, uShade, uTitleP, uTitleN;
-  uniform vec2 uWind;
+  uniform vec2 uWind; uniform float uBoil;
   uniform float uInside, uDome, uFloor, uScale, uBillow, uErode, uSoften, uDensity, uLightK, uBright, uHaze, uTime, uIn, uPass, uNear, uFar;
   uniform float uNear0, uNear1, uFar0, uFar1, uSteps, uStepLen;
   varying vec2 vUv;
@@ -132,7 +138,7 @@ const VOL_FRAG = /* glsl */ `
   float cloudAt(vec3 p, vec4 D, vec4 K) {
     float h = (p.y - D.x) / max(0.01, D.y - D.x);
     if (h < 0.0 || h > 1.0) return -1.0;
-    vec3 q = p * uScale; q.y *= K.y; q += vec3(uWind.x, 0.0, uWind.y) * uTime + vec3(K.w, K.w * 0.37, K.w * 0.71);
+    vec3 q = p * uScale; q.y *= K.y; q += vec3(uWind.x, uBoil, uWind.y) * uTime + vec3(K.w, K.w * 0.37, K.w * 0.71);
     vec2 n = texture(tField, q).rg;
     float base = mix(n.r, n.g, uBillow);
     // towers: the tops rise and fall over the deck (low-frequency), flat bottoms, rounded tops
@@ -253,7 +259,7 @@ export async function createPreface({ canvas, settings = {}, paras = null, host 
   const volU = { ...shared, tField: { value: null }, tDepth: { value: null }, uCam: { value: new THREE.Vector3() }, uCamFwd: { value: new THREE.Vector3() },
     uDeck: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uDeckK: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
     uSun: { value: new THREE.Vector3() }, uLit: { value: col('#fff') }, uShade: { value: col('#888') }, uTitleP: { value: new THREE.Vector3() }, uTitleN: { value: new THREE.Vector3(0, 0, 1) },
-    uWind: { value: new THREE.Vector2() }, uInside: { value: 0 }, uDome: { value: 0.5 }, uFloor: { value: 0.5 }, uScale: { value: 0 }, uBillow: { value: 0 }, uErode: { value: 0 }, uSoften: { value: 0 }, uDensity: { value: 1 }, uLightK: { value: 1 },
+    uWind: { value: new THREE.Vector2() }, uBoil: { value: 0 }, uInside: { value: 0 }, uDome: { value: 0.5 }, uFloor: { value: 0.5 }, uScale: { value: 0 }, uBillow: { value: 0 }, uErode: { value: 0 }, uSoften: { value: 0 }, uDensity: { value: 1 }, uLightK: { value: 1 },
     uBright: { value: 1 }, uHaze: { value: 0 }, uTime: { value: 0 }, uIn: { value: 1 }, uPass: { value: 0 }, uNear: { value: camera.near }, uFar: { value: camera.far },
     uNear0: { value: 0 }, uNear1: { value: 1 }, uFar0: { value: 50 }, uFar1: { value: 100 }, uSteps: { value: 64 }, uStepLen: { value: 0.7 } };
   const volMat = new THREE.ShaderMaterial({ uniforms: volU, vertexShader: QUAD_VERT, fragmentShader: VOL_FRAG, depthTest: false, depthWrite: false });
@@ -390,6 +396,12 @@ export async function createPreface({ canvas, settings = {}, paras = null, host 
     // shimmered as the page drifted by fractions of a pixel, and the drift moved the button under a resting cursor)
     const hush = 1 - S.readStill * openness(t), br = S.breath * hush;
     const dist = pos.distanceTo(target), b = br * dist * 0.004;
+    // it leans round what it looks at, toward the cursor (a touch: the letter stays put, the sky behind slides)
+    if (mouse.x || mouse.y) {
+      const fw = target.clone().sub(pos).normalize(), rt = fw.clone().cross(camera.up.set(0, 1, 0)).normalize(), upv = rt.clone().cross(fw);
+      const k = dist * Math.tan(THREE.MathUtils.degToRad(S.followCam));
+      pos.addScaledVector(rt, mouse.x * k).addScaledVector(upv, mouse.y * k);
+    }
     pos.x += b * (Math.sin(t * 0.37) * 0.6 + Math.sin(t * 0.83 + 1.3) * 0.25);
     pos.y += b * (Math.sin(t * 0.29 + 2.1) * 0.5 + Math.sin(t * 0.71 + 0.4) * 0.2);
     camera.position.copy(pos); camera.up.set(0, 1, 0); camera.lookAt(target);
@@ -429,7 +441,7 @@ export async function createPreface({ canvas, settings = {}, paras = null, host 
     volU.uDensity.value = S.density; volU.uLightK.value = S.lightK; volU.uBright.value = S.bright; volU.uHaze.value = S.haze;
     volU.uNear0.value = S.near0; volU.uNear1.value = S.near1; volU.uFar0.value = S.far0; volU.uFar1.value = S.far1;
     volU.uSteps.value = Math.round(S.steps); volU.uStepLen.value = S.stepLen;
-    volU.uTime.value = t; volU.uIn.value = S.cloudsIn > 0 ? EASE.soft(clamp(t / S.cloudsIn)) : 1;
+    volU.uTime.value = life; volU.uBoil.value = S.boil * 0.01; volU.uIn.value = S.cloudsIn > 0 ? EASE.soft(clamp(t / S.cloudsIn)) : 1;
     const wd = THREE.MathUtils.degToRad(S.windDir); volU.uWind.value.set(Math.cos(wd), Math.sin(wd)).multiplyScalar(S.wind * 0.01);
     volU.uNear.value = camera.near; volU.uFar.value = camera.far;
     // inside the bank the light comes from everywhere (it scatters): the whiteout is white, not grey
@@ -452,8 +464,9 @@ export async function createPreface({ canvas, settings = {}, paras = null, host 
     const o = openness(t), sq = 1 - o, sw = S.letterSway * (1 - S.readStill * o); // (still while it is read)
     sheet.fold(o);
     sheet.group.position.set(0, Math.sin(life * 0.8) * 0.012 * sw, 0);
-    sheet.group.rotation.set(THREE.MathUtils.degToRad(S.letterLean) * sq + Math.sin(life * 0.7) * 0.01 * sw,
-      THREE.MathUtils.degToRad(S.letterTurn) * sq + Math.sin(life * 0.5) * 0.03 * sw, Math.sin(life * 0.6 + 1) * 0.015 * sw);
+    const fl = THREE.MathUtils.degToRad(S.follow); // (it turns a touch toward the cursor)
+    sheet.group.rotation.set(THREE.MathUtils.degToRad(S.letterLean) * sq + Math.sin(life * 0.7) * 0.01 * sw - mouse.y * fl,
+      THREE.MathUtils.degToRad(S.letterTurn) * sq + Math.sin(life * 0.5) * 0.03 * sw + mouse.x * fl, Math.sin(life * 0.6 + 1) * 0.015 * sw);
     sheet.set({ light: S.letterLight }); // (its own light kept under the bank: paper stays paper; only the sun on it dims)
     sheet.tick(life);
     sheet.group.updateMatrixWorld();
@@ -493,13 +506,25 @@ export async function createPreface({ canvas, settings = {}, paras = null, host 
   }
 
   // ---- the clock: it eases to a stop at the open letter and waits there for "continue" (as the site's) ----
+  // the cursor, −1 … 1 across the window (up = +), eased: it trails the cursor softly and comes to rest exactly (no
+  // endless sub-pixel creep: the thin pencil lines of "continue" shimmered when the page drifted, 2026-12-12)
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  const onMove = (e) => { mouse.tx = clamp((e.clientX / innerWidth) * 2 - 1, -1, 1); mouse.ty = clamp(1 - (e.clientY / innerHeight) * 2, -1, 1); };
+  const onLeave = (e) => { if (!e.relatedTarget) mouse.tx = mouse.ty = 0; };
+  addEventListener('pointermove', onMove, { passive: true }); document.addEventListener('pointerout', onLeave);
+  function easeMouse(dt) {
+    const k = 1 - Math.exp(-dt / Math.max(0.05, S.followEase / 3));
+    mouse.x += (mouse.tx - mouse.x) * k; mouse.y += (mouse.ty - mouse.y) * k;
+    if (Math.abs(mouse.tx - mouse.x) < 2e-4) mouse.x = mouse.tx;
+    if (Math.abs(mouse.ty - mouse.y) < 2e-4) mouse.y = mouse.ty;
+  }
   let t = 0, life = 0, playing = true, prev = performance.now(), raf = 0, dead = false, passed = false, go = 1;
   const waiting = () => !passed && t >= T().holdEnd - 1e-4;
   function press() { if (passed) return; passed = true; go = 0; }
   function frame(now) {
     if (dead) return;
     const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
-    life += dt;
+    life += dt; easeMouse(dt);
     if (playing && !waiting()) {
       const G = T().holdEnd;
       go = Math.min(1, go + dt / 0.6);
@@ -528,6 +553,6 @@ export async function createPreface({ canvas, settings = {}, paras = null, host 
     },
     T, page, ask, press, get waiting() { return waiting(); },
     async set(patch = {}) { Object.assign(S, patch); if (TITLE_KEYS.some((k) => k in patch)) await buildTitle(); if (ask && ('askMark' in patch || 'askSize' in patch)) ask.set?.(askLook()); },
-    dispose() { dead = true; cancelAnimationFrame(raf); renderer.dispose(); sceneRT?.dispose(); for (const c of comp) c.rt?.dispose(); sheet.dispose(); titleTex.dispose(); ask?.dispose?.(); },
+    dispose() { dead = true; cancelAnimationFrame(raf); removeEventListener('pointermove', onMove); document.removeEventListener('pointerout', onLeave); renderer.dispose(); sceneRT?.dispose(); for (const c of comp) c.rt?.dispose(); sheet.dispose(); titleTex.dispose(); ask?.dispose?.(); },
   };
 }
