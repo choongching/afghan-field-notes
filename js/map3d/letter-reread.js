@@ -11,7 +11,7 @@
 // The letter: the same folded sheet as the opening (js/map3d/fold-sheet.js, the journal already written inside), in the
 // map's own scene, hung in front of the camera. It slides down out from under the tablet (the canvas is under the frame,
 // so it comes out from behind it), opens where it stops, and waits; the room dims and the land goes soft behind it, the
-// place names and the title step aside. "fold it away" is written in its corner by the same hand (js/map3d/fold-prompt.js);
+// place names and the title step aside. "close" is written in its corner by the same hand (js/map3d/fold-prompt.js);
 // a click there, on the mark again, anywhere off the letter, or Esc = it folds up and slides back up into the tablet.
 // The camera never moves (the visitor's view stays where they left it).
 //
@@ -46,7 +46,7 @@ export const REREAD_DEFAULTS = {
   soften: 1,               // the land's blur behind it, × the tilt-shift's (focused on the letter, the land is soft anyway)
   names: 0,                // the place names' opacity while it is open (the title block and the hint step aside too)
   // going away
-  closeText: 'fold it away', // written in its corner
+  closeText: 'close',      // written in its corner (the user, 2026-12-13: was 'fold it away')
   closeMark: 'drawn',      // 'loop' · 'hatch' · 'drawn' (as the opening's "continue")
   refoldDur: 0.8,          // s it folds up
   away: 'up',              // 'up' = back up into the tablet · 'down' = it drops away out of the bottom
@@ -182,6 +182,7 @@ export async function mountReread(pm, { controls, paras, settings = {}, reduced 
       page = await createLetterPage({ paras, host, width: 860, aspect: 0.5, foot: 60, speed: 6 });
       sheet = createFoldSheet(pm, { page: page.canvas, ...SHEET_DEFAULTS, aspect: page.aspect });
       Object.assign(sheet.mesh, { renderOrder: 1002 }); Object.assign(sheet.material, { transparent: true, forceSinglePass: true });
+      pm.onTop?.(sheet.mesh); // drawn after the tilt-shift, at the screen's full resolution: the handwriting crisp on retina
       sheet.group.visible = false; scene.add(sheet.group);
       page.at(Infinity); sheet.refresh();
       ask = createPageAsk(page, { style: 'corner', text: S.closeText, size: 0.8, tilt: -4, delay: 0.15, write: 0.7, mark: S.closeMark });
@@ -279,7 +280,7 @@ export async function mountReread(pm, { controls, paras, settings = {}, reduced 
     dimNow += (target - dimNow) * (1 - Math.exp(-7 * dt));
     pm.P.dofBlur = baseBlur * (1 + (S.soften - 1) * dimNow);
     sheet.set({ light: SHEET_DEFAULTS.light + 0.38 * S.dim * dimNow });
-    // the writing, again (rewrite), then "fold it away" in the corner
+    // the writing, again (rewrite), then "close" in the corner
     let redraw = false;
     if (S.rewrite && phase === 'in' && o > 0.35) { ti += dt * (S.writeSpeed / 6); if (page.at(ti)) redraw = true; }
     const done = phase === 'in' && o >= 1 && (!S.rewrite || ti >= page.total);

@@ -13,6 +13,7 @@ const clamp01 = (x) => clamp(x, 0, 1);
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeInOut = (t) => { const u = clamp01(t); return u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2; };
 const rad = (d) => (d * Math.PI) / 180;
+const TOP = 7; // the layer of things drawn on top of the tilt-shift, at full resolution (onTop)
 // The build shares the main thread with the story on top of it (the overture writes at 60 fps while the map is built
 // behind it): every ~10 ms of work it lets a frame through. A message, not a timer: timers crawl in a background tab.
 const yieldNow = (() => { const ch = new MessageChannel(), q = []; ch.port1.onmessage = () => q.shift()?.(); return () => new Promise((ok) => { q.push(ok); ch.port2.postMessage(0); }); })();
@@ -806,6 +807,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   const fill = new THREE.HemisphereLight(0xfaf4ea, 0x8a7f70, 0.72), amb = new THREE.AmbientLight(0xfff8ee, 0.28);
   const pinLight = new THREE.PointLight(0xfffbf2, 0, 2.2 * S, 2);
   scene.add(sun, sun.target, fill, amb, pinLight);
+  for (const l of [sun, fill, amb, pinLight]) l.layers.enable(TOP); // they light the things drawn on top, too
   function placeSun() { // sun "from" an azimuth (0 = north, 90 = east) and a height
     const a = rad(P.az), e = rad(P.alt), d = 16.3 * S;
     sun.position.set(Math.sin(a) * Math.cos(e) * d, Math.sin(e) * d, -Math.cos(a) * Math.cos(e) * d);
@@ -1154,6 +1156,18 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
   });
   postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dofMat));
   let dofRT = null;
+  // On top (onTop(mesh)): things read up close in front of everything (the letter, js/map3d/letter-reread.js) skip the
+  // tilt-shift's buffer — capped at 1.35× DPR, it left the handwriting soft on a retina screen (the user, 2026-12-13: "not
+  // sharp and crisp at all") — and are drawn after it, straight to the screen at its full resolution, lit by the same lights.
+  const onTopSet = new Set();
+  function drawOnTop() {
+    let any = false; for (const o of onTopSet) if (o.visible && o.parent) { any = true; break; }
+    if (!any) return;
+    const bg = scene.background, ac = renderer.autoClear, su = renderer.shadowMap.autoUpdate, mask = camera.layers.mask;
+    scene.background = null; renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; camera.layers.set(TOP);
+    renderer.clearDepth(); renderer.render(scene, camera);
+    scene.background = bg; renderer.autoClear = ac; renderer.shadowMap.autoUpdate = su; camera.layers.mask = mask;
+  }
   function syncSize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -1329,8 +1343,8 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     if (sig === lastSig && now - drawnAt < 1000) skipped++;
     else {
       lastSig = sig; drawnAt = now; drawn++;
-      if (P.dof) { renderer.setRenderTarget(dofRT); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
-      else renderer.render(scene, camera);
+      if (P.dof) { renderer.setRenderTarget(dofRT); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); drawOnTop(); }
+      else { camera.layers.enable(TOP); renderer.render(scene, camera); camera.layers.disable(TOP); }
     }
     placeNames();
     if (++frames >= 30) { fps = Math.round((frames * 1000) / (now - fpsT)); fpsT = now; frames = 0; emit('fps', { fps, text: `${GX}×${GZ} slab · ${STACKS.length} stacks · ${fps} fps` }); }
@@ -1400,7 +1414,7 @@ export async function createPaperMap({ canvas, names: namesEl, base = './', sett
     on, off, start, stop, pose, warm, slice, playIntro, get skipped() { return skipped; }, get drawn() { return drawn; }, introAt, get intro() { return intro; }, get active() { return active; }, get running() { return running; },
     focus, back, home, whole, zoomAt, groundAt, leanIn, view, stepBack, isIn, topView, sideView, changed,
     // for a page that puts its own things on the land (spike/photo-stacks-3d.html): the ground, the projection, the look point
-    canvas, piece, geo, S, heightAt, toWorld, onLand, setLookY: (fn) => { lookY = fn; }, setFocus: (fn) => { focusAt = fn; }, getFocus: () => focusAt, setNameAt: (fn) => { nameAt = fn; }, // nameAt(n) → null or { x, y (css px), sides: 'blr' }
+    canvas, piece, geo, S, heightAt, toWorld, onLand, setLookY: (fn) => { lookY = fn; }, setFocus: (fn) => { focusAt = fn; }, getFocus: () => focusAt, onTop: (mesh) => { mesh.layers.set(TOP); onTopSet.add(mesh); }, setNameAt: (fn) => { nameAt = fn; }, // nameAt(n) → null or { x, y (css px), sides: 'blr' }
     room: (v, at) => { if (active) return; dimTo = v; if (at) pinLight.position.copy(at); }, // dim the room, a small lamp at `at`
     // for what lies on the table round the country (js/map3d/surround.js): the table itself and the cut, in world x/z
     floor, edge: () => EDGE,

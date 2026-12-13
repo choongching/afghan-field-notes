@@ -84,7 +84,7 @@ reason here.
 - **The letter again** (the user's pick on `spike/letter-reread.html`, 2026-12-12): the blank — ◇ — in the frame's top
   tablet is now a **toranj** (the Herati book-cover medallion, on its side), at home only (zoomed in the tablet is the
   trip). A click lowers the folded letter out from under the tablet "on a thread" (a small swing), it opens, the map dims
-  behind it; "fold it away" in its corner, a click off it, the toranj or Esc = it folds back up into the tablet. The
+  behind it; "close" in its corner (was "fold it away", the user, 2026-12-13), a click off it, the toranj or Esc = it folds back up into the tablet. The
   camera never moves. No word on hover. `REREAD_DEFAULTS` in `js/map3d/letter-reread.js` (their pasted settings); 3D page only.
 - **No phones** (the user, 2026-12-13: "we dont allow this site to be viewed on Mobile viewport, tablet is fine"): a
   window narrower than 700 px, or a touch screen shorter than 600 px (a phone on its side), gets only a sheet of the

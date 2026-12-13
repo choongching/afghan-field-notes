@@ -232,10 +232,14 @@ const BLIT_FRAG = /* glsl */ `
   }
 `;
 
+const CLOUD_DPR = 1.5; // the clouds' pixel ratio, whatever the screen's
+
 export async function createPreface({ canvas, settings = {}, paras = null, host = null }) {
   const S = { ...PREFACE_DEFAULTS, ...settings };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+  // the screen's full resolution (≤ 2×), so the letter's handwriting is crisp on a retina screen (the user, 2026-12-13: at
+  // 1.5× it was stretched and soft); the clouds keep the 1.5× budget they were tuned at (CLOUD_DPR, size())
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.autoClear = false;
   renderer.toneMapping = THREE.NoToneMapping;
   const camera = new THREE.PerspectiveCamera(S.fov, 1, 0.05, 600);
@@ -281,10 +285,10 @@ export async function createPreface({ canvas, settings = {}, paras = null, host 
     const dpr = renderer.getPixelRatio(), W = Math.round(w * dpr), H = Math.round(h * dpr);
     if (!sceneRT || sceneRT.width !== W || sceneRT.height !== H) {
       sceneRT?.dispose();
-      sceneRT = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(W, H) });
+      sceneRT = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: dpr > 1.5 ? 2 : 4, depthTexture: new THREE.DepthTexture(W, H) }); // (at 2× the pixels smooth the edges: 2 samples keep the memory under the old 1.5× × 4)
       blitMat.uniforms.tScene.value = sceneRT.texture; volU.tDepth.value = sceneRT.depthTexture;
     }
-    const vw = Math.max(16, Math.round(W * S.res)), vh = Math.max(16, Math.round(H * S.res));
+    const cd = Math.min(CLOUD_DPR, dpr), vw = Math.max(16, Math.round(w * cd * S.res)), vh = Math.max(16, Math.round(h * cd * S.res));
     for (const c of comp) if (!c.rt || c.rt.width !== vw || c.rt.height !== vh) {
       c.rt?.dispose(); c.rt = new THREE.WebGLRenderTarget(vw, vh, { type: THREE.HalfFloatType, depthBuffer: false });
       c.m.uniforms.tVol.value = c.rt.texture; c.m.uniforms.uTexel.value.set(1 / vw, 1 / vh);
