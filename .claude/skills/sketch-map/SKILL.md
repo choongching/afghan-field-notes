@@ -29,6 +29,11 @@ Files and engine API: `references/files.md` → *The 3D map*. Tune on `spike/pap
   plays, or with reduced motion. Other styles (hop, pin, flutter, trail) stay in the module for the spike.
 - **Focus**: the tilt-shift sharp zone stays wide (dofNear .22 / dofFar .8 / 5.5 px); the hovered or held stack is always
   sharp wherever it is on screen, and the rest step back (names dim, a lamp on it).
+- **Writing read up close is drawn at the screen's full resolution** (the user, 2026-12-13, the letter on a retina screen:
+  "not sharp and crisp at all"). The tilt-shift's buffer is capped at 1.35× DPR, so anything with handwriting read near
+  the camera goes through `pm.onTop(mesh)` (paper-map.js: its own layer, drawn after the tilt-shift straight to the screen,
+  lit by the same lights; it casts no shadow on the map). The Preface renders at ≤ 2× with its clouds held at 1.5×
+  (`CLOUD_DPR` in preface.js). Check text at `DPR=2` (`live.mjs`), crop to 1:1, never at 1×.
 - **The opening**: the map's own dolly + rise + names, then the stacks pop up as a **trail out of Kabul** to the Wakhan
   (ends at Sarhad-e Broghil): `trailFrom`, `trail` (ms to the farthest), `trailGap`, `popTime` in `STACK_DEFAULTS`.
 - **The table round the country** (the user's pick, 2026-12-11, on `spike/map-surround.html`): `js/map3d/surround.js` draws on
@@ -216,7 +221,7 @@ map-specific consequences.
   only — zoomed in the tablet is the trip, as ever; frame-controls.js itself is untouched. Click = the opening's folded
   letter (fold-sheet.js, the journal read from `#overture .ov-page p`, so `?nooverture` works) lowered out from under the
   tablet on a thread (`way: 'hung'`, a small swing), opening as it settles; the map dims (`pm.room`), names/title/hint step
-  aside (`html.rr-reading`); **the camera never moves**. "fold it away" (fold-prompt.js) in its corner, a click off it
+  aside (`html.rr-reading`); **the camera never moves**. "close" (fold-prompt.js) in its corner, a click off it
   (`.rr-veil`), the toranj or Esc (kept from the engine via `escOk`) = it folds back up into the tablet. Mounted by
   `startControls()` in site-3d.js; built in idle time only once the opening is over (`openingOver`), the mark inert
   before. `window.__reread` = the mount (a Promise until built): `open()`, `close()`, `isOpen`, `set(patch)`.

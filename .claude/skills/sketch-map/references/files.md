@@ -316,7 +316,7 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   (a small swing) — opens as it settles, the room dims (`pm.room`; the paper's own light is raised to match), the
   tilt-shift focuses on it × `soften`, `html.rr-reading` hides the names, title block and hint until it has gone again (not
   over it). A transparent `.rr-veil` (z 4, under the `.fp-hit` button) takes the map's input; a click on it, the mark,
-  "fold it away" (fold-prompt.js, the corner) or Esc (also blocked from the engine via `escOk` in site-3d.js) folds it up
+  "close" (fold-prompt.js, the corner) or Esc (also blocked from the engine via `escOk` in site-3d.js) folds it up
   and back into the tablet (or `away: 'down'`). The site mounts it in `startControls()` (site-3d.js), always; `?reread=<json>` (the spike) patches the defaults. The letter is built in idle time only once the opening is over (`openingOver`, resolved at the end of site-3d.js), and the mark does nothing before that.
 - **`js/map3d/letter-flight.js`** — the site's letter + clouds (`createLetterFlight(pm, {paras, host})` → `start({skipped})`,
   `skip()`, Promises `mapStart` / `landed` / `done`; `window.__flight` {t, T(), waiting, skipped, seek, paused}): the
