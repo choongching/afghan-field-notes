@@ -5,34 +5,39 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://picsum.photos https://*.picsum.photos; connect-src 'self' https://api.open-meteo.com; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Afghanistan — Choong Ching, Teo</title>
+<title>Afghanistan field notes - Choong Ching, Teo</title>
 <!-- The site with the 3D map (js/map3d/paper-map.js, tuned on spike/paper-afghanistan.html) in place of the flat
      Leaflet sheet: the same overture, frame, seals and music. The front page since 2026-12-11; without WebGL 2 it hands over
      to the flat map, flat.html. -->
-<!-- SEO + link previews. img/og.jpg = the map alone in its frame (1200×630, captured from the live drawing) -->
-<meta name="description" content="Photographs, Kabul to the Wakhan Corridor.">
+<!-- SEO + link previews. img/og.jpg = the 3D map at home in its frame, the title block and the photo stacks (1200×630;
+     the user's pick C on spike/og-image.html, 2026-12-13; tools/og-capture.mjs ONLY=b). Bump ?v= when it changes: apps keep the old picture otherwise -->
+<meta name="description" content="Photographs from Afghanistan">
+<meta name="author" content="Choong Ching, Teo">
 <meta name="theme-color" content="#ebe7dd">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Choong Ching, Teo">
-<meta property="og:title" content="Afghanistan — Choong Ching, Teo">
-<meta property="og:description" content="Photographs, Kabul to the Wakhan Corridor.">
+<meta property="og:title" content="Afghanistan field notes - Choong Ching, Teo">
+<meta property="og:description" content="Photographs from Afghanistan">
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://afghan-field-notes.pages.dev/">
 <link rel="canonical" href="https://afghan-field-notes.pages.dev/">
-<meta property="og:image" content="https://afghan-field-notes.pages.dev/img/og.jpg">
+<meta property="og:image" content="https://afghan-field-notes.pages.dev/img/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A map of Afghanistan">
+<meta property="og:image:alt" content="Photographs pinned across a paper map of Afghanistan, Kabul to the Wakhan Corridor">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://afghan-field-notes.pages.dev/img/og.jpg">
-<meta name="twitter:title" content="Afghanistan — Choong Ching, Teo">
-<meta name="twitter:description" content="Photographs, Kabul to the Wakhan Corridor.">
+<meta name="twitter:image" content="https://afghan-field-notes.pages.dev/img/og.jpg?v=2">
+<meta name="twitter:title" content="Afghanistan field notes - Choong Ching, Teo">
+<meta name="twitter:description" content="Photographs from Afghanistan">
 <!-- for search engines and language models: what the page is, in data (not a script: CSP-safe) -->
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "WebSite", "name": "Afghanistan — Choong Ching, Teo",
- "author": {"@type": "Person", "name": "Choong Ching, Teo"},
+{"@context": "https://schema.org", "@type": "WebSite", "name": "Afghanistan field notes - Choong Ching, Teo",
+ "author": {"@type": "Person", "@id": "https://afghan-field-notes.pages.dev/#photographer", "name": "Choong Ching, Teo",
+            "givenName": "Choong Ching", "familyName": "Teo"},
+ "creator": {"@id": "https://afghan-field-notes.pages.dev/#photographer"},
+ "copyrightHolder": {"@id": "https://afghan-field-notes.pages.dev/#photographer"},
  "url": "https://afghan-field-notes.pages.dev/", "inLanguage": "en", "genre": "Travel photography",
- "description": "Photographs, Kabul to the Wakhan Corridor.",
+ "description": "Photographs from Afghanistan",
  "about": {"@type": "Country", "name": "Afghanistan"},
  "contentLocation": ["Kabul", "Wardak", "Bamiyan", "Band-e Amir", "Kunduz", "Faizabad", "Baharak", "Ishkashim", "Wakhan Corridor", "Sarhad-e Broghil", "Kishim", "Salang Pass"]}
 </script>
@@ -270,8 +275,8 @@
 <body class="paper">
 <noscript>
 <main class="nojs">
-  <h2>Afghanistan — Choong Ching, Teo</h2>
-  <p>Photographs, Kabul to the Wakhan Corridor. This page needs JavaScript; <a href="./llms.txt">the journal entry in words</a> does not.</p>
+  <h2>Afghanistan field notes - Choong Ching, Teo</h2>
+  <p>Photographs from Afghanistan. This page needs JavaScript; <a href="./llms.txt">the journal entry in words</a> does not.</p>
   <p>The places, in trip order: Kabul, Wardak, Khar Zar, Bamiyan, Band-e Amir, Kunduz, Faizabad, Baharak, Ishkashim,
     Uch Drag, Qala-e Panja, Khandud, Sargez, Sarhad-e Broghil, Chihil Kand, Kishim and the Salang Pass.</p>
 </main>
@@ -316,6 +321,7 @@
   <div class="tb-kicker">FIELD NOTES FROM</div>
   <svg class="tb-rule thin" width="230" height="6" aria-hidden="true"></svg>
   <h1 class="tb-title">AFGHANISTAN</h1>
+  <p class="sr-credit">Photographs by Choong Ching, Teo</p>
   <svg class="tb-rule heavy" width="360" height="10" aria-hidden="true"></svg>
 </header>
 

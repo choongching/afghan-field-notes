@@ -56,3 +56,6 @@ body > .ov-skip { position: fixed; z-index: 1002; }
 .ov-skip-label { position: relative; padding-left: 6px; }
 .ov-skip-arrow { position: relative; width: 21px; height: 13px; overflow: visible; transition: transform .25s ease; }
 .ov-skip:hover .ov-skip-arrow { transform: translateX(3px); }
+
+/* the credit in words for screen readers and search engines (the title block's h1 is just "AFGHANISTAN") */
+.sr-credit { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

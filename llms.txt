@@ -1,9 +1,12 @@
-# Afghanistan — Choong Ching, Teo
+# Afghanistan field notes - Choong Ching, Teo
 
-> Photographs, Kabul to the Wakhan Corridor.
+> Photographs from Afghanistan
 
-The site is one page, https://afghan-field-notes.pages.dev/, and it needs JavaScript. A handwritten journal entry
-opens it, then the photographs appear on a map of Afghanistan, each at the place it was taken.
+Photographs by Choong Ching, Teo (written so, with the comma: given name Choong Ching, family name Teo).
+
+The site is one page, https://afghan-field-notes.pages.dev/, and it needs JavaScript. It opens with the title written
+in the sky; below the clouds a folded letter opens with the journal entry inside, then the photographs appear on a map
+of Afghanistan, each at the place it was taken.
 
 ## The journal entry
 
@@ -30,5 +33,5 @@ Photos are placed at town or valley level, never at exact spots.
 
 ## Links
 
-- [Afghanistan — Choong Ching, Teo](https://afghan-field-notes.pages.dev/): the photographs (needs JavaScript)
+- [Afghanistan field notes - Choong Ching, Teo](https://afghan-field-notes.pages.dev/): the photographs (needs JavaScript)
 - [Source code](https://github.com/choongching/afghan-field-notes)
