@@ -12,8 +12,12 @@ something here, the new call wins — update this file in the same change.
 ## The north star
 **A believable traveller's record of real photographs.** The photos are the content; the map, frame, writing and motion
 are the table they're laid out on. Anything that reads as *designed*, *software*, *busy* or *counting* breaks it.
-- Share copy is a photojournalist's credit line: "Afghanistan — Choong Ching, Teo" · "Photographs, Kabul to the Wakhan
-  Corridor." Never describe the map or say "travel diary" (2026-12-06: "so out of touch", "think like photojournalist").
+- Share copy is a photojournalist's credit line: since 2026-12-13 (their mock) "Afghanistan field notes - Choong Ching,
+  Teo" · "Photographs from Afghanistan" (was "Afghanistan — Choong Ching, Teo" · "Photographs, Kabul to the Wakhan
+  Corridor."). Never describe the map or say "travel diary" (2026-12-06: "so out of touch", "think like photojournalist").
+  The link-preview picture (`img/og.jpg`) is **C · the paper map**: the 3D map at home in its frame with the title block
+  and the stacks (their pasted pick on `spike/og-image.html`, 2026-12-13, after a mock of the land alone; over the
+  title in the sky and the title page).
 - The name is always **Choong Ching, Teo**, with the comma.
 - Words to the visitor (notices, prompts) are plain and human, as a person would say them: "this site", never "this
   journal"; nothing stiff or "too robotic" (2026-12-13, the phone screen: their own line was "Please open it on a wide
