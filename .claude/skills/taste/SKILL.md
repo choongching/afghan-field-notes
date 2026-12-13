@@ -40,6 +40,9 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
    research first; never script, numerals, emblems or a banknote look-alike. Asked for "a nice classic Afghanistan /
    Central Asian looking symbol" (the tablet's blank, 2026-12-12), of six researched marks (toranj, muhr, shamsa, buta,
    carpet gul, tulip) they picked the **toranj** — the Herati book-cover medallion, engraved in the frame's ink.
+   The favicon (2026-12-13, `spike/favicon.html`): asked for "Afghan gem stone symbols" from a sheet of six gem cuts,
+   "really nice … bg color filled solid", they picked the site's own **diamond as a cut gem in Panjshir emerald**,
+   lit facets, on a sand circle (#ece3d0), over lapis, ruby, spinel and the other cuts. `tools/favicon.mjs` writes it.
 6. **Lettered, not boxed.** Notes look like a map legend (caps label, dotted leader, handwritten value), no cards or
    shadows. Controls are pieces of the frame (engraved seals, tablets), never floating web buttons. Title case, not
    caps; the current item = a soft background, never an underline ("not polished"); "×n", not "n photos" ("taking up

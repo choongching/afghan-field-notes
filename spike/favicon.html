@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Favicon: a cut gem (spike)</title>
+<link rel="icon" id="liveIcon" href="data:,">
+<!-- Spike (2026-12-13): the user: "let's redesign a new favicon, explore these symbols, make them really nice in a nice
+     graphical visual. make sure that it has bg color filled solid. and then using Afghan gem stone symbols … allow diff
+     colors and sizing adjustment for me to see" (with a sheet of six line-drawn gem cuts). The renderer is
+     spike/favicon-gem.js (gemSVG → a self-contained SVG); this page's own tab icon follows the knobs. "Copy settings". -->
+<style>
+  html, body { margin: 0; min-height: 100%; background: #1d1c1b; color: #eee9e1; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .stage { margin-right: 362px; padding: 24px 28px 40px; display: grid; gap: 26px; }
+  .stage h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 0 0 10px; }
+  /* browser tabs */
+  .tabs { display: grid; gap: 10px; max-width: 760px; }
+  .bar { display: flex; align-items: flex-end; gap: 2px; padding: 8px 10px 0; border-radius: 10px 10px 0 0; }
+  .bar.light { background: #dee1e6; } .bar.dark { background: #202124; }
+  .tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 8px 8px 0 0; font: 12px/1 system-ui, sans-serif; white-space: nowrap; width: 220px; overflow: hidden; }
+  .light .tab { color: #3c4043; } .light .tab.on { background: #fff; color: #202124; }
+  .dark .tab { color: #9aa0a6; } .dark .tab.on { background: #35363a; color: #e8eaed; }
+  .tab img { width: 16px; height: 16px; flex: none; }
+  .tab i { width: 16px; height: 16px; border-radius: 50%; background: currentColor; opacity: .25; flex: none; }
+  /* sizes */
+  .sizes { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+  .sizes figure { margin: 0; display: grid; gap: 6px; justify-items: center; color: #9a958e; font-size: 11px; }
+  .sizes img { display: block; image-rendering: auto; }
+  .sizes .px img { image-rendering: pixelated; }
+  .home { background: linear-gradient(160deg, #6a7fa8, #b48e9b); border-radius: 22px; padding: 18px 22px; display: flex; gap: 18px; }
+  .home figure { color: #fff; }
+  .home img { border-radius: 22%; box-shadow: 0 4px 12px rgb(0 0 0 / .25); }
+  /* comparison grids */
+  .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .grid button { all: unset; cursor: pointer; display: grid; gap: 6px; justify-items: center; width: 92px; font-size: 11px; color: #b9b3a9; text-align: center; }
+  .grid button img { width: 72px; height: 72px; border-radius: 6px; outline: 2px solid transparent; outline-offset: 3px; }
+  .grid button.on img { outline-color: #eee9e1; } .grid button.on { color: #eee9e1; }
+  .grid button small { display: block; color: #8a857e; font-size: 10px; }
+  .panel { position: fixed; right: 16px; top: 16px; width: 330px; max-height: calc(100% - 32px); overflow: auto; background: rgba(40, 38, 36, .92); border-radius: 12px; padding: 12px 14px; box-sizing: border-box; }
+  .panel h1 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; }
+  .panel p { margin: 0 0 8px; color: #b9b3a9; font-size: 11.5px; }
+  .panel h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 14px 0 6px; }
+  .panel button { font: inherit; font-size: 11.5px; color: #eee9e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .panel button.on { background: #eee9e1; color: #1d1c1b; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips button { display: inline-flex; align-items: center; gap: 5px; }
+  .chips button b { width: 11px; height: 11px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
+  .knob { display: grid; grid-template-columns: 110px 1fr 44px; gap: 6px; align-items: center; margin: 4px 0; }
+  .knob label { font-size: 11.5px; } .knob input[type=range] { width: 100%; } .knob output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  .knob select, .knob .wide { grid-column: span 2; font: inherit; font-size: 11.5px; }
+  .knob input[type=color] { width: 100%; height: 22px; border: 0; padding: 0; background: none; }
+  pre { white-space: pre-wrap; font: 11px/1.4 ui-monospace, Menlo, monospace; background: rgba(0,0,0,.3); padding: 8px; border-radius: 6px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section><h2>In a browser tab (real size: 16 px) — and this page's own tab</h2>
+    <div class="tabs">
+      <div class="bar light"><div class="tab on"><img class="ico" alt=""><span>Afghanistan field notes - Choong Ching, Teo</span></div><div class="tab"><i></i><span>Inbox</span></div><div class="tab"><i></i><span>Maps</span></div></div>
+      <div class="bar dark"><div class="tab on"><img class="ico" alt=""><span>Afghanistan field notes - Choong Ching, Teo</span></div><div class="tab"><i></i><span>Inbox</span></div><div class="tab"><i></i><span>Maps</span></div></div>
+    </div></section>
+  <section><h2>Sizes — 16 and 32 as pixels (×4, how a screen draws them), then 64, 180 (phone home screen), 256</h2>
+    <div class="sizes">
+      <figure class="px"><canvas id="c16" width="16" height="16" style="width:64px;height:64px;image-rendering:pixelated"></canvas>16 px</figure>
+      <figure class="px"><canvas id="c32" width="32" height="32" style="width:64px;height:64px;image-rendering:pixelated"></canvas>32 px</figure>
+      <figure><img class="ico" width="64" height="64" alt="">64</figure>
+      <div class="home"><figure><img class="ico" width="60" height="60" alt="">Field notes</figure></div>
+      <figure><img class="ico" width="256" height="256" alt="">256</figure>
+    </div></section>
+  <section><h2>Every cut, in this stone — click one</h2><div class="grid" id="cutGrid"></div></section>
+  <section><h2>Every stone, in this cut — click one</h2><div class="grid" id="stoneGrid"></div></section>
+  <section><h2>On every ground</h2><div class="grid" id="groundGrid"></div></section>
+</main>
+<aside class="panel">
+  <h1>Favicon: a cut gem</h1>
+  <p>Your six cuts (+ today's diamond and a lapis cabochon), in Afghanistan's own stones, on a solid ground. Every knob is live, this page's tab too. Copy settings for your pick.</p>
+  <h2>Cut</h2><div class="chips" id="cuts"></div>
+  <h2>Stone</h2><div class="chips" id="stones"></div>
+  <div class="knob"><label>Own colour</label><input type="color" id="color"><button id="colorOff" class="wide" style="grid-column:auto">stone's</button></div>
+  <h2>Ground (solid)</h2><div class="chips" id="grounds"></div>
+  <div class="knob"><label>Own colour</label><input type="color" id="groundColor"><button id="groundOff" style="grid-column:auto">ground's</button></div>
+  <div class="knob"><label>Shape</label><select id="shape"><option value="square">Square</option><option value="rounded">Rounded square</option><option value="circle">Circle</option></select></div>
+  <div id="knobs"></div>
+  <div class="knob"><label>Look</label><select id="style"><option value="facet">Faceted (lit facets)</option><option value="flat">Flat (one colour + lines)</option><option value="line">Lines only (like the sheet)</option></select></div>
+  <div class="knob"><label>Lines</label><select id="lines"><option value="auto">Deeper tone of the stone</option><option value="ink">Ink</option><option value="white">White</option><option value="gold">Gold</option><option value="none">None</option></select></div>
+  <div class="knob"><label>Glint</label><input type="checkbox" id="sparkle" class="wide"></div>
+  <div class="knob"><label>Gold flecks (lapis)</label><input type="checkbox" id="flecks" class="wide"></div>
+  <h2>Pick</h2><button id="copy">Copy settings</button> <button id="reset">Reset</button><pre id="out"></pre>
+</aside>
+<script type="module" src="./favicon.js"></script>
+</body>
+</html>

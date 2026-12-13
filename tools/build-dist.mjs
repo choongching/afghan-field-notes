@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist');
 
 const COPY = [
-  'index.html', 'flat.html', '_headers', 'robots.txt', 'llms.txt', 'sitemap.xml',
+  'index.html', 'flat.html', '_headers', 'robots.txt', 'llms.txt', 'sitemap.xml', 'favicon.ico',
   'css', 'js', 'fonts', 'img', 'vendor',
   'tiles/map.json', 'tiles/intro.json', 'tiles/intro', 'tiles/t0', 'tiles/t1', 'tiles/t2',
   'data/photos.json', 'data/map-style.json',
