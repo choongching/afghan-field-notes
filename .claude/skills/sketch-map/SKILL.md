@@ -55,7 +55,12 @@ Files and engine API: `references/files.md` → *The 3D map*. Tune on `spike/pap
   sky and left hanging, the crane down through the bank to the letter, open → "continue" → fold → down into its sea of
   cloud. The map is built once the letter is open (`prefaceAt('openEnd')`); at `downEnd + PREFACE_HANDOVER` the map's
   flight starts with no letter, already on its way down (`flight.start({ inCloud: PREFACE_IN_CLOUD })`, seated on its 2nd
-  frame by the top of the clouds) and the Preface's canvas fades out over it (.8 s), then is disposed. The colours of the two
+  frame by the top of the clouds) and the Preface's canvas fades out over it (.8 s), then is disposed. The land starts rising as the
+  clouds part, `PREFACE_RISE_AT` −1.8 s from landing over `PREFACE_RISE_DUR` 2 s (it rose on landing over 2.8 s: ≈ 2.3 s of
+  flat land showed, "a blank state interval", 2026-12-13); `?rise=at,dur` tunes it; frame, seals and title come with it. The page's paper grain
+  (`.paper-layer`) never shows on the Preface's way (`html.no-grain`, set with `html.preface` and kept: it flashed over
+  the clouds as the Preface melted away and the grain lifted, 2026-12-13). The music fades in once "continue" is written
+  (`music.early()`, if the visitor has clicked), else on the click on "continue"; the ♪ seal comes later with the frame. The colours of the two
   whiteouts match within a few levels: re-check that seam after any colour/grade change on either side. `?nopreface`,
   `?sky=`, `?entry=`, `?journal` = the old overture path below (the spikes opening-sky / letter-entry rely on it).
 - **(Superseded by the Preface, 2026-12-12) the title and the letter in one sky.** The title's paper page with the sky

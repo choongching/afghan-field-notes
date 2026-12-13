@@ -81,7 +81,12 @@ let PREFACE = LETTER && !qs.has('nopreface') && !qs.has('sky') && !qs.has('entry
 let pf = null, prefaceCanvas = null;
 const PREFACE_IN_CLOUD = 0.8; // the map's flight starts with the camera this far above (+) the top of its clouds (its layers pass, then part)
 const PREFACE_HANDOVER = -1; // s from the Preface's end (the camera sunk into its sea of cloud, a whiteout) that the map's flight takes over
-if (PREFACE) html.classList.add('preface');
+// the land rises as the clouds part, not once the camera has landed (the user, 2026-12-13: "a blank state interval before
+// contour rises up … the moment camera lands or, about to land, just trigger the contour rising part"): it rose on
+// landing over 2.8 s, after ≈ 1.6 s of flat land in clear air and a slow ease-in; the frame, seals and title come with it.
+// ?rise=at,dur tunes it (at: s from landing, − = before; dur: s the land takes to rise)
+const [PREFACE_RISE_AT, PREFACE_RISE_DUR] = (() => { const v = (qs.get('rise') || '').split(',').map(Number); return [Number.isFinite(v[0]) && qs.get('rise') ? v[0] : -1.8, v[1] > 0 ? v[1] : 2]; })();
+if (PREFACE) html.classList.add('preface', 'no-grain'); // (no-grain: the page's paper grain never shows, index.html)
 const overtureReady = withOverture ? (PREFACE ? startPreface() : Promise.resolve(false)).then((had) => (had ? null : startOverture())).catch((err) => {
   console.error(err);
   overtureEl.hidden = true; preload.hidden = false;
@@ -141,7 +146,7 @@ async function startPreface() { // true: the Preface plays; false: it failed (th
     return true;
   } catch (err) {
     console.error('the Preface:', err);
-    prefaceCanvas?.remove(); pf = null; PREFACE = false; html.classList.remove('preface');
+    prefaceCanvas?.remove(); pf = null; PREFACE = false; html.classList.remove('preface', 'no-grain');
     return false;
   }
 }
@@ -149,6 +154,21 @@ async function startPreface() { // true: the Preface plays; false: it failed (th
 const prefaceAt = (key, lead = 0, cap = Infinity) => new Promise((ok) => {
   const t0 = performance.now();
   const look = () => (!pf || pf.t >= pf.T()[key] + lead || performance.now() - t0 > cap ? ok() : requestAnimationFrame(look));
+  look();
+});
+// the music with the letter (the user, 2026-12-13: "play after 'Continue' finished appear on the paper"): once "continue"
+// is written it fades in, if the browser allows sound yet (the visitor has clicked); else on the click on "continue"
+// (browsers play nothing before a first click). Its ♪ seal comes later with the frame, as ever.
+if (music && PREFACE) overtureReady.then(() => {
+  // the click on "continue" itself starts it, inside the gesture (the poll below is the fallback)
+  pf?.ask?.el?.addEventListener('click', () => music.early());
+  let written = false;
+  const look = () => {
+    if (!pf) return;
+    if (!written && (pf.ask?.state.k >= 1 || pf.t > pf.T().holdEnd)) { written = true; music.early(); }
+    if (written && !pf.waiting) { music.early(); return; } // "continue" pressed: the click allows it now
+    requestAnimationFrame(look);
+  };
   look();
 });
 Promise.race([document.fonts.load('30px "Architects Daughter"'), sleep(500)]).then(() => preload.classList.add('fonts-in'));
@@ -260,7 +280,9 @@ if (LETTER && overture) { // the letter, the clouds: built now, in the map's own
   try {
     const { createLetterFlight } = await import('./map3d/letter-flight.js');
     const host = Object.assign(document.createElement('div'), { id: 'letter' }); host.setAttribute('aria-hidden', 'true'); document.body.append(host);
-    flight = await createLetterFlight(pm, { paras: [...overtureEl.querySelectorAll('.ov-page p')].map((p) => p.textContent.trim()), host, ...SKY.flight() });
+    const fs = SKY.flight();
+    flight = await createLetterFlight(pm, { paras: [...overtureEl.querySelectorAll('.ov-page p')].map((p) => p.textContent.trim()), host, ...fs, settings: { ...fs.settings, mapAt: PREFACE_RISE_AT } });
+    pm.P.oRise = PREFACE_RISE_DUR; // (read by the map's playIntro, on the flight's first frame)
     window.__flight = flight; SKY.bind(flight); window.__sky = SKY;
   } catch (err) { console.error('the way down:', err); flight = null; }
   // the hand-over, deep in the cloud: the map's flight starts there, and the Preface's picture melts away over it

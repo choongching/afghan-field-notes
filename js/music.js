@@ -9,7 +9,10 @@
 // not yet → the ♪ switch invites ("Play music?") and one click fades it in. Switched off by the visitor = remembered:
 // next visit it stays quiet until ♪ is pressed again.
 //
-// site.js: mountMusic(root) → { prepare(), cue(), toggle(), on }. prepare() loads the player silently (during the
+// The 3D site starts it sooner, on the Preface's letter: early() once "continue" is written (it plays if the visitor
+// has clicked already, or if the browser allows sound anyway), else on the click on "continue" itself.
+//
+// site.js: mountMusic(root) → { prepare(), cue(), early(), toggle(), on }. prepare() loads the player silently (during the
 // overture); cue() starts the music if it may, else root gets .invite (the ♪ seal then asks "play music?"); toggle() =
 // the ♪ seal in the frame (js/map/frame-controls.js), which reads root's .on / .invite. Stalls and player errors recover (reload where it was,
 // fade back in), at most 4 tries a minute.
@@ -67,11 +70,11 @@ export function mountMusic(root, settings = {}) {
           host: 'https://www.youtube-nocookie.com', videoId: o.video, width: '100%', height: '100%',
           playerVars: { start: o.start, playsinline: 1, rel: 0, controls: 1 },
           events: {
-            onReady: () => { this.player.setVolume(0); ok(); },
+            onReady: () => { this.player.setVolume(0); this.isReady = true; ok(); },
             onStateChange: (e) => {
               if (e.data === YT.PlayerState.ENDED) { this.lastT = o.start; this.player.seekTo(o.start, true); this.player.playVideo(); } // loop
               // paused from YouTube's own controls (visible player) → the switch follows
-              if (e.data === YT.PlayerState.PAUSED && isOn && !stopping && !this.recovering) { isOn = false; paint(); }
+              if (e.data === YT.PlayerState.PAUSED && isOn && !stopping && !this.recovering) { ++fade; isOn = false; paint(); } // (also the browser refusing sound before a click)
             },
             onError: (e) => {
               console.warn('[music] YouTube error', e.data);
@@ -83,7 +86,9 @@ export function mountMusic(root, settings = {}) {
       })).catch((err) => { this.ready = null; throw err; }));
     },
     async play() {
-      try { await this.prepare(); } catch (err) { console.warn('[music]', err.message); return false; }
+      // (loaded already: playVideo() is called at once, inside the click that asked for it — Safari and stricter browsers
+      // allow sound only within the gesture itself, not a moment after it)
+      if (!this.isReady) try { await this.prepare(); } catch (err) { console.warn('[music]', err.message); return false; }
       clearInterval(this.timer);
       this.timer = setInterval(() => this.watch(), 250);
       const t = this.player.getCurrentTime();
@@ -169,13 +174,20 @@ export function mountMusic(root, settings = {}) {
     toggle?.setAttribute('aria-pressed', String(isOn));
     if (label) label.textContent = isOn ? 'Music on' : 'Music';
   }
+  let trying = false, retry = false; // retry: a click came while a try the browser may refuse was still pending
   async function turnOn() {
     root.classList.remove('invite');
     isOn = true; paint(); // a visible player opens before a note is heard
     if (src.visible) await sleep(350);
+    trying = true; retry = false;
     const ok = await src.play();
+    trying = false;
     if (!isOn) return; // switched off while it was loading
-    if (!ok) { isOn = false; paint(); root.classList.add('invite'); return; }
+    if (!ok) {
+      isOn = false; paint();
+      if (retry && activated()) return turnOn(); // refused before the click; the click allows it now
+      root.classList.add('invite'); return;
+    }
     await ramp(src.vol || 0, o.vol, o.fadeIn, (v) => src.setVol(v));
   }
   async function turnOff() {
@@ -194,6 +206,7 @@ export function mountMusic(root, settings = {}) {
   toggle?.addEventListener('click', flip);
 
   let cued = false;
+  const isOff = () => { try { return localStorage.getItem(OFF_KEY) === '1'; } catch { return false; } };
   const api = {
     prepare: () => src.prepare().catch(() => {}), // quietly: the player waits, muted, until the cue
     // the map starts drawing: the switch settles onto the sheet; the music fades in if the visitor has clicked
@@ -201,9 +214,18 @@ export function mountMusic(root, settings = {}) {
       if (cued) return; cued = true;
       root.hidden = false;
       requestAnimationFrame(() => root.classList.add('shown'));
-      let off = false; try { off = localStorage.getItem(OFF_KEY) === '1'; } catch {}
-      if (off) return; // they switched it off last time: quiet, the switch is there
+      if (isOn || isOff()) return; // already playing (early()) · they switched it off last time: quiet, the switch is there
       if (activated()) turnOn(); else root.classList.add('invite');
+    },
+    // before the map: the music fades in now if the browser lets it (the visitor has clicked) — the switch stays out of
+    // sight until cue(). The 3D site calls it once the letter's "continue" is written, and again on its click (the user,
+    // 2026-12-13). true = it is on its way
+    // (it tries even before a first click: Chrome lets a site the visitor often plays media on make sound at once; refused,
+    // it plays on the next early() — the click on "continue" — or straight after a refused try if the click came meanwhile)
+    early() {
+      if (stopping || isOff()) return isOn;
+      if (isOn) { if (trying && activated()) retry = true; return true; }
+      turnOn(); return true;
     },
     toggle: flip,
     get on() { return isOn; },

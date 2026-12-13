@@ -58,7 +58,10 @@ reason here.
   straight down**, tuned (the user's pasted settings = `PREFACE_DEFAULTS`, 2026-12-12; at first A · tilt and sink), the letter closer; on it the letter unfolds, waits for "continue", folds, the camera sinks into the cloud
   (the map's part left out). In the site: on its own canvas over the page; the map is built while the open letter is
   read; deep in the Preface's sea of cloud the map's flight takes over (`letter-flight.js` `start({ inCloud })`, no letter)
-  and the Preface's picture melts away over it (`PREFACE_IN_CLOUD`, `PREFACE_HANDOVER` in `js/site-3d.js`).
+  and the Preface's picture melts away over it (`PREFACE_IN_CLOUD`, `PREFACE_HANDOVER` in `js/site-3d.js`). **No page
+  grain on the Preface's way** (`html.no-grain`; the user, 2026-12-13: it flashed over the clouds at the hand-over). The land
+  rises **as the clouds part**, 1.8 s before the camera lands, over 2 s (the user, 2026-12-13: no "blank state" of flat
+  land before the contours rise; `PREFACE_RISE_AT` / `_DUR`, `?rise=at,dur` to tune).
 - **The journal as a folded letter in the air** (the user, 2026-12-12, after driftime.com's LetterFold; on the spike
   `spike/paper-fold.html`; **in the site** since 2026-12-12 — `js/map3d/letter-flight.js`, after the title): a
   letter folded in three flies in through open sky (no map in view), unfolds by itself, the journal already written inside,
@@ -107,8 +110,9 @@ reason here.
   not counting the days"). Piles are tidy (≤ 3 edges show, the rest tucked under the top) and **lift off the sheet on
   hover, falling back under gravity** (`PILE_DEFAULTS` / `LIFT_DEFAULTS` in photos.js, tuned on `spike/pile-tidy.html`).
   Images stay local in `local-r2/` until R2 hosting.
-- **Music**: one looping YouTube track, fades in as the map draws if the visitor has clicked, else the ♪ seal asks
-  "play music?"; off is remembered. The player is hidden — the user's call, against YouTube's rule
+- **Music**: one looping YouTube track; on the 3D site it fades in **once the letter's "continue" is written** (it tries;
+  it plays if the visitor has clicked or the browser allows it), else on the click on "continue" (the user, 2026-12-13;
+  browsers refuse sound before a first click: there is no way round it; `music.early()`); the flat map: as the map draws, else the ♪ seal asks "play music?"; off is remembered. The player is hidden — the user's call, against YouTube's rule
   (`research/background-music.md` §2).
 - **Check-ins** work (private page → public town-snapped `latest.json`, no database, no AI) but are switched off on the
   map: `SHOW_CHECKIN = false` in `js/site.js`. Pins come later; the map is pin-ready (`geo.toMap/fromMap`, tested).
