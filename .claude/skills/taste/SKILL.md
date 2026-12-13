@@ -15,6 +15,9 @@ are the table they're laid out on. Anything that reads as *designed*, *software*
 - Share copy is a photojournalist's credit line: "Afghanistan — Choong Ching, Teo" · "Photographs, Kabul to the Wakhan
   Corridor." Never describe the map or say "travel diary" (2026-12-06: "so out of touch", "think like photojournalist").
 - The name is always **Choong Ching, Teo**, with the comma.
+- Words to the visitor (notices, prompts) are plain and human, as a person would say them: "this site", never "this
+  journal"; nothing stiff or "too robotic" (2026-12-13, the phone screen: their own line was "Please open it on a wide
+  screen device"). Their phrasing first; offer variations only beside it.
 - "We are not counting the days": no Day N, milestone numbers, hover tags, counters beyond a quiet "×n".
 
 ## Style — how it looks

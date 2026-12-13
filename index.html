@@ -48,51 +48,51 @@
 <link rel="stylesheet" href="./css/fold-prompt.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3 29 16 16 29 3 16Z%27 fill=%27%231aa0b4%27 stroke=%27%2337332e%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
 <!-- start every script and the first data at once instead of discovering them one import at a time -->
-<link rel="modulepreload" href="./js/site-3d.js">
+<link rel="modulepreload" href="./js/site-3d.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
 <!-- the 3D engine (three.js ≈ 2 MB) and its inputs: up front only without the overture (reduced motion: the finished map at
      once). With the overture, js/site-3d.js fetches them once the story plays, so the story doesn't wait for them. -->
-<link rel="modulepreload" href="./js/map3d/paper-map.js" media="(prefers-reduced-motion: reduce)">
-<link rel="modulepreload" href="./js/map3d/stacks.js" media="(prefers-reduced-motion: reduce)">
-<link rel="modulepreload" href="./js/map3d/stop-marker.js" media="(prefers-reduced-motion: reduce)">
-<link rel="modulepreload" href="./js/map3d/surround.js" media="(prefers-reduced-motion: reduce)">
-<link rel="modulepreload" href="./js/map3d/seal-face.js" media="(prefers-reduced-motion: reduce)">
-<link rel="modulepreload" href="./vendor/three-0.187.0/three.module.js" media="(prefers-reduced-motion: reduce)">
-<link rel="modulepreload" href="./vendor/three-0.187.0/three.core.js" media="(prefers-reduced-motion: reduce)">
-<link rel="modulepreload" href="./js/map/terrain.js" media="(prefers-reduced-motion: reduce)">
-<link rel="preload" href="./data/afg-elevation.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce)">
-<link rel="preload" href="./data/afghanistan.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce)">
-<link rel="preload" href="./data/afg-provinces.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce)">
-<link rel="preload" href="./tiles/intro/outline.webp" as="image" media="(prefers-reduced-motion: reduce)">
-<link rel="preload" href="./tiles/intro/water.webp" as="image" media="(prefers-reduced-motion: reduce)">
-<link rel="preload" href="./tiles/intro/relief.webp" as="image" media="(prefers-reduced-motion: reduce)">
-<link rel="preload" href="./tiles/intro/marks.webp" as="image" media="(prefers-reduced-motion: reduce)">
+<link rel="modulepreload" href="./js/map3d/paper-map.js" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map3d/stacks.js" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map3d/stop-marker.js" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map3d/surround.js" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map3d/seal-face.js" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./vendor/three-0.187.0/three.module.js" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./vendor/three-0.187.0/three.core.js" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map/terrain.js" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./data/afg-elevation.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./data/afghanistan.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./data/afg-provinces.json" as="fetch" crossorigin media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./tiles/intro/outline.webp" as="image" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./tiles/intro/water.webp" as="image" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./tiles/intro/relief.webp" as="image" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./tiles/intro/marks.webp" as="image" media="(prefers-reduced-motion: reduce) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
 <!-- the overture's code + fonts and the drawing's outline plate: only where they play (reduced motion = the finished map at once) -->
-<link rel="modulepreload" href="./js/overture.js" media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="./js/ink-drop.js" media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="./js/overture-peek.js" media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="./js/scribble.js" media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="./js/journal-camera.js" media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core/index.mjs" media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core-Bh1a9AZq.mjs" media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="./vendor/tegaki-1.1.0/render-elements-h_jOHgVR.mjs" media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="./vendor/tegaki-1.1.0/features-EsyCjxeo.mjs" media="(prefers-reduced-motion: no-preference)">
-<link rel="preload" href="./fonts/hand/kalam.json" as="fetch" crossorigin fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
-<link rel="preload" href="./fonts/hand/kalam.ttf" as="font" type="font/ttf" crossorigin fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
-<link rel="preload" href="./fonts/hand/patrick-hand.json" as="fetch" crossorigin media="(prefers-reduced-motion: no-preference)">
-<link rel="preload" href="./fonts/hand/patrick-hand.ttf" as="font" type="font/ttf" crossorigin media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="./js/map/geo.js">
-<link rel="modulepreload" href="./js/map/paper.js">
-<link rel="modulepreload" href="./js/map/deco-frame.js">
-<link rel="modulepreload" href="./js/engine.js">
-<link rel="modulepreload" href="./js/map/pencil.js">
-<link rel="modulepreload" href="./js/map/photos.js">
-<link rel="modulepreload" href="./js/map/frame-controls.js">
-<link rel="modulepreload" href="./js/map/almanac.js">
-<link rel="modulepreload" href="./js/music.js">
-<link rel="modulepreload" href="./js/map3d/opening-sky.js">
-<link rel="modulepreload" href="./js/map3d/letter-entry.js">
-<link rel="preload" href="./tiles/map.json" as="fetch" crossorigin>
-<link rel="preload" href="./data/photos.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="./js/overture.js" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/ink-drop.js" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/overture-peek.js" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/scribble.js" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/journal-camera.js" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core/index.mjs" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/core-Bh1a9AZq.mjs" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/render-elements-h_jOHgVR.mjs" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./vendor/tegaki-1.1.0/features-EsyCjxeo.mjs" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./fonts/hand/kalam.json" as="fetch" crossorigin fetchpriority="high" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./fonts/hand/kalam.ttf" as="font" type="font/ttf" crossorigin fetchpriority="high" media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./fonts/hand/patrick-hand.json" as="fetch" crossorigin media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./fonts/hand/patrick-hand.ttf" as="font" type="font/ttf" crossorigin media="(prefers-reduced-motion: no-preference) and (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map/geo.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map/paper.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map/deco-frame.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/engine.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map/pencil.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map/photos.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map/frame-controls.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map/almanac.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/music.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map3d/opening-sky.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="modulepreload" href="./js/map3d/letter-entry.js" media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./tiles/map.json" as="fetch" crossorigin media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
+<link rel="preload" href="./data/photos.json" as="fetch" crossorigin media="(min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))">
 <style>
   :root { --paper: #ebe7dd; --ink: #37332e; --red: #b8432f; --green: #5f8c4e; --tile: #1aa0b4; --lz: 1; } /* tile: Blue Mosque turquoise — photo stops only */
   html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }
@@ -259,6 +259,12 @@
   html.opening .hint, html.opening .title-block { opacity: 0; }
   html.op-play .hint, html.op-play .title-block { animation: settle .9s ease var(--xd, 0s) both; }
   @keyframes settle { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+  /* too narrow (a phone; a window squeezed thin): nothing of the site shows, not even before a script runs; the sheet that
+     says so is js/narrow-screen.js (the same query as NARROW_DEFAULTS there; keep them, and the preloads' media, in step).
+     ?anysize lifts it */
+  @media (max-width: 699.98px), (pointer: coarse) and (max-height: 599.98px) {
+    html:not(.ns-anysize) body > :not(#narrow) { visibility: hidden !important; }
+  }
 </style>
 </head>
 <body class="paper">
@@ -313,6 +319,6 @@
   <svg class="tb-rule heavy" width="360" height="10" aria-hidden="true"></svg>
 </header>
 
-<script type="module" src="./js/site-3d.js"></script>
+<script type="module" src="./js/boot-3d.js"></script>
 </body>
 </html>

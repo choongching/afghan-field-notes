@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>The narrow-screen state, alone (spike frame)</title>
+<!-- One preview of the narrow-screen state (js/narrow-screen.js), forced on whatever the size: spike/narrow-screen.html
+     frames it at phone and window sizes. ?s=<settings json>. window.__narrow = { set(patch), replay() }. Open it on its
+     own (or on a phone) to see it full screen. -->
+<style>html, body { margin: 0; height: 100%; background: #ebe7dd; overflow: hidden; }</style>
+</head>
+<body>
+<script type="module" src="narrow-screen-frame.js"></script>
+</body>
+</html>

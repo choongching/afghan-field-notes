@@ -15,7 +15,7 @@ reason here.
 ## Where things live
 | Area | Start here |
 |---|---|
-| Page logic (front page, 3D) | `index.html` + `js/site-3d.js`: the same overture, frame, seals, music and lightbox around `js/map3d/paper-map.js` (the Paper Terrain–style slab, tuned on `spike/paper-afghanistan.html`, which imports the same engine); photo stacks = `js/map3d/stacks.js` ("B · Pop-up" + map pins, picked on `spike/photo-stacks-3d.html`) |
+| Page logic (front page, 3D) | `index.html` → `js/boot-3d.js` (the phone gate, `js/narrow-screen.js`) → `js/site-3d.js`: the same overture, frame, seals, music and lightbox around `js/map3d/paper-map.js` (the Paper Terrain–style slab, tuned on `spike/paper-afghanistan.html`, which imports the same engine); photo stacks = `js/map3d/stacks.js` ("B · Pop-up" + map pins, picked on `spike/photo-stacks-3d.html`) |
 | Flat map (fallback) | `flat.html` (markup + CSS) + `js/site.js` (everything is mounted from here); spikes that embed the live map load `../flat.html` |
 | Map drawing | `js/map/sketch-map.js` + `pencil.js`, `geo.js`, `terrain.js`, `relief.js`, `wakhan.js`, `tiers.js` |
 | On the map | `js/map/`: `opening.js`, `photos.js`, `frame-controls.js`, `home-view.js`, `deco-frame.js`, `almanac.js`, `soft-focus.js`, `paper.js` |
@@ -24,7 +24,7 @@ reason here.
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
-| Design spikes | `spike/*.html`: one page per feature with every option + knobs (preface, frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold, cloud-descent, opening-sky, letter-entry, letter-reread) |
+| Design spikes | `spike/*.html`: one page per feature with every option + knobs (preface, frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold, cloud-descent, opening-sky, letter-entry, letter-reread, narrow-screen) |
 | Archived | `spike/wall.html` (the old photo wall; `js/engine.js`, `intro.js`, `focus.js`, `css/materials.css` reusable), `story/` |
 | Plans & research | `docs/*-plan.md` (hosting: Cloudflare Pages + R2), `research/*.md` |
 
@@ -83,6 +83,13 @@ reason here.
   trip). A click lowers the folded letter out from under the tablet "on a thread" (a small swing), it opens, the map dims
   behind it; "fold it away" in its corner, a click off it, the toranj or Esc = it folds back up into the tablet. The
   camera never moves. No word on hover. `REREAD_DEFAULTS` in `js/map3d/letter-reread.js` (their pasted settings); 3D page only.
+- **No phones** (the user, 2026-12-13: "we dont allow this site to be viewed on Mobile viewport, tablet is fine"): a
+  window narrower than 700 px, or a touch screen shorter than 600 px (a phone on its side), gets only a sheet of the
+  site's paper in its frame: "Field Notes from AFGHANISTAN", the toranj, "This site is best seen on a bigger screen. /
+  Please open it on a wide screen device." (their words; on a computer: "Please make this window a little wider."),
+  "Photographs by Choong Ching, Teo". Nothing of the site loads behind it. Picked on `spike/narrow-screen.html`
+  (A · Title page); `js/narrow-screen.js` `gate()` is the entry of both pages (`js/boot-3d.js`, `js/boot-flat.js`);
+  `?anysize` lifts it for tests. Say "this site", never "journal", in words to visitors.
 - **The flat map's zoom is two-state**: home ↔ close-up, one gesture = one jump. Home leans in on the north where the photos are
   (1.86× at map px 1066, 461; close-up 2.55×; `VIEW_DEFAULTS`).
 - **The 3D map (`index.html`) zooms its own way** (the user, 2026-12-11): smooth wheel/pinch between home (camera 9.8) and

@@ -282,6 +282,25 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   interval"). `?rise=at,dur` overrides both. **No page grain on the Preface's way**: `html.no-grain` (set with
   `html.preface`, removed only if the Preface fails) hides `.paper-layer` (index.html CSS) for good; the letter keeps its
   own paper. **The music** starts with the letter (see *Background music*).
+- **Too narrow: the site on a phone** (2026-12-13; **in the site**, the user's pick: A · Title page, their words = `NARROW_DEFAULTS`): the user: "we dont allow this site to be
+  viewed on Mobile viewport, tablet is fine … a nice blank screen with the same UI style", plain simple English.
+  `js/narrow-screen.js` = `NARROW_DEFAULTS`, `LOOKS` (A · title page, B · a note, C · legend, D · nearly blank), `COPY`
+  (five wordings, "this site", never "journal"; default `wide` = the user's own line, "Please open it on a wide screen
+  device"; each has a phone line and a computer line, "Please make this window a little wider"), `narrowQuery(o)` /
+  `isNarrow(o)` (one media query, so CSS and JS agree: narrower than `minWidth` 700, or a touch screen shorter than
+  `phoneHeight` 600 = a phone on its side; an iPad mini's short side is 744), `mountNarrow(doc, o)` → `{ el, set, replay,
+  remove }`: a fixed sheet (z 3000) drawn from the site's own parts (deco-frame's `drawFrame`, paper's tiles, pencil
+  rules, the toranj's `symbolSVG`), loaded only when needed, local fonts (Kalam, Amatic SC, Architects Daughter).
+  `spike/narrow-screen.html` + `.js`: three previews (phone 390×844, on its side 844×390, a narrow window 620×780) of
+  `spike/narrow-screen-frame.html?s=<json>` (forced on; `as: 'phone' | 'computer'` picks the words), knobs, a table of
+  which devices are turned away, Copy settings; localStorage `fieldnotes-narrow-1`.
+  **In the site**: `gate(start)` is each page's entry (`js/boot-3d.js` → `site-3d.js`, `js/boot-flat.js` → `site.js`).
+  Too narrow at load: the sheet, and the site is never imported (no WebGL, music, photos); widened, it starts there and
+  then. Narrowed mid-visit: the sheet covers, the site waits behind (music goes on). The `<head>` of both pages hides
+  every body child by the same media query before any script (`visibility`, so nothing collapses to 0 px), and every
+  preload carries `media="… (min-width: 700px) and ((not (pointer: coarse)) or (min-height: 600px))"`: a phone loads
+  ~17 small files. Three copies of the thresholds (NARROW_DEFAULTS, the head CSS, the preloads' media): change all.
+  `?anysize` = no gate. Spikes that frame the site at phone size (a 390 px preview) now show the sheet: add `&anysize`.
 - **The letter again** (2026-12-12; **in the site**, the user's pick = their pasted settings as `REREAD_DEFAULTS`: A · Toranj ×1.15, no hover word, way 'hung', openAt .6, unfoldDur 1.2, sway .15, dim .45, soften 1): the user wanted the blank — ◇ — in the frame's top tablet (it did
   nothing) to become "a nice classic Afghanistan / Central Asian looking symbol"; a click slides the folded letter down
   into the top of the map to re-read the journal; **only at the zoomed-out view** (zoomed in, the tablet is the trip, as

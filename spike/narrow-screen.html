@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Too narrow: the site on a phone (spike)</title>
+<!-- Spike (2026-12-13): the user: "we dont allow this site to be viewed on Mobile viewport, tablet is fine, but too narrow
+     screens are not allowed … a blank or nice message telling them that this site is best to be viewed on wide and bigger
+     screen … plain simple English … they will not be allowed to see anything, a nice blank screen with the same UI style".
+     The state is js/narrow-screen.js (NARROW_DEFAULTS = the spike's starting point). Each preview is
+     narrow-screen-frame.html at a real device size, scaled to fit; every knob is live. "Copy settings" for the pick. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1c1b; color: #eee9e1; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .stage { position: fixed; left: 0; top: 0; bottom: 0; right: 362px; display: flex; gap: 28px; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  .dev { display: grid; gap: 8px; justify-items: center; }
+  .dev .cap { font-size: 11.5px; color: #b9b3a9; } .dev .cap b { color: #eee9e1; font-weight: 600; }
+  .dev .box { position: relative; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 6px #2c2a28, 0 12px 40px rgb(0 0 0 / .5); background: #ebe7dd; }
+  .dev iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+  .panel { position: fixed; right: 16px; top: 16px; width: 330px; max-height: calc(100% - 32px); overflow: auto; background: rgba(40, 38, 36, .9); border-radius: 12px; padding: 12px 14px; box-sizing: border-box; }
+  .panel h1 { font-size: 12.5px; margin: 0 0 4px; font-weight: 600; }
+  .panel p { margin: 0 0 8px; color: #b9b3a9; font-size: 11.5px; }
+  .panel h2 { font: 500 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #9a958e; margin: 14px 0 6px; }
+  .panel button { font: inherit; font-size: 11.5px; color: #eee9e1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+  .panel button.on { background: #eee9e1; color: #1d1c1b; }
+  .opt { display: grid; gap: 4px; } .opt button { text-align: left; }
+  .opt button small { display: block; color: #a9a39a; font-size: 10.5px; margin-top: 2px; } .opt button.on small { color: #4a4743; }
+  .knob { display: grid; grid-template-columns: 128px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+  .knob label { font-size: 11.5px; } .knob input[type=range] { width: 100%; } .knob output { font: 11px ui-monospace, Menlo, monospace; text-align: right; color: #cfc9bf; }
+  .knob select { width: 100%; grid-column: span 2; font: inherit; font-size: 11.5px; } .knob input[type=checkbox] { justify-self: start; grid-column: span 2; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; } td { padding: 2px 4px; border-bottom: 1px solid rgba(255,255,255,.07); color: #cfc9bf; }
+  td.n { font: 10.5px ui-monospace, Menlo, monospace; color: #9a958e; white-space: nowrap; } td.no { color: #e0a06a; } td.ok { color: #9fc48f; }
+  #here { font: 10.5px ui-monospace, Menlo, monospace; color: #9a958e; margin-top: 6px; }
+  pre#out { white-space: pre-wrap; word-break: break-all; font: 10px/1.35 ui-monospace, Menlo, monospace; color: #a9a39a; margin: 8px 0 0; max-height: 80px; overflow: auto; }
+</style>
+</head>
+<body>
+<main class="stage" id="stage"></main>
+<aside class="panel">
+  <h1>Too narrow · what a phone sees</h1>
+  <p>On a phone, or a window squeezed too narrow, the site shows none of itself: only this sheet. Tablets pass. The three previews are real sizes, scaled down. On a computer the words ask for a wider window instead.</p>
+  <h2>The look</h2>
+  <div class="opt" id="looks"></div>
+  <div id="knobs"></div>
+  <div class="row"><button id="replay">Replay the entrance</button><button id="alone">Open one full screen ↗</button></div>
+  <h2>Who is turned away</h2>
+  <table id="who"></table>
+  <div id="here"></div>
+  <div class="row"><button id="copy">Copy settings</button><button id="reset">Reset</button></div>
+  <pre id="out"></pre>
+</aside>
+<script type="module" src="narrow-screen.js"></script>
+</body>
+</html>

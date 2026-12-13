@@ -91,6 +91,11 @@ Expect `yt: 1` (playing), `at` moving, `vol` rising to 35. Gotchas:
 ## Gotchas met on 2026-12-05
 - **`still=1` = reduced motion** (`reduced` in site.js): glides, the lightbox slide and the zoom are instant. To see or time
   motion, load `?nooverture` (the opening plays, wait ~11 s) or `?nooverture&f=3` (deep link: no opening) — without `still`.
+- **Phone sizes get the "too narrow" sheet** (since 2026-12-13, `js/narrow-screen.js`): below 700 px wide nothing of the
+  site loads. To test the site itself at a phone size add `?anysize`; to check the sheet, load the page at `SIZE=500x900`
+  (headless has a mouse, so it shows the computer's line, "Please make this window a little wider"; a real phone shows
+  "Please open it on a wide screen device"). The gate's resize behaviour is easiest to test in an iframe whose width
+  you change (it follows the frame's own media queries).
 - **Headless windows are ≥ 500 px wide**: `SIZE=390x844` gives `innerWidth` 500 (the PNG is 500 wide). Phone checks are
   "narrow", not exactly 390; the spike pages' "phone" preview (a 390 px frame) is the exact one.
 - **Spike pages frame the live site** (`spike/trip-bar.html`, `spike/gallery-peek.html`): they need a server that allows
