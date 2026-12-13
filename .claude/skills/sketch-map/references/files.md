@@ -274,8 +274,14 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
   no letter, `passed`, `holdAt` 0; on its **second** frame — on the first the engine's camera is not yet parked on home
   and the search misses — the clock is set to where the way down, `along(t)`, crosses `CLOUD_DEFAULTS.hi + inCloud`),
   `m3d-live`, `pm.start()`; two frames later the canvas fades (`.out`, .8 s) and is disposed. From there the site's own
-  `flight.mapStart` / `done` run the frame, seals, title block, music and the stacks as before. The map's own cloud layers
+  `flight.mapStart` / `done` run the frame, seals, title block and the stacks as before. The map's own cloud layers
   show only briefly after the hand-over (the user may want more: start higher, `PREFACE_IN_CLOUD`).
+  **The land rises as the clouds part** (2026-12-13): the flight is made with `settings.mapAt = PREFACE_RISE_AT` (−1.8 s:
+  `flight.mapStart` 1.8 s before landing) and `pm.P.oRise = PREFACE_RISE_DUR` (2 s; the map's `playIntro` reads it on the
+  flight's first frame). It rose on landing over 2.8 s before, ≈ 2.3 s of flat land in clear air ("a blank state
+  interval"). `?rise=at,dur` overrides both. **No page grain on the Preface's way**: `html.no-grain` (set with
+  `html.preface`, removed only if the Preface fails) hides `.paper-layer` (index.html CSS) for good; the letter keeps its
+  own paper. **The music** starts with the letter (see *Background music*).
 - **The letter again** (2026-12-12; **in the site**, the user's pick = their pasted settings as `REREAD_DEFAULTS`: A · Toranj ×1.15, no hover word, way 'hung', openAt .6, unfoldDur 1.2, sway .15, dim .45, soften 1): the user wanted the blank — ◇ — in the frame's top tablet (it did
   nothing) to become "a nice classic Afghanistan / Central Asian looking symbol"; a click slides the folded letter down
   into the top of the map to re-read the journal; **only at the zoomed-out view** (zoomed in, the tablet is the trip, as
@@ -309,7 +315,12 @@ Each: options side by side over the live site, knobs, "Copy settings"; the site'
 ## Background music
 `js/music.js` (`MUSIC_DEFAULTS`: one looping YouTube track — the rubab, gsXmKcNalW4 — hidden player, vol 35, 4 s fade-in;
 stall/error recovery), `css/music.css` (the player's place; the switch is the ♪ seal). Wired in `js/site.js` (loads 8 s
-into the overture, `cue()` when the map starts drawing; `?nomusic` = none). CSP allows `script-src https://www.youtube.com`
+into the overture, `cue()` when the map starts drawing; `?nomusic` = none). On the 3D site (`js/site-3d.js`) it starts
+sooner, on the Preface's letter (the user, 2026-12-13: "play after 'Continue' finished appear on the paper"):
+`music.early()` once "continue" is written (it plays if the visitor has clicked, or if Chrome allows sound on its own)
+and again inside the click on "continue" (`playVideo()` is called at once when the player is loaded — Safari allows
+sound only within the gesture); a refusal pauses it cleanly (`PAUSED` → off) and the click restarts it. The ♪ seal
+stays hidden until `cue()` with the frame, which then leaves a playing track alone. CSP allows `script-src https://www.youtube.com`
 + `frame-src https://www.youtube-nocookie.com`. Designed on `spike/music.html`; rules in `research/background-music.md`.
 
 ## Real photos

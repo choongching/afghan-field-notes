@@ -56,8 +56,12 @@ BASE=http://127.0.0.1:5178/flat.html node $E/e2e.mjs overture       # 28: intro,
 BASE=http://127.0.0.1:5178/flat.html node $E/e2e.mjs full           # 15: whole story untouched (~85 s): hand-off on its own
 DPR=2 BASE=… node $E/e2e.mjs map                           # retina tile path; SHOTS=<scratchpad> saves screenshots
 ```
-- **Use `serve.py`** (deep accept queue). `python3 -m http.server` queues 5 connections and resets the rest when the 3×
-  zoom asks for many tiles at once → `ERR_CONNECTION_RESET` failures that are the server, not the site.
+- **Use `serve.py`** (deep accept queue, `Cache-Control: no-cache`). `python3 -m http.server` queues 5 connections and
+  resets the rest when the 3× zoom asks for many tiles at once → `ERR_CONNECTION_RESET` failures that are the server, not
+  the site; and it sends no cache headers, so **the user's own Chrome keeps old ES modules** and mixes them with new ones
+  after a JS change (2026-12-12: no letter at all on `spike/letter-entry.html`, a stale `fold-sheet.js`). Headless runs use
+  a fresh profile and never see that. Before handing the user a URL after JS edits: serve :5173 from `serve.py` (it
+  revalidates every file since 2026-12-13), or `npm run dev` (:5174, no-cache too), or tell them to hard-reload (Cmd+Shift+R).
 - Run one at a time; read `info:` lines as relative numbers. Headless has no GPU: the map drawing runs ~43 fps at DPR 1
   and ~11 fps at DPR 2 on any version — compare before/after, don't chase 60.
 - **GPU effects (blur, `backdrop-filter`, the soft focus) need `GPU=1`** on `live.mjs`: without a GPU, panning at 3× reads
@@ -125,6 +129,15 @@ read it. Check the hand-over seam by sampling pixels either side (`12-handover` 
 matched within a few levels on 2026-12-12. It runs against the live URL too (after a deploy: proof the live site plays
 it). `walk-3d.mjs CONTINUE=1` works on the Preface as well (it clicks the letter's `.fp-hit`); `?nopreface` = the old
 overture path (the ink drop, the title page), still to be walked when touching `letter-flight.js`.
+Two things to look for in those shots since 2026-12-13: **the land is already rising as the clouds part** (from
+`PREFACE_RISE_AT` −1.8 s before landing, over `PREFACE_RISE_DUR` 2 s): no shot of flat, contour-less land in clear air
+("a blank state interval"); retime with `?rise=at,dur` (e.g. `?rise=-2.5,2`) rather than editing code. And **no paper grain
+over the clouds** at any point (`html.no-grain` in the state line's classes; `.paper-layer` stays `display: none`): it
+flashed for a moment as the Preface melted away. Compare consecutive `13-after-*` shots for a texture appearing and leaving.
+**The music on the 3D site** starts with the letter, not with the map: it tries once "continue" is written
+(`music.early()`) and is started inside the click on "continue". `music-check.mjs` drives `flat.html` only. To check the
+3D path, open `http://localhost:…/index.html` in real Chrome (not 127.0.0.1, see below), click "continue" and read
+`__music.on` / `__music.yt.player.getPlayerState()` (1 = playing); headless shots run with `?nomusic`.
 
 **Timed 3D spikes (the fold flight, the clouds): `scripts/multi-shot.mjs`.** It loads the page once with the real GPU,
 then for each step evaluates a JS snippet (pick an option, set knobs, seek the clock), waits, and screenshots. That
