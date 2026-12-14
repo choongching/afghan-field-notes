@@ -121,7 +121,7 @@ export function mountMusic(root, settings = {}) {
       if (this.recovering) return;
       const now = performance.now();
       this.tries = this.tries.filter((t) => now - t < 60000);
-      if (this.tries.length >= 4) { console.warn('[music] giving up after 4 tries:', why); this.pause(); isOn = false; paint(); root.classList.add('invite'); return; }
+      if (this.tries.length >= 4) { console.warn('[music] giving up after 4 tries:', why); window.posthog?.logger?.warn('music playback gave up after 4 recovery tries', { reason: String(why) }); this.pause(); isOn = false; paint(); root.classList.add('invite'); return; }
       this.tries.push(now); this.recovering = true;
       const at = Math.max(o.start, this.lastT || 0);
       console.warn(`[music] ${why} at ${at.toFixed(1)} s → reloading`);
@@ -201,6 +201,8 @@ export function mountMusic(root, settings = {}) {
   function flip() {
     const wasOn = isOn;
     try { wasOn ? localStorage.setItem(OFF_KEY, '1') : localStorage.removeItem(OFF_KEY); } catch {}
+    window.posthog?.capture('music_toggled', { enabled: !wasOn });
+    window.posthog?.logger?.info('music toggled', { enabled: !wasOn });
     wasOn ? turnOff() : turnOn();
   }
   toggle?.addEventListener('click', flip);

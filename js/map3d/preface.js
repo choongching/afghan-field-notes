@@ -524,7 +524,7 @@ export async function createPreface({ canvas, settings = {}, paras = null, host 
   }
   let t = 0, life = 0, playing = true, prev = performance.now(), raf = 0, dead = false, passed = false, go = 1;
   const waiting = () => !passed && t >= T().holdEnd - 1e-4;
-  function press() { if (passed) return; passed = true; go = 0; }
+  function press() { if (passed) return; passed = true; go = 0; window.posthog?.capture('intro_letter_continued'); }
   function frame(now) {
     if (dead) return;
     const dt = Math.min(0.1, (now - prev) / 1000); prev = now;

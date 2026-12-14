@@ -217,6 +217,7 @@ export async function mountReread(pm, { controls, paras, settings = {}, reduced 
     await build();
     if (stacks?.open) stacks.gather();
     isOpen = true; phase = 'in'; t = 0; tc = 0; ti = 0;
+    window.posthog?.capture('letter_reread_opened');
     ask.reset();
     if (S.rewrite) { page.at(0); sheet.refresh(); } else { page.at(Infinity); sheet.refresh(); }
     focusBefore = pm.getFocus(); baseBlur = pm.P.dofBlur;
