@@ -403,8 +403,8 @@ export function createLightbox({ reduced = false } = {}) {
     if (jump) { row.offsetWidth; requestAnimationFrame(() => row.classList.remove('jump')); }
   }
   addEventListener('resize', () => { if (!box.hidden && cur) layout(true); });
-  const go = (k) => { if (k < 0 || k >= cur.photos.length || k === idx) return; idx = k; layout(); };
-  function viewer(s, i) { cur = s; idx = i; build(); layout(true); box.hidden = false; requestAnimationFrame(() => box.classList.add('on')); }
+  const go = (k) => { if (k < 0 || k >= cur.photos.length || k === idx) return; idx = k; layout(); window.posthog?.capture('photo_navigated', { stack_id: cur.id, place: cur.place, photo_index: idx, photo_count: cur.photos.length }); };
+  function viewer(s, i) { cur = s; idx = i; build(); layout(true); box.hidden = false; window.posthog?.capture('photo_stack_opened', { stack_id: cur.id, place: cur.place, photo_index: idx, photo_count: cur.photos.length }); window.posthog?.logger?.info('photo viewer opened', { stack_id: cur.id, place: cur.place, photo_count: cur.photos.length }); requestAnimationFrame(() => box.classList.add('on')); }
   const close = () => { box.classList.remove('on'); setTimeout(() => { box.hidden = true; row.textContent = ''; }, reduced ? 0 : 280); };
   // a click on a peeking print brings it in; anywhere else puts the stack down. A swipe steps (and is not a click).
   let down = null, swiped = 0;
