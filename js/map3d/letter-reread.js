@@ -21,6 +21,7 @@
 //   rr.open() · rr.close() · rr.set(patch) (live, from the spike) · rr.isOpen · rr.S
 import { createFoldSheet, createLetterPage, SHEET_DEFAULTS } from './fold-sheet.js';
 import { createPageAsk } from './fold-prompt.js';
+import { track } from '../analytics.js';
 
 // the user's settings from spike/letter-reread.html, pasted 2026-12-12 (verbatim over the spike's starting point)
 export const REREAD_DEFAULTS = {
@@ -217,6 +218,7 @@ export async function mountReread(pm, { controls, paras, settings = {}, reduced 
     await build();
     if (stacks?.open) stacks.gather();
     isOpen = true; phase = 'in'; t = 0; tc = 0; ti = 0;
+    track('letter read again');
     ask.reset();
     if (S.rewrite) { page.at(0); sheet.refresh(); } else { page.at(Infinity); sheet.refresh(); }
     focusBefore = pm.getFocus(); baseBlur = pm.P.dofBlur;

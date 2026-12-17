@@ -19,6 +19,7 @@ import { mountPaper } from './map/paper.js';
 import { mountFrame } from './map/deco-frame.js';
 import { mountControls } from './map/frame-controls.js';
 import { mountMusic } from './music.js';
+import { track } from './analytics.js';
 import { createOpeningSky, readSky } from './map3d/opening-sky.js';
 import { readEntry, ENTRY_DEFAULTS } from './map3d/letter-entry.js';
 // (the 3D engine itself, js/map3d/, is imported below by load3d(): the story must not wait for three.js)
@@ -171,6 +172,8 @@ if (music && PREFACE) overtureReady.then(() => {
   };
   look();
 });
+// analytics (js/analytics.js): the visitor read the letter through and went on to the map
+if (PREFACE) overtureReady.then(() => pf?.ask?.el?.addEventListener('click', () => track('letter continued'), { once: true }));
 Promise.race([document.fonts.load('30px "Architects Daughter"'), sleep(500)]).then(() => preload.classList.add('fonts-in'));
 
 // ---- the 3D map ----
