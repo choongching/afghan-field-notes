@@ -322,6 +322,13 @@ map-specific consequences.
 - **`[hidden]` + `display:grid` bug**: any overlay styled `display:…` needs an explicit
   `.x[hidden] { display: none }`, or the invisible layer covers the page and eats every click.
 - **Big images**: show the small version at once, swap to the large one on `onload` — never an empty frame.
+  An `<img>` that was `visibility: hidden` (or whose `src` just changed) is not decoded yet: shown, it paints its bare
+  background for 1–2 frames. That was the "flicker, as if the photo re-loaded" when a print landed in the gallery
+  (2026-12-17): the flying copy was removed the same frame the hidden gallery print was shown. Rules now: the lightbox
+  swaps in the sharp photo only after `decode()` (capped), over the thumbnail as the img's backdrop; the print in flight
+  (`closeUp` in stacks.js) is the gallery's print to the pixel (its tilt, shadow, caption, and the sharp photo laid in
+  once decoded), lands, waits for the gallery's photo to decode, shows it underneath, and only then fades away (120 ms).
+  Check a hand-over with a screencast and frame-to-frame differences, never a still.
 - **Today note** (`almanac.js`): rows = Kabul time, date, temperature °C, humidity (Solar Hijri was swapped for
   temperature). Dotted leaders are long strings clipped by flex (`'.'.repeat(90)`) — short ones leave a gap.
   Shown at `scale(.98)` (was 1.4; the user asked for 30% smaller) from the bottom-right; the hint sits left of centre (`calc(50% - 70px)`) to clear it.

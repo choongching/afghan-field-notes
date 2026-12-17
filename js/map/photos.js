@@ -362,12 +362,20 @@ export function createLightbox({ reduced = false } = {}) {
     });
     dots.hidden = cur.photos.length < 2;
   };
-  // the near prints load: the thumbnail we already have at once, the sharp one when it arrives (never an empty frame)
+  // the near prints load: the thumbnail we already have at once, the sharp one when it arrives (never an empty frame).
+  // The sharp one goes in only once decoded, and the thumbnail stays behind it as the image's backdrop: an <img> whose
+  // src changes (or that was hidden) can paint its bare background for a frame or two while it decodes — that read as
+  // a flicker, "the photo re-loaded", as the print landed in the gallery.
   const load = (f, p) => {
     const img = f.querySelector('img');
     if (img.getAttribute('src')) return;
-    img.src = thumbOf(p);
-    const full = new Image(); full.onload = () => { img.src = full.src; }; full.src = safeUrl(p.img);
+    const thumb = thumbOf(p), sharp = safeUrl(p.img);
+    img.src = thumb;
+    if (thumb) Object.assign(img.style, { backgroundImage: `url(${JSON.stringify(thumb)})`, backgroundSize: '100% 100%' });
+    if (!sharp || sharp === thumb) return;
+    const full = new Image();
+    full.onload = () => Promise.race([full.decode().catch(() => {}), new Promise((r) => setTimeout(r, 500))]).then(() => { img.src = full.src; });
+    full.src = sharp;
   };
   function layout(jump = false) {
     if (jump) row.classList.add('jump');

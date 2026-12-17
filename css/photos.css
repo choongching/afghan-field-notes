@@ -79,10 +79,10 @@
 .pp-sheet { position: relative; display: block; padding: 29px 29px 0; background: #fbfaf5; }
 .pp-sheet::after { content: ''; position: absolute; inset: 0; background: rgb(30 26 20); opacity: 0; transition: opacity .52s ease; pointer-events: none; }
 .pp-print img { display: block; background: #e9e5da; filter: contrast(.95) saturate(.9) sepia(.08); pointer-events: none; -webkit-user-drag: none; }
-.pp-print figcaption { display: flex; align-items: center; gap: 12px; height: 59px; padding: 0 2px; box-sizing: border-box; font: 30px/1.1 "Reenie Beanie", cursive; color: var(--ink); white-space: nowrap; overflow: hidden; }
-.pp-print figcaption b { font: 16px "Architects Daughter", cursive; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; }
-.pp-print figcaption .cap { overflow: hidden; text-overflow: ellipsis; }
-.pp-print figcaption .n { margin-left: auto; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; opacity: .5; }
+:is(.pp-print, .fly) figcaption { display: flex; align-items: center; gap: 12px; height: 59px; padding: 0 2px; box-sizing: border-box; font: 30px/1.1 "Reenie Beanie", cursive; color: var(--ink); white-space: nowrap; overflow: hidden; }
+:is(.pp-print, .fly) figcaption b { font: 16px "Architects Daughter", cursive; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; }
+:is(.pp-print, .fly) figcaption .cap { overflow: hidden; text-overflow: ellipsis; }
+:is(.pp-print, .fly) figcaption .n { margin-left: auto; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; opacity: .5; }
 .pp-print.peek { cursor: pointer; filter: var(--shadowf) blur(1.1px); }
 .pp-print.peek .pp-sheet::after { opacity: .12; }
 .pp-print.peek:hover .pp-sheet::after { opacity: .05; }

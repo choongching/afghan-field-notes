@@ -222,50 +222,94 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
     const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     return { cx: P.reduce((a, p) => a + p[0], 0) / 4, cy: P.reduce((a, p) => a + p[1], 0) / 4, w: Math.max(4, (d(P[0], P[1]) + d(P[3], P[2])) / 2), h: Math.max(4, (d(P[0], P[3]) + d(P[1], P[2])) / 2), rot: deg(Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0])) };
   }
-  function figRect(fig) { // where the lightbox puts a print (its own transform, without the row's entrance)
-    const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(fig.style.transform) || [0, 0, 0];
+  function figRect(fig) { // where the lightbox puts a print (its own transform, without the row's entrance) and how it looks there
+    const t = fig.style.transform, m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(t) || [0, 0, 0], rot = +(/rotate\(([-\d.]+)deg\)/.exec(t)?.[1] ?? 0);
     const img = fig.querySelector('img'), W = fig.offsetWidth, H = fig.offsetHeight, iw = parseFloat(img?.style.width) || W, ih = parseFloat(img?.style.height) || H;
-    return { x: +m[1], y: +m[2], W, H, inset: [(W - iw) / 2, (W - iw) / 2, iw, ih], clip: fig.firstElementChild?.style.clipPath || '' };
+    return { x: +m[1], y: +m[2], rot, W, H, inset: [(W - iw) / 2, (W - iw) / 2, iw, ih], clip: fig.firstElementChild?.style.clipPath || '',
+      img, shadow: getComputedStyle(fig).filter || 'none', cap: fig.querySelector('figcaption') };
   }
-  function flyer(src, r) { // the print in flight keeps the lightbox's scalloped cut (clip on the paper, shadow on the wrapper)
+  // The print in flight is the lightbox's print to the pixel — the scalloped cut (clip on the paper, shadow on the
+  // wrapper), the gallery's own tilt, shadow and caption — so that handing over to it changes nothing on screen.
+  const FLY_IMG = { position: 'absolute', display: 'block', transition: 'opacity .15s linear' };
+  function flyer(src, r) {
     const el = document.createElement('div'); el.className = 'fly'; el.style.width = `${r.W}px`; el.style.height = `${r.H}px`;
     const paper = document.createElement('div'); paper.className = 'fly-paper'; if (r.clip) paper.style.clipPath = r.clip;
-    const im = document.createElement('img'); im.alt = ''; if (src) im.src = src;
-    Object.assign(im.style, { left: `${r.inset[0]}px`, top: `${r.inset[1]}px`, width: `${r.inset[2]}px`, height: `${r.inset[3]}px` });
-    paper.append(im); el.append(paper); document.body.append(el); return el;
+    const im = document.createElement('img'); im.alt = ''; im.decoding = 'sync'; if (src) im.src = src; // (already drawn once: never blank)
+    Object.assign(im.style, FLY_IMG, { left: `${r.inset[0]}px`, top: `${r.inset[1]}px`, width: `${r.inset[2]}px`, height: `${r.inset[3]}px` });
+    paper.append(im);
+    const cap = r.cap?.cloneNode(true); // the caption strip under the photo, lettered as in the gallery
+    if (cap) { Object.assign(cap.style, { position: 'absolute', left: `${r.inset[0]}px`, top: `${r.inset[1] + r.inset[3]}px`, width: `${r.inset[2]}px` }); paper.append(cap); }
+    el.append(paper); document.body.append(el);
+    return { el, cap, sharpen: (url) => sharpenFly(paper, im, url) };
   }
+  // the sharp photo laid over the thumbnail in flight, shown only once decoded: the swap never shows a blank frame
+  function sharpenFly(paper, base, url) {
+    if (!url || url === base.src || paper.querySelector(`img[data-sharp="${CSS.escape(url)}"]`)) return;
+    const top = base.cloneNode(); top.dataset.sharp = url; top.style.opacity = '0'; top.src = url; paper.insertBefore(top, base.nextSibling);
+    top.decode().then(() => { top.style.opacity = '1'; }, () => top.remove());
+  }
+  // until the gallery's own photo is decoded (it was hidden all through the flight, so the browser had not drawn it yet)
+  async function decoded(img) {
+    for (let i = 0; i < 3 && img; i++) {
+      const src = img.src;
+      await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 300))]);
+      if (img.src === src) return;
+    }
+  }
+  const frames = (n) => new Promise((r) => { const f = () => (--n <= 0 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
   const SH_LOW = 'drop-shadow(0 1px 1.5px rgba(30,20,10,.3))', SH_HIGH = 'drop-shadow(0 14px 18px rgba(30,20,10,.32))';
   const clean = (s) => ({ id: String(s.id ?? s.place ?? ''), place: String(s.place ?? ''), title: String(s.title ?? ''),
     photos: s.photos.map((p) => ({ img: safeUrl(rel(p?.img)), thumb: safeUrl(rel(p?.thumb)), w: num(p?.w), h: num(p?.h), caption: String(p?.caption ?? '') })) });
-  let lb = null; // { st } while the close-up is open
+  let lb = null; // { st, fly } while the close-up is open (fly: the print still on its way in)
   function closeUp(st, k) {
     const pr = st.prints[k], from = pr.obj.visible ? quadOf(pr) : null;
-    lightbox.viewer(clean(st.s), k); lb = { st };
+    lightbox.viewer(clean(st.s), k); const me = lb = { st, fly: null };
     if (reduced || !from) return;
     const fig = lbBox?.querySelector(`.pp-print[data-k="${k}"]`); if (!fig) return;
-    const r = figRect(fig), el = flyer(srcOf(pr.ph), r);
-    fig.style.visibility = 'hidden'; st.flying = k;
+    const r = figRect(fig), f = flyer(srcOf(pr.ph), r), { el } = f;
+    me.fly = el; fig.style.visibility = 'hidden'; st.flying = k;
+    // the gallery swaps in the sharp photo while the print is in the air: the print in flight takes it too
+    const sharp = () => { if (r.img?.currentSrc) f.sharpen(r.img.currentSrc); };
+    r.img?.addEventListener('load', sharp); sharp();
     const a = el.animate([
       { transform: `translate(${from.cx - r.W / 2}px, ${from.cy - r.H / 2}px) rotate(${from.rot}deg) scale(${from.w / r.W}, ${from.h / r.H})`, filter: SH_LOW },
-      { transform: `translate(${from.cx - r.W / 2 + (r.x - from.cx + r.W / 2) * 0.35}px, ${Math.min(from.cy, r.y + r.H / 2) - r.H / 2 - 40}px) rotate(${from.rot * 0.3}deg) scale(${lerp(from.w / r.W, 1, 0.5)})`, offset: 0.45 },
-      { transform: `translate(${r.x}px, ${r.y}px) rotate(0deg) scale(1)`, filter: SH_HIGH },
+      { transform: `translate(${from.cx - r.W / 2 + (r.x - from.cx + r.W / 2) * 0.35}px, ${Math.min(from.cy, r.y + r.H / 2) - r.H / 2 - 40}px) rotate(${lerp(from.rot, r.rot, 0.7)}deg) scale(${lerp(from.w / r.W, 1, 0.5)})`, filter: SH_HIGH, offset: 0.45 },
+      { transform: `translate(${r.x}px, ${r.y}px) rotate(${r.rot}deg) scale(1)`, filter: r.shadow },
     ], { duration: K.flyTime, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
-    a.onfinish = () => { fig.style.visibility = ''; el.remove(); st.flying = -1; };
+    f.cap?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: K.flyTime, fill: 'forwards' }); // the caption comes into view as the print nears
+    // landed: show the gallery's print under the one in flight, wait until its photo is decoded and drawn, then lift
+    // the one in flight away (a short fade: the two are the same picture in the same place, so nothing seems to change)
+    a.onfinish = async () => {
+      r.img?.removeEventListener('load', sharp);
+      await decoded(r.img);
+      if (lb !== me || me.fly !== el) return; // put down before it landed: the close-up's own flight back has it
+      fig.style.visibility = ''; st.flying = -1;
+      await frames(2);
+      me.fly = null;
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }).onfinish = () => el.remove();
+    };
   }
   if (lbBox) new MutationObserver(() => { // the close-up was put down: the print you were looking at flies back onto the pile
     if (!lb || lbBox.classList.contains('on')) return;
-    const { st } = lb; lb = null;
+    const { st, fly } = lb; lb = null;
+    fly?.remove(); // still on its way in (or waiting on its photo): the flight back starts from the gallery's place
     const fig = lbBox.querySelector('.pp-print:not(.peek):not(.away)'); const k = fig ? +fig.dataset.k : st.top;
     if (Number.isInteger(k) && st.prints[k]) st.top = k;
     if (!fig || !K.flyBack || reduced) { st.flying = -1; return; }
     const r = figRect(fig); fig.style.visibility = 'hidden';
     st.flying = st.top; const pr = st.prints[st.top];
+    const f = flyer(r.img?.currentSrc || srcOf(pr.ph), r), { el } = f; // the photo as it was on screen, so the hand-over is seamless
+    el.style.transform = `translate(${r.x}px, ${r.y}px) rotate(${r.rot}deg)`; el.style.filter = r.shadow;
     requestAnimationFrame(() => requestAnimationFrame(() => { // the pile has the print on top now: fly to where it stands
-      const to = quadOf(pr), el = flyer(srcOf(pr.ph), r);
+      const to = quadOf(pr);
       el.animate([
-        { transform: `translate(${r.x}px, ${r.y}px) scale(1)`, filter: SH_HIGH },
+        { transform: `translate(${r.x}px, ${r.y}px) rotate(${r.rot}deg) scale(1)`, filter: r.shadow },
         { transform: `translate(${to.cx - r.W / 2}px, ${to.cy - r.H / 2}px) rotate(${to.rot}deg) scale(${to.w / r.W}, ${to.h / r.H})`, filter: SH_LOW },
-      ], { duration: K.flyTime * 0.8, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).onfinish = () => { st.flying = -1; el.remove(); };
+      ], { duration: K.flyTime * 0.8, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).onfinish = () => {
+        // back on the pile: the 3D print shows under it and the paper one melts into it (the light on the land differs a little)
+        st.flying = -1; el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }).onfinish = () => el.remove();
+      };
+      f.cap?.animate([{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { duration: K.flyTime * 0.8, fill: 'forwards' });
     }));
   }).observe(lbBox, { attributes: true, attributeFilter: ['class'] });
 
