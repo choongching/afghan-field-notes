@@ -388,6 +388,16 @@ Not on the map, but what a shared link, a tab or a search result shows. **Both p
   `sitemap.xml` (one URL; bump `lastmod`). New root files must be added to `COPY` in `tools/build-dist.mjs`, or they
   never go online.
 
+## Analytics (PostHog, 2026-12-14)
+`js/analytics.js`: PostHog US Cloud, loaded from `vendor/posthog-js-1.458.10/posthog.mjs` (the slim, no-external build:
+it loads nothing from PostHog's servers, so `script-src` stays `'self'`; only `https://us.i.posthog.com` is in both pages'
+`connect-src`). `startAnalytics(page)` is called by `js/boot-3d.js` / `js/boot-flat.js` after the phone gate (phones are
+not counted); `track(event, props)` from anywhere: `letter continued` (js/site-3d.js), `stack held` and `gallery opened`
+with `place` (js/map3d/stacks.js), `letter read again` (js/map3d/letter-reread.js). Every event carries `page` (3d / flat).
+On only at `LIVE_HOSTS` (afghan-field-notes.pages.dev — add a custom domain there); `?analytics` turns it on locally,
+`?noanalytics` off. Memory persistence (no cookies, no storage, no consent banner; a return visit counts as new),
+Do Not Track respected, no session recording, no autocapture, no feature flags. Headless Chrome is dropped as a bot.
+
 ## Check-ins ("last seen here", switched off on the map)
 `checkin/index.html` (private form), `js/checkin/core.js` (rules + guardrails), `tools/dev-server.mjs` (`npm run dev`,
 :5174, local stand-in for the Worker), `js/map/checkin-pin.js` (live pin), `tests/checkin.test.mjs`.

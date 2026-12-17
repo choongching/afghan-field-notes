@@ -17,6 +17,7 @@
 // Knobs: STACK_DEFAULTS (the user's pasted settings; the spike has the other options and every knob).
 import { createMarkers } from './stop-marker.js';
 import { safeUrl } from '../map/photos.js';
+import { track } from '../analytics.js';
 
 export const STACK_DEFAULTS = { // the user's pick, 2026-12-11 (spike/photo-stacks-3d.html, option "popup", Copy settings)
   size: 0.37, border: 0.07, edge: 'deckle', shadows: 1,
@@ -202,12 +203,13 @@ export async function mountStacks(pm, { lightbox, base = './', settings = {}, ar
   let open = null;
   const emitStop = (st) => pm.map.fire('photostop', { layer: st ? STOPS[st.i] : null });
   function holdStack(st) {
-    if (open !== st) { open = st; emitStop(st); }
+    if (open !== st) { open = st; emitStop(st); track('stack held', { place: String(st.s.place ?? '') }); }
     if (K.camMove === 'glide') { pm.setLookY(null); Object.assign(tgt, { lx: st.fx, lz: st.fz, dist: pm.P.zoomNear ?? 4.3 }); }
   }
   function openStack(st) { // the gallery (the lightbox)
     if (open !== st) holdStack(st);
     closeUp(st, st.top);
+    track('gallery opened', { place: String(st.s.place ?? '') });
   }
   function gather(home = true) {
     if (!open) return; open = null; pm.setLookY(null); emitStop(null);

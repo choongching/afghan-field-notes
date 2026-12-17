@@ -22,6 +22,7 @@ reason here.
 | Overture | `js/overture.js` (+ `scribble.js`, `journal-camera.js`, `ink-drop.js`, `overture-peek.js`, `overture-tune.js`), `css/overture.css` |
 | Music | `js/music.js`, `css/music.css` |
 | Photos | `upload/` page, `tools/photos.mjs` (`npm run photos`), `tools/places.mjs` (gazetteer), `data/photos.json` |
+| Analytics | `js/analytics.js` (PostHog US, live host only; `?analytics` locally): page views + `track()` events, vendored in `vendor/posthog-js-*` |
 | Check-ins (off) | `checkin/`, `js/checkin/core.js`, `js/map/checkin-pin.js`, `tools/dev-server.mjs` |
 | Data & build | `tools/*.py`, `tools/build-tiles.mjs`, `data/`, `tiles/` (generated) |
 | Design spikes | `spike/*.html`: one page per feature with every option + knobs (preface, frame, frame-controls, map-view, trip-bar, gallery-peek, pile-tidy, music, journal-camera, title-scribble, fonts, writing, map-lab, map-studio, paper-afghanistan, photo-stacks-3d, stack-idle, map-surround, seal-faces, month-note, paper-fold, cloud-descent, opening-sky, letter-entry, letter-reread, narrow-screen, og-image, favicon) |
